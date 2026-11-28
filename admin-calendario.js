@@ -174,12 +174,39 @@ function origenHTML(filas) {
     <div class="origen-ley"><span><i class="app"></i>App instalada: ${app} (${pa} %)</span><span><i></i>Navegador: ${nav} (${100 - pa} %)</span></div>
     <p class="ayuda">En iPhone, quien entra el mismo día por la app y por Safari cuenta como 2 móviles distintos. En Android, no.</p></div>`;
 }
+// v238 (lo pidió Lorena): ahora hay dos direcciones. Se cuenta por separado lo que entra por github.io y por
+// derechoenruta.app; el total resta los móviles que se han mudado y ya estaban contados en la otra (no cuentan dos veces).
+function sitiosHTML(filas, mud, tot, lunes, mes) {
+  if (!filas) return "";
+  const hoy = hoyISO(), d7 = [...Array(7)].map((_, i) => isoLocal(new Date(Date.now() - i * 86400000)));
+  const suma = (tipo, periodos, sitio) => filas.filter(f => f.tipo === tipo && periodos.includes(f.periodo) && (!sitio || f.sitio === sitio)).reduce((n, f) => n + f.n, 0);
+  const num = (v) => v === undefined || v === null ? "–" : Number(v).toLocaleString("es-ES");
+  const fila = (txt, tipo, per, total, dup) => `<tr><th scope="row">${txt}</th><td>${num(suma(tipo, per, "github"))}</td><td>${num(suma(tipo, per, "dominio"))}</td><td><b>${num(total === undefined ? undefined : Math.max(0, total - (dup ? suma(dup, per) : 0)))}</b></td></tr>`;
+  const lleva = (mud || []).filter(f => f.tipo === "llevar").reduce((n, f) => n + f.n, 0), trae = (mud || []).filter(f => f.tipo === "traer").reduce((n, f) => n + f.n, 0);
+  const semT = tot.sem === undefined ? 0 : Math.max(0, tot.sem - suma("dup_semana", [lunes])), semN = suma("semana", [lunes], "dominio");
+  const pct = semT ? Math.min(100, Math.round(semN * 100 / semT)) : 0;
+  return `<div class="por-sitio"><b>Por dirección</b>
+    <div class="tabla-scroll"><table><thead><tr><th scope="col"></th><th scope="col">GitHub</th><th scope="col" title="derechoenruta.app">Nueva</th><th scope="col">Total</th></tr></thead><tbody>
+      ${fila("Móviles distintos hoy", "dispositivos", [hoy], tot.hoy, "dup_dia")}
+      ${fila("Móviles distintos esta semana", "semana", [lunes], tot.sem, "dup_semana")}
+      ${fila("Móviles distintos este mes", "mes", [mes], tot.mes, "dup_mes")}
+      ${fila("Veces abierta en 7 días", "visitas", d7, tot.veces7)}
+    </tbody></table></div>
+    <b>Cómo va la mudanza</b>
+    <div class="origen-barra" role="img" aria-label="Esta semana entran por la dirección nueva ${pct} % de los móviles"><i style="width:${pct}%"></i></div>
+    <div class="origen-ley"><span><i class="app"></i>Esta semana por la nueva: ${num(semN)} de ${num(semT)} (${pct} %)</span></div>
+    <div class="cifras"><div><b>${num(lleva)}</b><span>se han llevado sus datos</span></div><div><b>${num(trae)}</b><span>los han traído a la nueva</span></div></div>
+    <p class="ayuda">Se cuenta por dirección desde la versión 238 (lo de antes solo está en el total). Quien se muda trae en su archivo qué día, semana y mes ya se contó, y el total no lo suma dos veces. Solo números: no se sabe quién es.</p></div>`;
+}
 async function pintaVisitas() {
   const desde = isoLocal(new Date(Date.now() - 13 * 86400000));
   const hoyD = new Date(), lunes = isoLocal(new Date(hoyD.getFullYear(), hoyD.getMonth(), hoyD.getDate() - (hoyD.getDay() + 6) % 7)), mes = hoyISO().slice(0, 7);
-  const [{ data, error }, per, ori] = await Promise.all([sb.from("visitas_dia").select("*").gte("dia", desde).order("dia"),
+  const [{ data, error }, per, ori, sit, mud] = await Promise.all([sb.from("visitas_dia").select("*").gte("dia", desde).order("dia"),
     sb.from("moviles_periodo").select("*").in("periodo", ["S" + lunes, "M" + mes]),
-    sb.from("visitas_origen").select("*").gte("dia", isoLocal(new Date(Date.now() - 6 * 86400000)))]);
+    sb.from("visitas_origen").select("*").gte("dia", isoLocal(new Date(Date.now() - 6 * 86400000))),
+    // v238: lo mismo separado por dirección (github.io / derechoenruta.app) y la mudanza. Si aún no existe, no sale.
+    sb.from("contador_sitio").select("tipo,periodo,sitio,n").in("periodo", [...[...Array(7)].map((_, i) => isoLocal(new Date(Date.now() - i * 86400000))), lunes, mes]).then(r => r, () => ({})),
+    sb.from("contador_sitio").select("tipo,sitio,n").in("tipo", ["llevar", "traer"]).then(r => r, () => ({}))]);
   const unicos = Object.fromEntries((per.data || []).map(x => [x.periodo, x.n]));
   if (!$("visitas")) return;
   if (error) { $("visitas").innerHTML = `<p class="fecha-txt">No se han podido cargar las visitas.</p>`; return; }
@@ -203,6 +230,7 @@ async function pintaVisitas() {
         <span class="valor">${v || ""}</span><span class="col" style="height:${Math.round(v / max * 100)}%"></span><span class="et">${f.toLocaleDateString("es-ES", { weekday: "narrow" })}<br>${f.getDate()}</span></div>`;
     }).join("")}</div>
     ${origenHTML(ori.data || [])}
+    ${sitiosHTML(sit && !sit.error ? sit.data : null, mud && !mud.error ? mud.data : null, { hoy: hoy.dispositivos, sem: unicos["S" + lunes], mes: unicos["M" + mes], veces7 }, lunes, mes)}
     <p class="ayuda">Cuenta de forma anónima: no se sabe quién entra, solo cuántos. «Móviles distintos» cuenta cada móvil una sola vez en ese día, semana o mes, aunque entre muchas veces; «veces abierta» suma todas las veces que se abre. La semana y el mes se cuentan desde la versión 42 («–» si aún no hay datos). No cuenta el navegador donde está abierto este panel.</p>`;
 }
 

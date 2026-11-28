@@ -832,3 +832,14 @@ details.pet-item > summary:focus-visible { outline: 3px solid var(--rojo-ic, var
 .pet-cab .pet-lorena-etq.hecha { background: var(--verde); color: #fff; }
 .pet-pasada.hecha { border-left-color: var(--verde); }
 .pet-m.de-lorena { border-left-color: var(--azul) !important; }
+
+/* v238: visitas por dirección (github.io / derechoenruta.app) y cómo va la mudanza */
+.por-sitio { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linea); }
+.por-sitio > b { display: block; margin: 10px 0 6px; }
+.por-sitio .tabla-scroll { overflow-x: auto; }
+.por-sitio table { width: 100%; border-collapse: collapse; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.por-sitio th, .por-sitio td { padding: 8px 6px; border-bottom: 1px solid var(--linea); text-align: right; }
+.por-sitio th[scope="row"], .por-sitio thead th:first-child { text-align: left; font-weight: 500; }
+.por-sitio thead th { font-size: .85rem; color: var(--suave); font-weight: 600; }
+.por-sitio .cifras { margin-top: 10px; }
+@media (max-width: 420px) { .por-sitio table { font-size: .88rem; } .por-sitio th, .por-sitio td { padding: 7px 3px; } .por-sitio th[scope="row"] { hyphens: auto; } }

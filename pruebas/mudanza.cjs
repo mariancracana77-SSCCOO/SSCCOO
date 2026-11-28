@@ -67,6 +67,10 @@ const cap = async (p, n, sel) => { if (!CAP) return; const el = sel ? await p.$(
   bien(j.app === "ccoo-calsina-carre" && j.ls["ccoo-descansos"] === DATOS["ccoo-descansos"], "el archivo lleva Mis descansos");
   bien(!("ccoo-push" in j.ls) && !("ccoo-adm-pet-vistos" in j.ls) && !("ccoo-sem-2026" in j.ls), "no lleva avisos push, panel ni contadores");
   bien(!Object.keys(j.ls).some(k => !k.startsWith("ccoo-")), "solo claves ccoo- (nada de la sesión de Supabase)");
+  // v238: el archivo apunta qué día, semana y mes ya se contó este móvil (solo fechas), y se avisa al contador de la mudanza
+  bien(j.marcas && /^\d{4}-\d\d-\d\d$/.test(j.marcas.dia) && /^\d{4}-\d\d-\d\d$/.test(j.marcas.sem) && /^\d{4}-\d\d$/.test(j.marcas.mes) && Object.keys(j.marcas).length === 3, "el archivo lleva solo las fechas de cuenta: " + JSON.stringify(j.marcas));
+  bien(!Object.keys(j.ls).some(k => /^ccoo-(sem|mes|dia)-/.test(k)), "las marcas no van como datos del móvil");
+  bien(await v.evaluate(() => (window.__MUD || []).some(x => x.tipo === "llevar")), "al llevarse los datos se suma 1 a «se han llevado sus datos»");
   bien(j.idb["ccoo-ganancias-hojas"]?.length === 1 && j.idb["ccoo-muelles-fotos"]?.length === 1, "lleva las fotos de las dos herramientas");
   await cap(v, "3-guardado", ".modal.mudanza");
   // Cerrar el aviso
@@ -92,6 +96,7 @@ const cap = async (p, n, sel) => { if (!CAP) return; const el = sel ? await p.$(
   bien(await n.$eval(".mud-hecho", e => !e.hidden) && await n.$eval("[data-pie]", e => /Listo/.test(e.textContent)), "el paso «hecho» sustituye al de antes, con «Listo» abajo");
   bien(await ls(n, "ccoo-descansos") === DATOS["ccoo-descansos"] && await ls(n, "ccoo-ganancias") === DATOS["ccoo-ganancias"], "Mis descansos y Mis incentivos llegan iguales");
   bien(await ls(n, "ccoo-push") === null, "lo de avisos push no se trae");
+  bien(await n.evaluate(() => { const x = (window.__MUD || []).find(y => y.tipo === "traer"); return !!x && x.p_dia === true && x.p_semana === true && x.p_mes === true; }), "al traerlos en la nueva se avisa de que ese móvil ya estaba contado hoy, esta semana y este mes");
   const fotos = await leeFotos(n);
   bien(fotos.hoja === tam + ":40" && fotos.muelle === tam + ":image/jpeg", "las fotos llegan iguales (" + JSON.stringify(fotos) + ")");
   await cap(n, "6-traido", ".modal.mudanza");

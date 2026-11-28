@@ -101,8 +101,26 @@
     for (const [nombre, almacen] of Object.entries(BASES)) {
       try { const filas = await leeTodo(nombre, almacen); if (filas.length) idb[nombre] = await Promise.all(filas.map(async f => ({ k: f.k, v: await plano(f.v) }))); } catch (_) {}
     }
-    return { app: APP, formato: FORMATO, creado: new Date().toISOString(), desde: location.hostname, ls, idb };
+    return { app: APP, formato: FORMATO, creado: new Date().toISOString(), desde: location.hostname, ls, idb, marcas: marcasCuenta() };
   }
+  /* v238 (lo pidió Lorena): para no contar dos veces al que se muda. El archivo apunta solo qué día, semana y mes ya se
+     contó este móvil (fechas, nada que identifique a nadie). Al traerlo en la dirección nueva, si coinciden con hoy, esta
+     semana o este mes, se avisa al contador de que ese móvil ya estaba contado y el total no lo suma dos veces. */
+  const RE_MARCA = { dia: /^ccoo-dia-(\d{4}-\d\d-\d\d)$/, sem: /^ccoo-sem-(\d{4}-\d\d-\d\d)$/, mes: /^ccoo-mes-(\d{4}-\d\d)$/ };
+  function marcasCuenta() {
+    const m = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) || "";
+      for (const [n, re] of Object.entries(RE_MARCA)) { const x = re.exec(k); if (x) m[n] = x[1]; } } } catch (_) {}
+    return m;
+  }
+  const ahoraCuenta = () => { const d = new Date(), dos = (n) => String(n).padStart(2, "0"), iso = (x) => `${x.getFullYear()}-${dos(x.getMonth() + 1)}-${dos(x.getDate())}`;
+    const lunes = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7); return { dia: iso(d), sem: iso(lunes), mes: iso(d).slice(0, 7) }; };
+  // Suma al contador de la mudanza (cuántos se llevan y cuántos traen los datos). Sin datos personales; nunca en el panel.
+  const cuentaMudanza = (tipo, marcas) => {
+    try { if ((typeof ES_ADMIN !== "undefined" && ES_ADMIN) || typeof sb === "undefined" || !sb) return;
+      const a = ahoraCuenta(), m = marcas || {};
+      sb.rpc("contar_mudanza", { p_tipo: tipo, p_dia: m.dia === a.dia, p_semana: m.sem === a.sem, p_mes: m.mes === a.mes }).then(() => {}, () => {});
+    } catch (_) {}
+  };
   async function llevar(msg) {
     msg(t("trabajando"));
     const d = await junta();
@@ -111,7 +129,7 @@
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: "application/json" })); a.download = f;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-    msg(t("guardado", { f }), "ok");
+    msg(t("guardado", { f }), "ok"); cuentaMudanza("llevar");
   }
 
   /* ---------- Traer mis datos ---------- */
@@ -127,7 +145,9 @@
       idb[nombre] = d.idb[nombre].map(f => { if (!f || !(typeof f.k === "string" || typeof f.k === "number") || String(f.k).length > 100) throw new Error("malo"); return { k: f.k, v: vivo(f.v) }; });
     }
     if (!Object.keys(ls).length && !Object.keys(idb).length) throw new Error("malo");
-    return { ls, idb };
+    const marcas = {};
+    if (d.marcas && typeof d.marcas === "object") for (const n of ["dia", "sem", "mes"]) { const v = d.marcas[n]; if (typeof v === "string" && /^\d{4}-\d\d(-\d\d)?$/.test(v)) marcas[n] = v; }
+    return { ls, idb, marcas };
   }
   // v234 (lo pidió Lorena): solo cuenta como «ya tienes datos» lo que el conductor apunta de verdad. Los ajustes, marcas
   // (bienvenida, visto, votos…) y lo que las herramientas guardan solas al abrirse NO cuentan: si solo hay eso, se trae sin
@@ -286,7 +306,8 @@
     };
     const trae = async (modo) => {
       msg(t("trabajando"));
-      try { await guardaAntes(pendiente, modo); const hecho = await escribe(pendiente, modo); pendiente = null;
+      try { await guardaAntes(pendiente, modo); const marcas = pendiente.marcas; const hecho = await escribe(pendiente, modo); pendiente = null;
+        if (ES_NUEVA) cuentaMudanza("traer", marcas);
         if (!Object.keys(hecho).length) { paso("inicio"); msg(t("nada"), "ok"); return; }
         $m("[data-l='hecho']").innerHTML = listaHTML(hecho);
         paso("hecho", ".mud-hecho h3"); msg(t("traido"), "ok"); $m(".mud-msg").classList.add("sr-only");
