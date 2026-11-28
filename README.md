@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 234: el dinero de los kilómetros, junto al total de «Mis incentivos»
+Lo pidió Lorena con su padre (28/11/2026). Debajo del total de Día, Semana y Mes sale una franja aparte, más suave, «Kilómetros +X €»: el dinero de los km pagados, que no se suma al total (la empresa los paga aparte). En «Mes», la caja de km pasa a ser lo primero de la lista, antes de la nómina y el cobro semanal. En «Día», el enlace a la pestaña «Km» ya no repite los km. Nada guardado en el móvil cambia.
+
 ## Versión 233: la bienvenida de la dirección nueva también dentro de la app instalada
 - Lo pidió Lorena: su padre entra desde el icono de la app y no veía la tarjeta. Ahora en derechoenruta.app sale también en la app instalada, sin «Instalar la app» (ya no hace falta), con «Traer mis datos de la app anterior» y la × para cerrarla.
 
