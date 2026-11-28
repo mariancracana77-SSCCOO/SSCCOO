@@ -3531,21 +3531,53 @@ label.cg-huecos { margin: 0 0 12px; }
 .banda-dominio .bd-cerrar { width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
 .banda-dominio .bd-cerrar:hover { background: rgba(255, 255, 255, .1); }
 .banda-dominio :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.modal.mudanza { max-height: 92vh; overflow-y: auto; }
-.modal.mudanza h3 { margin: 16px 0 6px; }
-.mud-idioma { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; font-size: .9rem; color: var(--suave); }
-.mud-idioma select { min-height: 44px; font: inherit; color: var(--tinta); background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 8px; padding: 0 8px; }
+/* v234 (lo pidió Lorena): «Pasar mis datos» por pasos. Cabecera con la × siempre a la vista, el paso de ahora en medio
+   (lo único que se desplaza) y el botón de abajo fijo. Nunca más alta que la pantalla, así arriba no se corta nada. */
+.mud-velo { padding-top: max(10px, env(safe-area-inset-top)); }
+.modal.mudanza { display: flex; flex-direction: column; padding: 0; max-width: 560px; max-height: calc(100vh - 20px); overflow: hidden; }
+@supports (height: 100dvh) { .modal.mudanza { max-height: calc(100dvh - max(10px, env(safe-area-inset-top)) - 10px); } }
+@media (max-width: 639px) { .modal.mudanza { max-height: calc(100vh - max(10px, env(safe-area-inset-top))); }
+  @supports (height: 100dvh) { .modal.mudanza { max-height: calc(100dvh - max(10px, env(safe-area-inset-top))); } } }
+.mud-cab { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 20px; border-bottom: 1px solid var(--linea); }
+.mudanza[dir="rtl"] .mud-cab { padding: 12px 20px 12px 12px; }
+.modal.mudanza .mud-cab h2 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.35rem; line-height: 1.2; overflow-wrap: anywhere; }
+.mud-x { flex: 0 0 auto; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--linea); border-radius: 50%; background: var(--fondo); color: var(--tinta); font: inherit; font-size: 1.7rem; line-height: 1; cursor: pointer; }
+.mud-x:hover { border-color: var(--rojo); color: var(--rojo); }
+.mud-x:focus-visible { outline: 3px solid var(--rojo); outline-offset: 2px; }
+.mud-cuerpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 18px; }
+.mud-pie { flex: 0 0 auto; display: flex; justify-content: flex-end; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linea); }
+.mud-pie .btn { min-height: 48px; white-space: normal; text-align: center; justify-content: center; }
+@media (max-width: 639px) { .mud-pie .btn { width: 100%; } }
+.mudanza[data-paso="pregunta"] .mud-pie, .mudanza[data-paso="pregunta"] .mud-deshacer { display: none; }
+.modal.mudanza h3 { margin: 18px 0 8px; font-size: 1.1rem; }
+.modal.mudanza .mud-paso > h3:first-child { margin-top: 0; }
+.modal.mudanza h3:focus { outline: none; }
+.mud-idioma { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; font-size: .9rem; color: var(--suave); }
+.mud-idioma select { min-height: 44px; max-width: 100%; font: inherit; color: var(--tinta); background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 8px; padding: 0 8px; }
 .mud-intro { margin: 0; line-height: 1.5; }
 .mud-pasos { margin: 0; padding-inline-start: 22px; line-height: 1.5; }
-.mud-pasos li { margin-bottom: 6px; }
-.mud-botones, .mud-pregunta { display: grid; gap: 10px; margin-top: 16px; }
+.mud-pasos li { margin: 0 0 6px; }
+.mud-botones, .mud-pregunta { display: grid; gap: 10px; }
+.mud-botones { margin-top: 18px; }
 .mud-botones .btn, .mud-pregunta .btn, .mud-deshacer { min-height: 48px; width: 100%; white-space: normal; text-align: center; justify-content: center; }
-.mud-pregunta p { margin: 0; font-weight: 700; }
+.mud-listas { display: grid; gap: 10px; margin: 0 0 6px; }
+@media (min-width: 520px) { .mud-listas { grid-template-columns: 1fr 1fr; } }
+.mud-caja { min-width: 0; padding: 10px 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--fondo); }
+.mud-caja > p { margin: 0 0 6px; font-weight: 700; }
+.mud-lista { margin: 0; padding: 0; list-style: none; }
+.mud-lista li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 4px 0; line-height: 1.35; }
+.mud-lista li span { min-width: 0; overflow-wrap: anywhere; }
+.mud-lista b { flex: 0 0 auto; font-size: 1.1rem; }
+.mud-pregunta .btn.mud-op { display: grid; gap: 4px; justify-items: start; text-align: start; padding: 12px 16px; min-height: 64px; }
+.mud-op b { font-size: 1.05rem; }
+.mud-op small { font-size: .9rem; font-weight: 400; line-height: 1.35; opacity: .92; }
+.mud-hecho .mud-caja { margin-top: 2px; }
+.mud-nota { margin: 12px 0 0; color: var(--suave); line-height: 1.45; }
 .mud-msg:empty { display: none; }
-.mud-msg { margin-top: 12px; }
-.mud-deshacer { margin-top: 6px; }
+.mud-msg { margin: 14px 0 0; }
+.mud-deshacer { margin-top: 12px; }
 .lectura-mudanza { width: 100%; min-height: 48px; white-space: normal; }
-.mud-pregunta[hidden], .mud-deshacer[hidden] { display: none; }
+.mud-paso[hidden], .mud-pregunta[hidden], .mud-deshacer[hidden] { display: none; }
 /* v231: bienvenida en la dirección nueva (instalar la app y traer los datos); mismo aspecto que el aviso de dirección nueva */
 .banda-nueva + .portada .zona-rotulo { margin-top: 0; }
 .banda-nueva .bn-txt { flex: 1 1 240px; }

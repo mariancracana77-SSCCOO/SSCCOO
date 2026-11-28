@@ -39,6 +39,9 @@
   // v231: textos de la tarjeta de bienvenida de la dirección nueva (instalar y traer datos)
   const TN = {"es": {"ntit": "Bienvenido a la app nueva", "ntxt": "Esta es la dirección nueva de la web de la Sección Sindical. Instálala en el móvil y, si usabas la de antes, trae tus datos.", "ninst": "Instalar la app", "ntraer": "Traer mis datos de la app anterior", "nantes": "Si ya usabas la app de antes, primero pulsa allí «{l}».", "itit": "Instalar la app", "ios1": "Abre esta página en Safari.", "ios2": "Pulsa el botón Compartir (el cuadrado con una flecha hacia arriba).", "ios3": "Elige «Añadir a pantalla de inicio» y pulsa Añadir.", "and1": "Abre esta página en Chrome.", "and2": "Pulsa el menú de los tres puntos (arriba a la derecha).", "and3": "Elige «Instalar aplicación» o «Añadir a pantalla de inicio».", "ok": "Entendido"}, "ca": {"ntit": "Benvingut a l'app nova", "ntxt": "Aquesta és l'adreça nova de la web de la Secció Sindical. Instal·la-la al mòbil i, si feies servir la d'abans, porta les teves dades.", "ninst": "Instal·lar l'app", "ntraer": "Portar les dades de l'app anterior", "nantes": "Si ja feies servir l'app d'abans, primer prem allà «{l}».", "itit": "Instal·lar l'app", "ios1": "Obre aquesta pàgina amb Safari.", "ios2": "Prem el botó Compartir (el quadrat amb una fletxa cap amunt).", "ios3": "Tria «Afegir a la pantalla d'inici» i prem Afegir.", "and1": "Obre aquesta pàgina amb Chrome.", "and2": "Prem el menú dels tres punts (a dalt a la dreta).", "and3": "Tria «Instal·lar l'aplicació» o «Afegir a la pantalla d'inici».", "ok": "Entesos"}, "en": {"ntit": "Welcome to the new app", "ntxt": "This is the new address of the union section's website. Install it on your phone and, if you used the old one, bring your data.", "ninst": "Install the app", "ntraer": "Bring my data from the old app", "nantes": "If you used the old app, first tap «{l}» there.", "itit": "Install the app", "ios1": "Open this page in Safari.", "ios2": "Tap the Share button (the square with an arrow pointing up).", "ios3": "Choose «Add to Home Screen» and tap Add.", "and1": "Open this page in Chrome.", "and2": "Tap the three-dot menu (top right).", "and3": "Choose «Install app» or «Add to Home screen».", "ok": "OK"}, "ro": {"ntit": "Bine ai venit în aplicația nouă", "ntxt": "Aceasta este adresa nouă a site-ului secției sindicale. Instaleaz-o pe telefon și, dacă o foloseai pe cea veche, adu-ți datele.", "ninst": "Instalează aplicația", "ntraer": "Aduc datele din aplicația veche", "nantes": "Dacă foloseai aplicația veche, apasă mai întâi acolo «{l}».", "itit": "Instalează aplicația", "ios1": "Deschide această pagină în Safari.", "ios2": "Apasă butonul Partajare (pătratul cu o săgeată în sus).", "ios3": "Alege «Adaugă pe ecranul principal» și apasă Adaugă.", "and1": "Deschide această pagină în Chrome.", "and2": "Apasă meniul cu trei puncte (sus în dreapta).", "and3": "Alege «Instalează aplicația» sau «Adaugă pe ecranul de pornire».", "ok": "Am înțeles"}, "ar": {"ntit": "مرحبًا بك في التطبيق الجديد", "ntxt": "هذا هو العنوان الجديد لموقع القسم النقابي. ثبّته على هاتفك، وإذا كنت تستخدم القديم فأحضر بياناتك.", "ninst": "تثبيت التطبيق", "ntraer": "أحضر بياناتي من التطبيق القديم", "nantes": "إذا كنت تستخدم التطبيق القديم، اضغط هناك أولًا «{l}».", "itit": "تثبيت التطبيق", "ios1": "افتح هذه الصفحة في Safari.", "ios2": "اضغط زر المشاركة (المربع مع سهم إلى الأعلى).", "ios3": "اختر «إضافة إلى الشاشة الرئيسية» واضغط إضافة.", "and1": "افتح هذه الصفحة في Chrome.", "and2": "اضغط قائمة النقاط الثلاث (أعلى اليمين).", "and3": "اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", "ok": "حسنًا"}, "fr": {"ntit": "Bienvenue dans la nouvelle appli", "ntxt": "Voici la nouvelle adresse du site de la section syndicale. Installe-la sur ton téléphone et, si tu utilisais l'ancienne, récupère tes données.", "ninst": "Installer l'appli", "ntraer": "Récupérer mes données de l'ancienne appli", "nantes": "Si tu utilisais l'ancienne appli, appuie d'abord là-bas sur «{l}».", "itit": "Installer l'appli", "ios1": "Ouvre cette page dans Safari.", "ios2": "Appuie sur le bouton Partager (le carré avec une flèche vers le haut).", "ios3": "Choisis «Sur l'écran d'accueil» et appuie sur Ajouter.", "and1": "Ouvre cette page dans Chrome.", "and2": "Appuie sur le menu à trois points (en haut à droite).", "and3": "Choisis «Installer l'application» ou «Ajouter à l'écran d'accueil».", "ok": "Compris"}, "pt": {"ntit": "Bem-vindo à app nova", "ntxt": "Este é o endereço novo do site da secção sindical. Instala-a no telemóvel e, se usavas a antiga, traz os teus dados.", "ninst": "Instalar a app", "ntraer": "Trazer os meus dados da app antiga", "nantes": "Se já usavas a app antiga, primeiro carrega lá em «{l}».", "itit": "Instalar a app", "ios1": "Abre esta página no Safari.", "ios2": "Carrega no botão Partilhar (o quadrado com uma seta para cima).", "ios3": "Escolhe «Adicionar ao ecrã principal» e carrega em Adicionar.", "and1": "Abre esta página no Chrome.", "and2": "Carrega no menu dos três pontos (em cima à direita).", "and3": "Escolhe «Instalar aplicação» ou «Adicionar ao ecrã principal».", "ok": "Entendido"}, "de": {"ntit": "Willkommen in der neuen App", "ntxt": "Das ist die neue Adresse der Webseite der Gewerkschaftssektion. Installiere sie auf dem Handy und hole deine Daten, wenn du die alte benutzt hast.", "ninst": "App installieren", "ntraer": "Meine Daten aus der alten App holen", "nantes": "Wenn du die alte App benutzt hast, tippe dort zuerst auf «{l}».", "itit": "App installieren", "ios1": "Öffne diese Seite in Safari.", "ios2": "Tippe auf Teilen (das Quadrat mit dem Pfeil nach oben).", "ios3": "Wähle «Zum Home-Bildschirm» und tippe auf Hinzufügen.", "and1": "Öffne diese Seite in Chrome.", "and2": "Tippe auf das Menü mit den drei Punkten (oben rechts).", "and3": "Wähle «App installieren» oder «Zum Startbildschirm hinzufügen».", "ok": "Verstanden"}, "pl": {"ntit": "Witaj w nowej aplikacji", "ntxt": "To nowy adres strony sekcji związkowej. Zainstaluj ją w telefonie, a jeśli używałeś starej, przenieś swoje dane.", "ninst": "Zainstaluj aplikację", "ntraer": "Przywróć dane ze starej aplikacji", "nantes": "Jeśli używałeś starej aplikacji, najpierw naciśnij tam «{l}».", "itit": "Zainstaluj aplikację", "ios1": "Otwórz tę stronę w Safari.", "ios2": "Naciśnij przycisk Udostępnij (kwadrat ze strzałką w górę).", "ios3": "Wybierz «Do ekranu początkowego» i naciśnij Dodaj.", "and1": "Otwórz tę stronę w Chrome.", "and2": "Naciśnij menu z trzema kropkami (w prawym górnym rogu).", "and3": "Wybierz «Zainstaluj aplikację» lub «Dodaj do ekranu głównego».", "ok": "Rozumiem"}, "sr": {"ntit": "Добро дошао у нову апликацију", "ntxt": "Ово је нова адреса сајта синдикалне секције. Инсталирај је на телефон и, ако си користио стару, донеси своје податке.", "ninst": "Инсталирај апликацију", "ntraer": "Донеси податке из старе апликације", "nantes": "Ако си користио стару апликацију, прво тамо притисни «{l}».", "itit": "Инсталирај апликацију", "ios1": "Отвори ову страницу у Safari-ју.", "ios2": "Притисни дугме Дели (квадрат са стрелицом нагоре).", "ios3": "Изабери «Додај на почетни екран» и притисни Додај.", "and1": "Отвори ову страницу у Chrome-у.", "and2": "Притисни мени са три тачке (горе десно).", "and3": "Изабери «Инсталирај апликацију» или «Додај на почетни екран».", "ok": "Разумем"}};
   for (const k in TN) Object.assign(TX[k], TN[k]);
+  // v234: textos de la ventana por pasos (qué hay aquí, qué trae el archivo y qué se ha traído)
+  const TM = {"es": {"ptit": "Ya tienes datos en este móvil", "aqui": "En este móvil ya tienes:", "archivo": "El archivo trae:", "jtit": "Añadir lo del archivo a lo que ya tengo", "jsub": "No se borra nada. Si un mismo día o una misma entrada está en los dos sitios, se queda la de este móvil.", "stit": "Cambiar lo de aquí por lo del archivo", "ssub": "Lo de este móvil se cambia por lo del archivo. Si te equivocas, puedes deshacerlo.", "volver": "Volver", "traidos": "Traído a este móvil:", "recarga": "Al pulsar «Listo», la app se vuelve a abrir con tus datos.", "u_gan": "Días en Mis incentivos", "u_desc": "Descansos y jornadas en Mis descansos", "u_apar": "Aparcamientos guardados", "u_mue": "Muelles apuntados", "u_nom": "Nóminas guardadas", "u_hojas": "Fotos de hojas de trabajo", "u_fotos": "Fotos de muelles", "u_ajus": "Ajustes (letra, colores, idioma…)"}, "ca": {"ptit": "Ja tens dades en aquest mòbil", "aqui": "En aquest mòbil ja tens:", "archivo": "El fitxer porta:", "jtit": "Afegir el del fitxer al que ja tinc", "jsub": "No s'esborra res. Si un mateix dia o una mateixa entrada és als dos llocs, es queda la d'aquest mòbil.", "stit": "Canviar el d'aquí pel del fitxer", "ssub": "El d'aquest mòbil es canvia pel del fitxer. Si t'equivoques, ho pots desfer.", "volver": "Tornar", "traidos": "Portat a aquest mòbil:", "recarga": "En prémer «Fet», l'app es torna a obrir amb les teves dades.", "u_gan": "Dies a Els meus incentius", "u_desc": "Descansos i jornades a Els meus descansos", "u_apar": "Aparcaments desats", "u_mue": "Molls apuntats", "u_nom": "Nòmines desades", "u_hojas": "Fotos de fulls de treball", "u_fotos": "Fotos de molls", "u_ajus": "Ajustos (lletra, colors, idioma…)"}, "en": {"ptit": "You already have data on this phone", "aqui": "On this phone you already have:", "archivo": "The file has:", "jtit": "Add the file to what I already have", "jsub": "Nothing is deleted. If the same day or entry is in both places, the one on this phone stays.", "stit": "Replace what is here with the file", "ssub": "What is on this phone is replaced by the file. If you make a mistake, you can undo it.", "volver": "Back", "traidos": "Brought to this phone:", "recarga": "When you tap «Done», the app opens again with your data.", "u_gan": "Days in My bonuses", "u_desc": "Rest times and shifts in My rest times", "u_apar": "Saved parking places", "u_mue": "Saved loading docks", "u_nom": "Saved payslips", "u_hojas": "Photos of work sheets", "u_fotos": "Photos of loading docks", "u_ajus": "Settings (text size, colours, language…)"}, "ro": {"ptit": "Ai deja date pe acest telefon", "aqui": "Pe acest telefon ai deja:", "archivo": "Fișierul aduce:", "jtit": "Adaug ce e în fișier la ce am deja", "jsub": "Nu se șterge nimic. Dacă aceeași zi sau aceeași intrare e în ambele locuri, rămâne cea de pe acest telefon.", "stit": "Schimb ce e aici cu ce e în fișier", "ssub": "Ce e pe acest telefon se schimbă cu ce e în fișier. Dacă greșești, poți anula.", "volver": "Înapoi", "traidos": "Adus pe acest telefon:", "recarga": "Când apeși «Gata», aplicația se redeschide cu datele tale.", "u_gan": "Zile în Bonusurile mele", "u_desc": "Pauze și ture în Pauzele mele", "u_apar": "Parcări salvate", "u_mue": "Rampe notate", "u_nom": "Fluturași salvați", "u_hojas": "Poze cu foi de lucru", "u_fotos": "Poze cu rampe", "u_ajus": "Setări (litere, culori, limbă…)"}, "ar": {"ptit": "لديك بيانات في هذا الهاتف", "aqui": "في هذا الهاتف لديك بالفعل:", "archivo": "الملف يحتوي على:", "jtit": "أضف ما في الملف إلى ما لديّ", "jsub": "لا يُحذف شيء. إذا كان اليوم نفسه أو الإدخال نفسه في المكانين، يبقى ما في هذا الهاتف.", "stit": "استبدل ما هنا بما في الملف", "ssub": "ما في هذا الهاتف يُستبدل بما في الملف. إذا أخطأت، يمكنك التراجع.", "volver": "رجوع", "traidos": "ما تم نقله إلى هذا الهاتف:", "recarga": "عند الضغط على «تم»، يُفتح التطبيق من جديد ببياناتك.", "u_gan": "أيام في حوافزي", "u_desc": "فترات الراحة والدوامات في فترات راحتي", "u_apar": "مواقف محفوظة", "u_mue": "أرصفة تحميل مسجّلة", "u_nom": "كشوف رواتب محفوظة", "u_hojas": "صور أوراق العمل", "u_fotos": "صور أرصفة التحميل", "u_ajus": "الإعدادات (الخط، الألوان، اللغة…)"}, "fr": {"ptit": "Tu as déjà des données sur ce téléphone", "aqui": "Sur ce téléphone, tu as déjà :", "archivo": "Le fichier contient :", "jtit": "Ajouter le fichier à ce que j'ai déjà", "jsub": "Rien n'est effacé. Si un même jour ou une même entrée est aux deux endroits, celle de ce téléphone reste.", "stit": "Remplacer ce qui est ici par le fichier", "ssub": "Ce qui est sur ce téléphone est remplacé par le fichier. Si tu te trompes, tu peux annuler.", "volver": "Retour", "traidos": "Transféré sur ce téléphone :", "recarga": "Quand tu appuies sur «Terminé», l'appli se rouvre avec tes données.", "u_gan": "Jours dans Mes primes", "u_desc": "Repos et journées dans Mes repos", "u_apar": "Parkings enregistrés", "u_mue": "Quais notés", "u_nom": "Fiches de paie enregistrées", "u_hojas": "Photos de feuilles de travail", "u_fotos": "Photos de quais", "u_ajus": "Réglages (texte, couleurs, langue…)"}, "pt": {"ptit": "Já tens dados neste telemóvel", "aqui": "Neste telemóvel já tens:", "archivo": "O ficheiro traz:", "jtit": "Juntar o do ficheiro ao que já tenho", "jsub": "Não se apaga nada. Se o mesmo dia ou a mesma entrada estiver nos dois sítios, fica a deste telemóvel.", "stit": "Trocar o que está aqui pelo do ficheiro", "ssub": "O que está neste telemóvel é trocado pelo do ficheiro. Se te enganares, podes desfazer.", "volver": "Voltar", "traidos": "Trazido para este telemóvel:", "recarga": "Ao carregar em «Pronto», a app volta a abrir com os teus dados.", "u_gan": "Dias em Os meus incentivos", "u_desc": "Descansos e jornadas em Os meus descansos", "u_apar": "Estacionamentos guardados", "u_mue": "Cais apontados", "u_nom": "Recibos de vencimento guardados", "u_hojas": "Fotos de folhas de trabalho", "u_fotos": "Fotos de cais", "u_ajus": "Definições (letra, cores, idioma…)"}, "de": {"ptit": "Auf diesem Handy sind schon Daten", "aqui": "Auf diesem Handy hast du schon:", "archivo": "Die Datei enthält:", "jtit": "Die Datei zu dem hinzufügen, was ich schon habe", "jsub": "Es wird nichts gelöscht. Ist derselbe Tag oder Eintrag an beiden Stellen, bleibt der von diesem Handy.", "stit": "Das hier durch die Datei ersetzen", "ssub": "Was auf diesem Handy ist, wird durch die Datei ersetzt. Wenn du dich irrst, kannst du es rückgängig machen.", "volver": "Zurück", "traidos": "Auf dieses Handy geholt:", "recarga": "Wenn du auf «Fertig» tippst, öffnet sich die App neu mit deinen Daten.", "u_gan": "Tage in Meine Prämien", "u_desc": "Pausen und Schichten in Meine Pausen", "u_apar": "Gespeicherte Parkplätze", "u_mue": "Notierte Laderampen", "u_nom": "Gespeicherte Lohnabrechnungen", "u_hojas": "Fotos von Arbeitsblättern", "u_fotos": "Fotos von Laderampen", "u_ajus": "Einstellungen (Schrift, Farben, Sprache…)"}, "pl": {"ptit": "Na tym telefonie masz już dane", "aqui": "Na tym telefonie masz już:", "archivo": "Plik zawiera:", "jtit": "Dodaj dane z pliku do tego, co już mam", "jsub": "Nic nie jest usuwane. Jeśli ten sam dzień lub wpis jest w obu miejscach, zostaje ten z tego telefonu.", "stit": "Zamień dane z tego telefonu na dane z pliku", "ssub": "To, co jest na tym telefonie, zostaje zamienione na dane z pliku. Jeśli się pomylisz, możesz to cofnąć.", "volver": "Wstecz", "traidos": "Przeniesiono na ten telefon:", "recarga": "Gdy naciśniesz «Gotowe», aplikacja otworzy się ponownie z twoimi danymi.", "u_gan": "Dni w Moich premiach", "u_desc": "Przerwy i zmiany w Moich przerwach", "u_apar": "Zapisane parkingi", "u_mue": "Zapisane rampy", "u_nom": "Zapisane paski wypłaty", "u_hojas": "Zdjęcia kart pracy", "u_fotos": "Zdjęcia ramp", "u_ajus": "Ustawienia (litery, kolory, język…)"}, "sr": {"ptit": "Већ имаш податке на овом телефону", "aqui": "На овом телефону већ имаш:", "archivo": "Датотека доноси:", "jtit": "Додај оно из датотеке ономе што већ имам", "jsub": "Ништа се не брише. Ако је исти дан или исти унос на оба места, остаје онај са овог телефона.", "stit": "Замени ово овде оним из датотеке", "ssub": "Оно што је на овом телефону мења се оним из датотеке. Ако погрешиш, можеш да поништиш.", "volver": "Назад", "traidos": "Донето на овај телефон:", "recarga": "Када притиснеш «Готово», апликација се поново отвара са твојим подацима.", "u_gan": "Дани у Мојим бонусима", "u_desc": "Паузе и смене у Мојим паузама", "u_apar": "Сачувани паркинзи", "u_mue": "Забележене рампе", "u_nom": "Сачуване платне листе", "u_hojas": "Слике радних листова", "u_fotos": "Слике рампи", "u_ajus": "Подешавања (слова, боје, језик…)"}};
+  for (const k in TM) Object.assign(TX[k], TM[k]);
   const idi = () => { const v = typeof miIdioma === "function" ? miIdioma() : ""; return TX[v] ? v : "es"; };
   const t = (k, d) => { let s = (TX[idi()] || TX.es)[k] || TX.es[k] || k; if (d) for (const x in d) s = s.replace("{" + x + "}", d[x]); return s; };
   const ec = (s) => (typeof esc === "function" ? esc(s) : String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
@@ -123,11 +126,48 @@
     if (!Object.keys(ls).length && !Object.keys(idb).length) throw new Error("malo");
     return { ls, idb };
   }
-  // Lo que ya hay aquí y chocaría con el archivo (misma clave con otro valor)
-  async function choques(d) {
-    let n = 0; for (const k of Object.keys(d.ls)) { try { const v = localStorage.getItem(k); if (v != null && v !== d.ls[k] && !AJUSTES.test(k)) n++; } catch (_) {} }
-    for (const nombre of Object.keys(d.idb)) { try { const aqui = await leeTodo(nombre, BASES[nombre]); const ks = new Set(aqui.map(f => String(f.k))); n += d.idb[nombre].filter(f => ks.has(String(f.k))).length; } catch (_) {} }
-    return n;
+  // v234 (lo pidió Lorena): solo cuenta como «ya tienes datos» lo que el conductor apunta de verdad. Los ajustes, marcas
+  // (bienvenida, visto, votos…) y lo que las herramientas guardan solas al abrirse NO cuentan: si solo hay eso, se trae sin
+  // preguntar. Para cada herramienta: cómo se cuentan sus entradas y dónde están (listas con id o mapas por fecha).
+  const js = (s) => { try { return JSON.parse(s); } catch (_) { return null; } };
+  const na = (a) => Array.isArray(a) ? a.length : 0;
+  const lleno = (v) => v != null && v !== "" && v !== false && !(typeof v === "object" && !Object.keys(v).length);
+  const REALES = {
+    "ccoo-ganancias": { u: "u_gan", mapas: ["dias", "libres", "precio", "oculto", "fijo"],
+      cuenta: (d) => new Set([...Object.keys(d?.dias || {}).filter(f => lleno(d.dias[f])), ...Object.keys(d?.libres || {}).filter(f => d.libres[f])]).size },
+    "ccoo-descansos": { u: "u_desc", listas: ["lista", "jornadas"], cuenta: (d) => na(d?.lista) + na(d?.jornadas) },
+    "ccoo-aparcar-mios": { u: "u_apar", raiz: true, cuenta: (d) => na(d) },
+    "ccoo-muelles": { u: "u_mue", listas: ["fichas"], cuenta: (d) => na(d?.fichas) },
+    "ccoo-nominas": { u: "u_nom", listas: ["lista"], cuenta: (d) => na(d?.lista) },
+  };
+  const U_IDB = { "ccoo-ganancias-hojas": "u_hojas", "ccoo-muelles-fotos": "u_fotos" };
+  const cuenta = (k, s) => { const d = s == null ? null : js(s); return d && typeof d === "object" ? REALES[k].cuenta(d) : 0; };
+  const aqui = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  // Juntar por entradas: de las listas, las del archivo que aquí no están (por id, o iguales si no tienen id); de los mapas
+  // (días), los días que aquí no hay o están vacíos. Lo de este móvil manda si está en los dos sitios.
+  const idDe = (x) => x && typeof x === "object" && x.id != null ? "i" + x.id : "j" + JSON.stringify(x);
+  const porId = (a, f) => { a = Array.isArray(a) ? a : []; const ya = new Set(a.map(idDe)); return a.concat((Array.isArray(f) ? f : []).filter(x => !ya.has(idDe(x)))); };
+  const porClave = (a, f) => { const o = a && typeof a === "object" && !Array.isArray(a) ? { ...a } : {};
+    if (f && typeof f === "object" && !Array.isArray(f)) for (const k of Object.keys(f)) if (!lleno(o[k])) o[k] = f[k]; return o; };
+  function mezcla(k, sAqui, sFuera) {
+    const r = REALES[k], a = js(sAqui), f = js(sFuera);
+    if (!f || typeof f !== "object") return sAqui;
+    if (!a || typeof a !== "object" || !r.cuenta(a)) return sFuera; // aquí no había nada de verdad: lo del archivo entero
+    if (r.raiz) return JSON.stringify(porId(a, f));
+    const o = { ...a };
+    (r.listas || []).forEach(c => { o[c] = porId(a[c], f[c]); });
+    (r.mapas || []).forEach(c => { o[c] = porClave(a[c], f[c]); });
+    return JSON.stringify(o);
+  }
+  // Qué hay de verdad aquí y en el archivo, por herramienta ({u_gan: 12, …})
+  async function resumen(d) {
+    const aquiN = {}, archN = {};
+    for (const k of Object.keys(REALES)) { const x = cuenta(k, aqui(k)); if (x) aquiN[REALES[k].u] = x; if (k in d.ls) { const y = cuenta(k, d.ls[k]); if (y) archN[REALES[k].u] = y; } }
+    for (const [nombre, almacen] of Object.entries(BASES)) {
+      const x = (await leeTodo(nombre, almacen).catch(() => [])).length; if (x) aquiN[U_IDB[nombre]] = x;
+      if (d.idb[nombre]?.length) archN[U_IDB[nombre]] = d.idb[nombre].length;
+    }
+    return { aquiN, archN, choca: Object.keys(archN).some(u => aquiN[u]), nadaAqui: !Object.keys(aquiN).length };
   }
   // Copia de lo que había antes de traer (para «Deshacer»): en IndexedDB, que tiene más sitio que localStorage
   const COPIA = ["ccoo-mudanza", "antes"];
@@ -142,20 +182,25 @@
     await op(COPIA[0], COPIA[1], "readwrite", st => st.put(antes, "ultima"));
   }
   const leeAntes = () => op(COPIA[0], COPIA[1], "readonly", st => st.get("ultima")).catch(() => null);
+  // Devuelve lo que ha cambiado en este móvil, por herramienta ({u_gan: 12, u_ajus: true…})
   async function escribe(d, modo) {
-    let n = 0;
+    const hecho = {}, suma = (u, n) => { if (n > 0) hecho[u] = (hecho[u] || 0) + n; };
     for (const k of Object.keys(d.ls)) {
-      let ya = null; try { ya = localStorage.getItem(k); } catch (_) {}
-      if (modo === "juntar" && ya != null) continue;
-      if (ya === d.ls[k]) continue;
-      localStorage.setItem(k, d.ls[k]); n++;
+      const ya = aqui(k); let nuevo = d.ls[k];
+      if (REALES[k]) {
+        if (modo === "juntar" && ya != null) nuevo = mezcla(k, ya, nuevo);
+        else if (ya != null && cuenta(k, ya) && !cuenta(k, nuevo)) continue; // nunca cambiar algo con datos por algo vacío
+      } else if (modo === "juntar" && ya != null && !AJUSTES.test(k)) continue; // otras cosas: se queda lo de aquí
+      if (ya === nuevo) continue;
+      localStorage.setItem(k, nuevo);
+      if (REALES[k]) suma(REALES[k].u, modo === "juntar" ? cuenta(k, nuevo) - cuenta(k, ya) : cuenta(k, nuevo)); else hecho.u_ajus = true;
     }
     for (const nombre of Object.keys(d.idb)) {
       let filas = d.idb[nombre];
-      if (modo === "juntar") { const aqui = await leeTodo(nombre, BASES[nombre]).catch(() => []), ks = new Set(aqui.map(f => String(f.k))); filas = filas.filter(f => !ks.has(String(f.k))); }
-      if (filas.length) { await ponVarios(nombre, BASES[nombre], filas); n += filas.length; }
+      if (modo === "juntar") { const ya = await leeTodo(nombre, BASES[nombre]).catch(() => []), ks = new Set(ya.map(f => String(f.k))); filas = filas.filter(f => !ks.has(String(f.k))); }
+      if (filas.length) { await ponVarios(nombre, BASES[nombre], filas); suma(U_IDB[nombre], filas.length); }
     }
-    return n;
+    return hecho;
   }
   async function deshacer() {
     const a = await leeAntes(); if (!a) return false;
@@ -171,48 +216,91 @@
   }
 
   /* ---------- Ventana ---------- */
+  // v234 (lo pidió Lorena): por pasos. Arriba, el título y una × que siempre se ve; en medio, solo el paso de ahora (inicio,
+  // pregunta o hecho), que es lo único que se desplaza; abajo, el botón de cerrar o «Listo». Se cierra también con Esc y con
+  // el botón Atrás del móvil (una entrada en el historial mientras está abierta).
+  let alAtras = null;
+  const ORDEN = ["u_gan", "u_desc", "u_apar", "u_mue", "u_nom", "u_hojas", "u_fotos", "u_ajus"];
+  const listaHTML = (o) => ORDEN.filter(u => o[u]).map(u => `<li><span>${ec(t(u))}</span>${o[u] === true ? "" : `<b>${ec(String(o[u]))}</b>`}</li>`).join("");
   function abrir(enfoque) {
     document.querySelectorAll(".modal-velo").forEach(x => x.remove());
-    const v = document.createElement("div"); v.className = "modal-velo";
+    if (alAtras) { removeEventListener("popstate", alAtras); alAtras = null; }
+    const v = document.createElement("div"); v.className = "modal-velo mud-velo";
     const ar = idi() === "ar";
     const ops = `<option value="">Español</option>` + Object.entries(window.IDIOMAS || {}).map(([k, n]) => `<option value="${ec(k)}">${ec(n)}</option>`).join("");
-    v.innerHTML = `<div class="modal mudanza" role="dialog" aria-modal="true" aria-labelledby="mud-tit" lang="${ar ? "ar" : idi()}" dir="${ar ? "rtl" : "ltr"}">
-      <h2 id="mud-tit">${ec(t("titulo"))}</h2>
-      <label class="mud-idioma"><span translate="no">${ec(t("idioma"))}</span><select id="mud-idioma">${ops}</select></label>
-      <p class="mud-intro">${ec(t("intro"))}</p>
-      <h3>${ec(t("como"))}</h3>
-      <ol class="mud-pasos"><li>${ec(t("p1"))}</li><li>${ec(t("p2"))}</li><li>${ec(t("p3"))}</li></ol>
-      <div class="mud-botones">
-        <button type="button" class="btn${enfoque === "traer" ? " sec" : ""}" data-mud="llevar">${ec(t("llevar"))}</button>
-        <button type="button" class="btn${enfoque === "traer" ? "" : " sec"}" data-mud="traer">${ec(t("traer"))}</button>
-        <input type="file" accept=".json,application/json" hidden id="mud-archivo">
+    v.innerHTML = `<div class="modal mudanza" role="dialog" aria-modal="true" aria-labelledby="mud-tit" lang="${ar ? "ar" : idi()}" dir="${ar ? "rtl" : "ltr"}" data-paso="inicio">
+      <div class="mud-cab"><h2 id="mud-tit">${ec(t("titulo"))}</h2>
+        <button type="button" class="mud-x" data-cerrar aria-label="${ec(t("cerrar"))}" title="${ec(t("cerrar"))}">×</button></div>
+      <div class="mud-cuerpo">
+        <section class="mud-paso mud-inicio" data-p="inicio">
+          <label class="mud-idioma"><span translate="no">${ec(t("idioma"))}</span><select id="mud-idioma">${ops}</select></label>
+          <p class="mud-intro">${ec(t("intro"))}</p>
+          <h3>${ec(t("como"))}</h3>
+          <ol class="mud-pasos"><li>${ec(t("p1"))}</li><li>${ec(t("p2"))}</li><li>${ec(t("p3"))}</li></ol>
+          <div class="mud-botones">
+            <button type="button" class="btn${enfoque === "traer" ? " sec" : ""}" data-mud="llevar">${ec(t("llevar"))}</button>
+            <button type="button" class="btn${enfoque === "traer" ? "" : " sec"}" data-mud="traer">${ec(t("traer"))}</button>
+            <input type="file" accept=".json,application/json" hidden id="mud-archivo">
+          </div>
+        </section>
+        <section class="mud-paso mud-pregunta" data-p="pregunta" hidden>
+          <h3 tabindex="-1">${ec(t("ptit"))}</h3>
+          <div class="mud-listas">
+            <div class="mud-caja"><p>${ec(t("aqui"))}</p><ul class="mud-lista" data-l="aqui"></ul></div>
+            <div class="mud-caja"><p>${ec(t("archivo"))}</p><ul class="mud-lista" data-l="archivo"></ul></div>
+          </div>
+          <button type="button" class="btn mud-op" data-mud="juntar"><b>${ec(t("jtit"))}</b><small>${ec(t("jsub"))}</small></button>
+          <button type="button" class="btn sec mud-op" data-mud="sustituir"><b>${ec(t("stit"))}</b><small>${ec(t("ssub"))}</small></button>
+          <button type="button" class="btn sec mud-volver" data-mud="cancelar">${ec(t("volver"))}</button>
+        </section>
+        <section class="mud-paso mud-hecho" data-p="hecho" hidden>
+          <h3 tabindex="-1">${ec(t("traido"))}</h3>
+          <div class="mud-caja"><p>${ec(t("traidos"))}</p><ul class="mud-lista" data-l="hecho"></ul></div>
+          <p class="mud-nota">${ec(t("recarga"))}</p>
+        </section>
+        <p class="msg mud-msg" role="status" aria-live="polite"></p>
+        <button type="button" class="btn sec mud-deshacer" data-mud="deshacer" hidden>${ec(t("deshacer"))}</button>
       </div>
-      <div class="mud-pregunta" hidden><p>${ec(t("ya"))}</p>
-        <button type="button" class="btn" data-mud="juntar">${ec(t("juntar"))}</button>
-        <button type="button" class="btn sec" data-mud="sustituir">${ec(t("sustituir"))}</button>
-        <button type="button" class="btn sec" data-mud="cancelar">${ec(t("cancelar"))}</button></div>
-      <p class="msg mud-msg" role="status" aria-live="polite"></p>
-      <button type="button" class="btn sec mud-deshacer" data-mud="deshacer" hidden>${ec(t("deshacer"))}</button>
-      <div class="botones"><button type="button" class="btn sec" data-cerrar>${ec(t("cerrar"))}</button></div></div>`;
+      <div class="mud-pie"><button type="button" class="btn sec" data-cerrar data-pie>${ec(t("cerrar"))}</button></div></div>`;
     const $m = (s) => v.querySelector(s), msg = (txt, cls) => { const m = $m(".mud-msg"); m.textContent = txt; m.className = "msg mud-msg" + (cls ? " " + cls : ""); };
+    const paso = (p, foco) => {
+      $m(".mudanza").dataset.paso = p;
+      v.querySelectorAll(".mud-paso").forEach(x => { x.hidden = x.dataset.p !== p; });
+      $m(".mud-cuerpo").scrollTop = 0;
+      if (foco) $m(foco)?.focus();
+    };
     $m("#mud-idioma").value = idi() === "es" ? "" : idi();
-    let pendiente = null, recargar = false;
+    let pendiente = null, recargar = false, cerrada = false;
+    const listo = () => { recargar = true; const b = $m("[data-pie]"); b.textContent = t("listo"); b.classList.remove("sec"); };
     leeAntes().then(a => { if (a) $m(".mud-deshacer").hidden = false; });
     $m("#mud-idioma").onchange = (e) => { if (typeof ponMiIdioma === "function") ponMiIdioma(e.target.value); abrir(enfoque); };
+    const cierra = (porAtras) => {
+      if (cerrada) return; cerrada = true; v.remove();
+      if (alAtras) { removeEventListener("popstate", alAtras); alAtras = null; }
+      const fin = () => { if (recargar) location.reload(); };
+      if (!porAtras && history.state && history.state.mudanza) { addEventListener("popstate", fin, { once: true }); history.back(); } else fin();
+    };
     const trae = async (modo) => {
-      $m(".mud-pregunta").hidden = true; msg(t("trabajando"));
-      try { await guardaAntes(pendiente, modo); const n = await escribe(pendiente, modo); pendiente = null;
-        if (!n) { msg(t("nada"), "ok"); return; }
-        msg(t("traido"), "ok"); $m(".mud-deshacer").hidden = false; recargar = true; $m("[data-cerrar]").textContent = t("listo");
-      } catch (_) { msg(t("error"), "err"); leeAntes().then(a => { if (a) $m(".mud-deshacer").hidden = false; }); }
+      msg(t("trabajando"));
+      try { await guardaAntes(pendiente, modo); const hecho = await escribe(pendiente, modo); pendiente = null;
+        if (!Object.keys(hecho).length) { paso("inicio"); msg(t("nada"), "ok"); return; }
+        $m("[data-l='hecho']").innerHTML = listaHTML(hecho);
+        paso("hecho", ".mud-hecho h3"); msg(t("traido"), "ok"); $m(".mud-msg").classList.add("sr-only");
+        $m(".mud-deshacer").hidden = false; listo();
+      } catch (_) { paso("inicio"); msg(t("error"), "err"); leeAntes().then(a => { if (a) $m(".mud-deshacer").hidden = false; }); }
     };
     $m("#mud-archivo").onchange = async (e) => {
       const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
       if (f.size > MAX_ARCHIVO) { msg(t("grande"), "err"); return; }
       msg(t("trabajando"));
       try { pendiente = valida(JSON.parse(await f.text())); } catch (_) { pendiente = null; msg(t("malo"), "err"); return; }
-      if (await choques(pendiente)) { msg(""); $m(".mud-pregunta").hidden = false; $m("[data-mud='juntar']").focus(); }
-      else trae("sustituir");
+      const r = await resumen(pendiente);
+      if (r.nadaAqui) return trae("sustituir");   // la app nueva no tiene nada tuyo: se trae directamente
+      if (!r.choca) return trae("juntar");        // hay datos, pero de otras herramientas: se añade sin pisar nada
+      msg("");
+      $m("[data-l='aqui']").innerHTML = listaHTML(r.aquiN);
+      $m("[data-l='archivo']").innerHTML = listaHTML(r.archN);
+      paso("pregunta", "[data-mud='juntar']");
     };
     v.onclick = async (e) => {
       const b = e.target.closest("[data-mud]");
@@ -220,13 +308,16 @@
         if (q === "llevar") { try { await llevar(msg); } catch (_) { msg(t("error"), "err"); } }
         else if (q === "traer") $m("#mud-archivo").click();
         else if (q === "juntar" || q === "sustituir") trae(q);
-        else if (q === "cancelar") { pendiente = null; $m(".mud-pregunta").hidden = true; msg(""); }
-        else if (q === "deshacer") { msg(t("trabajando")); try { if (await deshacer()) { msg(t("deshecho"), "ok"); $m(".mud-deshacer").hidden = true; recargar = true; $m("[data-cerrar]").textContent = t("listo"); } } catch (_) { msg(t("error"), "err"); } }
+        else if (q === "cancelar") { pendiente = null; msg(""); paso("inicio", "[data-mud='traer']"); }
+        else if (q === "deshacer") { msg(t("trabajando")); try { if (await deshacer()) { paso("inicio"); msg(t("deshecho"), "ok"); $m(".mud-deshacer").hidden = true; listo(); } } catch (_) { msg(t("error"), "err"); } }
         return; }
-      if (e.target === v || e.target.closest("[data-cerrar]")) { v.remove(); if (recargar) location.reload(); }
+      if (e.target === v || e.target.closest("[data-cerrar]")) cierra(false);
     };
-    v.addEventListener("keydown", (e) => { if (e.key === "Escape") { v.remove(); if (recargar) location.reload(); } });
-    document.body.appendChild(v); $m(enfoque === "traer" ? "[data-mud='traer']" : "[data-mud='llevar']").focus();
+    v.addEventListener("keydown", (e) => { if (e.key === "Escape") cierra(false); });
+    document.body.appendChild(v);
+    try { if (!(history.state && history.state.mudanza)) history.pushState({ ...(history.state || {}), mudanza: 1 }, ""); } catch (_) {}
+    alAtras = () => cierra(true); addEventListener("popstate", alAtras);
+    $m(enfoque === "traer" ? "[data-mud='traer']" : "[data-mud='llevar']").focus({ preventScroll: true });
   }
 
   /* ---------- Aviso de dirección nueva (solo en la dirección de siempre) ---------- */

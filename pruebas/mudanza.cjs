@@ -20,7 +20,7 @@ async function sirve(ctx, base) {
   });
 }
 const VIEJA = "https://mariancracana77-ssccoo.github.io/SSCCOO/", NUEVA = "https://derechoenruta.app/";
-const DATOS = { "ccoo-descansos": JSON.stringify({ jornadas: [{ dia: "2026-11-20", conduce: 540 }] }), "ccoo-ganancias": JSON.stringify({ salario: "1500", dias: { "2026-11-20": { noche: 1 } } }), "ccoo-lectura": JSON.stringify({ letra: "grande", tema: "dark" }), "ccoo-push": "endpoint-de-mentira", "ccoo-adm-pet-vistos": "1", "ccoo-sem-2026": "1" };
+const DATOS = { "ccoo-descansos": JSON.stringify({ lista: [], jornadas: [{ id: "j1", ini: "2026-11-20T06:00", fin: "2026-11-20T15:00" }, { id: "j2", ini: "2026-11-21T06:00", fin: "2026-11-21T14:00" }] }), "ccoo-ganancias": JSON.stringify({ salario: "1500", dias: { "2026-11-18": { noche: 1 }, "2026-11-19": { noche: 1 }, "2026-11-20": { noche: 1 } }, libres: {} }), "ccoo-lectura": JSON.stringify({ letra: "grande", tema: "dark" }), "ccoo-push": "endpoint-de-mentira", "ccoo-adm-pet-vistos": "1", "ccoo-sem-2026": "1" };
 
 async function abrir(ctx, url, tema = "light", w = 390) {
   const p = await ctx.newPage(); await p.setViewportSize({ width: w, height: 860 }); await p.emulateMedia({ colorScheme: tema });
@@ -81,9 +81,14 @@ const cap = async (p, n, sel) => { if (!CAP) return; const el = sel ? await p.$(
   await cap(n, "4-aa-nueva", ".modal.lectura");
   await n.click(".lectura-mudanza"); await n.waitForSelector(".modal.mudanza");
   await cap(n, "5-ventana-nueva-oscuro", ".modal.mudanza");
+  // v234: la app nueva solo tiene lo que se guarda solo (Mis incentivos abierto y vacío, marcas, ajustes): no cuenta como datos
+  await n.evaluate(() => { localStorage.setItem("ccoo-ganancias", JSON.stringify({ dias: {}, libres: {}, salario: "", precio: {}, oculto: {}, fijo: {}, tab: "dia" })); localStorage.setItem("ccoo-visto", "{\"avisos\":1}"); localStorage.setItem("ccoo-votos", "{}"); localStorage.setItem("ccoo-ejes", "{\"n\":5}"); });
   const [fc] = await Promise.all([n.waitForEvent("filechooser"), n.click("[data-mud='traer']")]); await fc.setFiles(archivo);
   await n.waitForFunction(() => /ok/.test(document.querySelector(".mud-msg")?.className || ""));
-  bien(await n.$eval(".mud-pregunta", e => getComputedStyle(e).display === "none"), "vacía: no pregunta, trae directamente");
+  bien(await n.$eval(".mud-pregunta", e => getComputedStyle(e).display === "none"), "solo ajustes y Mis incentivos vacío: no pregunta, trae directamente");
+  const res1 = await n.$eval("[data-l='hecho']", e => e.innerText);
+  bien(/Días en Mis incentivos\s*3/.test(res1) && /Descansos y jornadas en Mis descansos\s*2/.test(res1) && /Fotos de muelles\s*1/.test(res1), "dice lo traído: " + res1.replace(/\n/g, " · "));
+  bien(await n.$eval(".mud-hecho", e => !e.hidden) && await n.$eval("[data-pie]", e => /Listo/.test(e.textContent)), "el paso «hecho» sustituye al de antes, con «Listo» abajo");
   bien(await ls(n, "ccoo-descansos") === DATOS["ccoo-descansos"] && await ls(n, "ccoo-ganancias") === DATOS["ccoo-ganancias"], "Mis descansos y Mis incentivos llegan iguales");
   bien(await ls(n, "ccoo-push") === null, "lo de avisos push no se trae");
   const fotos = await leeFotos(n);
@@ -93,23 +98,46 @@ const cap = async (p, n, sel) => { if (!CAP) return; const el = sel ? await p.$(
   bien(await n.evaluate(() => document.documentElement.getAttribute("data-letra")) === "grande", "tras volver a abrir, se aplican la letra y los colores traídos");
 
   // 3) Ya hay datos distintos: pregunta; «Juntar» no pisa; «Sustituir» sí; «Deshacer» vuelve
-  await n.evaluate(() => { localStorage.setItem("ccoo-descansos", "{\"mio\":1}"); localStorage.removeItem("ccoo-ganancias"); });
+  const MIO = JSON.stringify({ salario: "1600", dias: { "2026-11-20": { mio: 1 }, "2026-11-25": { mio: 1 } }, libres: {} });
+  await n.evaluate((m) => { localStorage.setItem("ccoo-ganancias", m); localStorage.removeItem("ccoo-descansos"); }, MIO);
   await n.evaluate(() => document.getElementById("bienvenida")?.remove());
   await n.evaluate(() => Mudanza.abrir("traer")); await n.waitForSelector(".modal.mudanza");
   let [fc2] = await Promise.all([n.waitForEvent("filechooser"), n.click("[data-mud='traer']")]); await fc2.setFiles(archivo);
   await n.waitForSelector(".mud-pregunta:not([hidden])");
-  bien(true, "con datos distintos, pregunta Juntar o Sustituir");
+  bien(true, "con días de verdad en Mis incentivos, pregunta");
+  const aq = await n.$eval("[data-l='aqui']", e => e.innerText), ar = await n.$eval("[data-l='archivo']", e => e.innerText);
+  bien(/Días en Mis incentivos\s*2/.test(aq) && /Días en Mis incentivos\s*3/.test(ar), "dice qué hay aquí (" + aq.replace(/\n/g, " ") + ") y qué trae el archivo");
+  bien(await n.$eval(".mud-inicio", e => e.hidden) && await n.$eval(".mud-x", e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "la pregunta sustituye al paso de antes y la × se ve");
   await cap(n, "7-pregunta", ".modal.mudanza");
   await n.click("[data-mud='juntar']"); await n.waitForFunction(() => /ok/.test(document.querySelector(".mud-msg")?.className || ""));
-  bien(await ls(n, "ccoo-descansos") === "{\"mio\":1}" && await ls(n, "ccoo-ganancias") === DATOS["ccoo-ganancias"], "Juntar: se queda lo de aquí y se añade lo que faltaba");
+  const junto = JSON.parse(await ls(n, "ccoo-ganancias"));
+  bien(Object.keys(junto.dias).sort().join() === "2026-11-18,2026-11-19,2026-11-20,2026-11-25" && junto.dias["2026-11-20"].mio === 1 && junto.salario === "1600" && await ls(n, "ccoo-descansos") === DATOS["ccoo-descansos"], "Juntar por días: se añaden los que faltan y se queda lo de aquí");
+  const res2 = await n.$eval("[data-l='hecho']", e => e.innerText);
+  bien(/Días en Mis incentivos\s*2/.test(res2), "tras juntar dice los días nuevos: " + res2.replace(/\n/g, " · "));
   await n.click("[data-mud='deshacer']"); await n.waitForFunction(() => /ok/.test(document.querySelector(".mud-msg")?.className || ""));
-  bien(await ls(n, "ccoo-descansos") === "{\"mio\":1}" && await ls(n, "ccoo-ganancias") === null, "Deshacer tras Juntar: como antes");
+  bien(await ls(n, "ccoo-ganancias") === MIO && await ls(n, "ccoo-descansos") === null, "Deshacer tras Juntar: como antes");
   [fc2] = await Promise.all([n.waitForEvent("filechooser"), n.click("[data-mud='traer']")]); await fc2.setFiles(archivo);
   await n.waitForSelector(".mud-pregunta:not([hidden])"); await n.click("[data-mud='sustituir']");
   await n.waitForFunction(() => /ok/.test(document.querySelector(".mud-msg")?.className || ""));
-  bien(await ls(n, "ccoo-descansos") === DATOS["ccoo-descansos"], "Sustituir: queda lo del archivo");
+  bien(await ls(n, "ccoo-ganancias") === DATOS["ccoo-ganancias"], "Sustituir: queda lo del archivo");
   await n.click("[data-mud='deshacer']"); await n.waitForFunction(() => /ok/.test(document.querySelector(".mud-msg")?.className || ""));
-  bien(await ls(n, "ccoo-descansos") === "{\"mio\":1}", "Deshacer tras Sustituir: vuelve lo que había (no se pierde nada)");
+  bien(await ls(n, "ccoo-ganancias") === MIO, "Deshacer tras Sustituir: vuelve lo que había (no se pierde nada)");
+  // Datos de otra herramienta que el archivo no trae: se juntan sin preguntar
+  await n.evaluate(() => Promise.all([["ccoo-ganancias-hojas", "hojas"], ["ccoo-muelles-fotos", "fotos"]].map(([db, st]) => new Promise(ok => { const r = indexedDB.open(db, 1); r.onsuccess = () => { const tx = r.result.transaction(st, "readwrite"); tx.objectStore(st).clear(); tx.oncomplete = () => { r.result.close(); ok(); }; }; r.onerror = () => ok(); }))));
+  await n.evaluate(() => { localStorage.setItem("ccoo-ganancias", JSON.stringify({ dias: {}, libres: {} })); localStorage.setItem("ccoo-aparcar-mios", JSON.stringify([{ id: "a1", lat: 42, lon: 2.8, n: "Mío" }])); });
+  [fc2] = await Promise.all([n.waitForEvent("filechooser"), n.click("[data-mud='traer']")]); await fc2.setFiles(archivo);
+  await n.waitForFunction(() => /ok/.test(document.querySelector(".mud-msg")?.className || ""));
+  bien(await ls(n, "ccoo-ganancias") === DATOS["ccoo-ganancias"] && JSON.parse(await ls(n, "ccoo-aparcar-mios")).length === 1, "datos solo de otra herramienta: se trae sin preguntar y no se toca lo tuyo");
+  await n.click("[data-mud='deshacer']"); await n.waitForFunction(() => /ok/.test(document.querySelector(".mud-msg")?.className || ""));
+  await n.evaluate((m) => { localStorage.setItem("ccoo-ganancias", m); localStorage.removeItem("ccoo-aparcar-mios"); }, MIO);
+  // Cerrar con Esc y con Atrás
+  await n.keyboard.press("Escape"); await n.waitForTimeout(300);
+  bien(await n.$(".modal.mudanza") === null, "se cierra con Esc");
+  await n.waitForTimeout(1500); await n.waitForFunction(() => window.Mudanza); await n.evaluate(() => document.getElementById("bienvenida")?.remove());
+  await n.evaluate(() => Mudanza.abrir("traer")); await n.waitForSelector(".modal.mudanza");
+  await n.evaluate(() => history.back()); await n.waitForTimeout(400);
+  bien(await n.$(".modal.mudanza") === null && /#inicio$/.test(n.url()), "se cierra con Atrás y la web sigue donde estaba");
+  await n.evaluate(() => Mudanza.abrir("traer")); await n.waitForSelector(".modal.mudanza");
 
   // 4) Archivos malos: se rechazan sin tocar nada
   const malos = { "no-json.json": "esto no es json", "otra-app.json": JSON.stringify({ app: "otra", formato: 1, ls: { "ccoo-descansos": "x" } }),
@@ -119,7 +147,7 @@ const cap = async (p, n, sel) => { if (!CAP) return; const el = sel ? await p.$(
     const f = path.join(os.tmpdir(), nom); fs.writeFileSync(f, txt);
     const [c] = await Promise.all([n.waitForEvent("filechooser"), n.click("[data-mud='traer']")]); await c.setFiles(f);
     await n.waitForFunction(() => /err/.test(document.querySelector(".mud-msg")?.className || ""));
-    bien(await ls(n, "ccoo-descansos") === "{\"mio\":1}" && await ls(n, "sb-kdf-auth-token") === null, "archivo malo rechazado sin tocar nada: " + nom);
+    bien(await ls(n, "ccoo-ganancias") === MIO && await ls(n, "sb-kdf-auth-token") === null, "archivo malo rechazado sin tocar nada: " + nom);
   }
   await cap(n, "8-archivo-malo", ".modal.mudanza");
 
@@ -140,6 +168,7 @@ const cap = async (p, n, sel) => { if (!CAP) return; const el = sel ? await p.$(
   await cap(m320, "11-aviso-320-muygrande", "#banda-dominio");
   await m320.click("#banda-dominio [data-mudanza]"); await m320.waitForSelector(".modal.mudanza");
   await cap(m320, "12-ventana-320-muygrande");
+  bien(await m320.$eval(".mud-x", e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.right <= innerWidth; }) && await m320.$eval(".mud-cab h2", e => e.getBoundingClientRect().top >= 0) && !(await m320.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), "320 px letra muy grande: título y × a la vista, sin scroll lateral");
   // 7) v231: bienvenida en la dirección nueva (instalar + traer datos), solo allí
   bien(await v.$("#banda-nueva") === null, "en github.io NO sale la bienvenida de la nueva");
   const nb = await abrir(ctx, NUEVA, "light", 390);

@@ -77,6 +77,11 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 235: «Pasar mis datos» más claro y bien en todas las pantallas
+- Lo pidió Lorena: en la app nueva de su padre salía «En este móvil ya tienes datos» con Mis incentivos vacío. Ahora solo cuenta lo que el conductor apunta de verdad (días de Mis incentivos, descansos y jornadas, aparcamientos propios, muelles, nóminas y fotos), no los ajustes ni lo que la app guarda sola. Si no hay nada, se trae directamente; si hay datos de otra herramienta, se junta sin preguntar.
+- Solo pregunta si los dos sitios tienen datos de la misma herramienta, y dice cuántos hay aquí y cuántos trae el archivo. «Añadir lo del archivo a lo que ya tengo» junta día a día y entrada a entrada (manda lo del móvil); «Cambiar lo de aquí por lo del archivo» nunca cambia algo con datos por algo vacío. Al terminar, la lista de lo traído. Deshacer sigue igual.
+- La ventana va por pasos: cabecera con la × siempre a la vista, solo el paso de ahora en medio y el botón abajo. Se cierra también con Atrás y con Esc. Probada en 320–412 px, tablet y PC, claro y oscuro, letra muy grande, 10 idiomas.
+
 ## Versión 234: el dinero de los kilómetros, junto al total de «Mis incentivos»
 Lo pidió Lorena con su padre (28/11/2026). Debajo del total de Día, Semana y Mes sale una franja aparte, más suave, «Kilómetros +X €»: el dinero de los km pagados, que no se suma al total (la empresa los paga aparte). En «Mes», la caja de km pasa a ser lo primero de la lista, antes de la nómina y el cobro semanal. En «Día», el enlace a la pestaña «Km» ya no repite los km. Nada guardado en el móvil cambia.
 
