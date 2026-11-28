@@ -37,18 +37,18 @@
     titulo: T("Mis incentivos"),
     intro: T("Apunta lo que haces cada día y te calculo lo que ganas: dietas, suplementos y pluses, por día, por semana y por mes. Se guarda solo en este móvil."),
     guiatit: T("Cómo se usa (guía rápida)"),
-    tabdia: T("Día"), tabsemana: T("Semana"), tabmes: T("Mes"), tabajustes: T("Ajustes"),
+    tabdia: T("Día"), tabsemana: T("Semana"), tabmes: T("Mes"), tabkm: T("Km"), tabajustes: T("Ajustes"),
     copia: T("Copia de todo (PDF)"), recupera: T("Recuperar una copia"), borrar: T("Borrar todo"),
     ayudacopia: T("Guarda una copia de vez en cuando (y antes de cambiar de móvil): si se borran los datos del navegador, se pierde lo apuntado."),
     oficial: T("Orientativo y en bruto (antes de impuestos y descuentos). Los importes los pone la sección sindical según la tabla de la empresa. Manda tu nómina: si no cuadra, pregunta a un delegado."),
   });
   // v95: cada paso lleva su botón «Ir» (pestaña y sitio al que lleva)
   const GUIA = () => [
-    [T("Cada día"), T("En «Día», marca lo que has hecho: dieta completa o partes (dormir, desayuno, comida, cena), noche fuera, cargas, kilómetros… El total sale arriba y se guarda solo."), { tab: "dia", sel: "#gan-dia .gan-total" }],
+    [T("Cada día"), T("En «Día», marca lo que has hecho: dieta completa o partes (dormir, desayuno, comida, cena), noche fuera, cargas… El total sale arriba y se guarda solo. Los kilómetros van aparte, en «Km»."), { tab: "dia", sel: "#gan-dia .gan-total" }],
     [T("Día libre"), T("Si un día no has trabajado, en «Día» pulsa «Marcar este día como libre». En «Semana» saldrá «Libre» en vez de «Sin apuntar», y en el PDF de la semana."), { tab: "dia", sel: "#gan-libre" }],
     [T("Otro día"), T("Cambia de día con las flechas o tocando la fecha. «Copiar el día anterior» rellena lo mismo que el último día apuntado."), { tab: "dia", sel: "#gan-dia .gan-nav" }],
     [T("El ADR"), T("En «Día», el ADR se apunta en horas y minutos: las horas arriba y los minutos abajo. Ves el precio por hora y por minuto, y va en el cobro semanal. La nocturnidad también se apunta en horas y minutos."), { tab: "dia", sel: () => document.querySelector("#gan-dia [data-en=minuto]")?.closest(".gan-fila") }],
-    [T("Cobro semanal y nómina"), T("Lo que la empresa paga por semanas (dietas, suplementos, cargas, kilómetros, festivos, ADR por minuto, horas sindicales) sale como «Cobro semanal». Lo que va con el salario a fin de mes (nocturnidad, ADR fijo) sale como «En la nómina». Es la columna «Periodicidad pago» de la tabla de la empresa."), { tab: "mes", sel: "#gan-mes .gan-cifras" }],
+    [T("Cobro semanal y nómina"), T("Lo que la empresa paga por semanas (dietas, suplementos, cargas, festivos, ADR por minuto, horas sindicales) sale como «Cobro semanal». Lo que va con el salario a fin de mes (nocturnidad, ADR fijo) sale como «En la nómina». Es la columna «Periodicidad pago» de la tabla de la empresa."), { tab: "mes", sel: "#gan-mes .gan-cifras" }],
     [T("La semana y el mes"), T("Arriba del todo ves siempre lo de hoy, lo de esta semana y lo del mes: toca una cifra para ir a esa vista. En «Semana» va cada día con la semana del año (la 44, la 45…) y puedes ir a una escribiendo su número. En «Mes», el total con el salario y lo que se cobra con la nómina, semana por semana."), { sel: "#gan-tira" }],
     [T("La hoja de trabajo"), T("En «Semana», abajo, haz una foto a la hoja de papel de esa semana (o elígela de la galería). Se guarda en este móvil con esa semana y la puedes bajar en PDF A4 para imprimirla. Cada semana tiene la suya."), { tab: "semana", sel: "#gan-hoja .botones" }],
     [T("Lo que cobras tú"), T("En «Ajustes», pon tu salario y lo que cobras tú de cada cosa (por ejemplo, el precio de tus horas sindicales). Si lo dejas vacío, se usa el de la tabla."), { tab: "ajustes", sel: "#gan-ajustes .gan-precios" }],
@@ -99,6 +99,9 @@
   const enHM = (t) => t.unidad === "hora" && /nocturn/i.test(t.concepto || "");
   const QUE = () => ({ hora: T("horas"), km: T("km"), minuto: T("minutos"), vez: T("veces") });
   const variables = () => TARIFAS.filter(t => t.unidad !== "mes");
+  // v232 (lo pidió Lorena, 28/11/2026: «la empresa calcula los km aparte»): los conceptos «por km» van en su pestaña «Km»,
+  // con su propia cuenta, y no se suman a «Mis incentivos» (Día, Semana, Mes, tira y PDF). Lo guardado no cambia de formato.
+  const esKm = (t) => t.unidad === "km";
   const fijosMes = () => TARIFAS.filter(t => t.unidad === "mes");
   const salarioPropio = () => { const n = parseFloat(String(DATOS.salario || "").replace(",", ".")); return n > 0 ? n : null; };
   // ¿Cobra este fijo al mes? El primero (salario) sí por defecto; los demás (p. ej. plus ADR) solo si lo marca
@@ -135,7 +138,7 @@
     Object.keys(DATOS.dias).sort().forEach(f => {
       const dia = DATOS.dias[f] || {}, mes = f.slice(0, 7), lineas = [];
       let total = 0, semanal = 0, mensual = 0;
-      variables().filter(usa).forEach(t => {
+      variables().filter(usa).filter(t => !esKm(t)).forEach(t => {
         const n = num(dia[t.id]); if (!n) return;
         let pagadas = Math.max(0, n - t.sin_pagar), tope = false;
         if (t.max_mes != null) { const k = mes + "|" + t.id, ya = usados[k] || 0, cabe = Math.max(0, t.max_mes - ya); if (pagadas > cabe) { pagadas = cabe; tope = true; } usados[k] = ya + pagadas; }
@@ -216,12 +219,13 @@
       $("gan-app").insertAdjacentHTML("afterbegin", vacio ? cajaRecuperar({ entrada: "gan-recupera", paso3, arriba: true, clave: "ganancias", T }) : botonCopiaAhora({ copia: "gan-copia", T }));
       const aj = $("gan-recupera-aj"); if (aj) { const ab = !!aj.querySelector("details")?.open; aj.innerHTML = cajaRecuperar({ entrada: "gan-recupera", paso3, T }) + (vacio ? "" : botonCopiaAhora({ copia: "gan-copia", T, siempre: true })); if (ab) aj.querySelector("details").open = true; }
     }
-    if (!TARIFAS.length) { ["gan-dia", "gan-semana", "gan-mes"].forEach(id => $(id).innerHTML = `<p class="desc-vacio">${esc(T("Cargando los importes… Si no salen, comprueba la conexión."))}</p>`); $("gan-tira").innerHTML = ""; pintaAjustes(); return; }
+    if (!TARIFAS.length) { ["gan-dia", "gan-semana", "gan-mes", "gan-km"].forEach(id => $(id).innerHTML = `<p class="desc-vacio">${esc(T("Cargando los importes… Si no salen, comprueba la conexión."))}</p>`); $("gan-tira").innerHTML = ""; pintaAjustes(); return; }
     const c = calcula();
     pintaTira(c);
     if (TAB === "dia") pintaDia(c);
     if (TAB === "semana") pintaSemana(c);
     if (TAB === "mes") pintaMes(c);
+    if (TAB === "km") pintaKm();
     if (TAB === "ajustes") pintaAjustes();
   }
 
@@ -245,7 +249,7 @@
   }
   function pintaDia(c) {
     const f = DATOS.dia || hoy(), dia = DATOS.dias[f] || {}, r = c[f] || { total: 0, lineas: [] };
-    const lista = variables().filter(t => !DATOS.oculto[t.id]);
+    const lista = variables().filter(t => !DATOS.oculto[t.id] && !esKm(t));
     const grupos = []; lista.forEach(t => { let g = grupos.find(x => x.n === t.grupo); if (!g) grupos.push(g = { n: t.grupo, ts: [] }); g.ts.push(t); });
     const linea = (t) => r.lineas.find(l => l.t.id === t.id);
     const control = (t) => {
@@ -265,25 +269,28 @@
     // ¿Dieta completa y partes el mismo día? Normalmente es una u otra
     const lleva = (p) => r.lineas.some(l => /dieta/i.test(l.t.grupo + " " + l.t.concepto) && p(l.t));
     const doble = lleva(t => CASILLA.includes(t.unidad) && /complet/i.test(t.grupo + " " + t.concepto)) && lleva(t => t.unidad === "vez" && !/carga/i.test(t.concepto));
-    const anterior = Object.keys(DATOS.dias).filter(x => x < f && Object.keys(DATOS.dias[x] || {}).length).sort().pop();
+    const kmIds = new Set(TARIFAS.filter(esKm).map(t => String(t.id))), sinKm = (o) => Object.keys(o || {}).filter(k => !kmIds.has(k)).length;
+    const anterior = Object.keys(DATOS.dias).filter(x => x < f && sinKm(DATOS.dias[x])).sort().pop();
     const antes = antesDe("#gan-dia .gan-total b, #gan-dia .gan-mini-mes b");
     $("gan-dia").innerHTML = `<div class="gan-nav"><button type="button" class="btn-ic" data-dia="-1" aria-label="${esc(T("Día anterior"))}">${icono("izq")}</button>
         <label class="gan-fecha"><span>${esc(fDia(f, true))}${f === hoy() ? ` · ${esc(T("hoy"))}` : ""}</span><small class="gan-sem-n">${esc(semTxt(f))}</small><input type="date" id="gan-fecha" value="${f}" aria-label="${esc(T("Elegir día"))}"></label>
         <button type="button" class="btn-ic" data-dia="1" aria-label="${esc(T("Día siguiente"))}">${icono("der")}</button></div>
       <div class="gan-total"><span>${esc(T("Este día"))}</span><b>${esc(eur(r.total))}</b></div>
+      ${kmEnlace(f)}
       ${(() => { const k = cuentasMes(c, f.slice(0, 7)); return `<button type="button" class="gan-mini-mes" data-ir-mes><span>${esc(T("Nómina de {mes}", { mes: fMes(f.slice(0, 7)) }))} <b>${esc(eur(k.nomina))}</b></span> <span>${esc(T("Cobro semanal del mes"))} <b>${esc(eur(k.semanal))}</b></span>${icono("der", "p")}</button>`; })()}
       ${DATOS.libres[f] ? `<div class="gan-libre-aviso">${icono("check", "p")}<span>${esc(T("Día libre: este día no has trabajado."))}</span><button type="button" class="btn sec" id="gan-libre">${esc(T("Quitar «libre»"))}</button></div>`
         : `<button type="button" class="btn sec gan-libre-btn" id="gan-libre">${icono("calendario", "p")}${esc(T("Marcar este día como libre (no he trabajado)"))}</button>`}
       ${horariosDieta()}
       ${doble ? `<p class="desc-alerta">${icono("alerta", "p")}<span>${esc(T("Has marcado la dieta completa y también partes de la dieta. Normalmente se cobra una cosa o la otra: revísalo."))}</span></p>` : ""}
       ${grupos.map(g => `<section class="gan-grupo ${zonaTxt(g.n) ? "z-" + zonaTxt(g.n) : ""}${/festiv/i.test(g.n || "") ? " festiva" : ""}">${g.n ? `<h3>${/festiv/i.test(g.n) ? SELLO_FEST : ""}${esc(TD(g.n))}</h3>` : ""}<ul>${g.ts.map(fila).join("")}</ul></section>`).join("")}
-      ${lista.length < variables().length ? `<p class="ayuda">${esc(T("Hay conceptos escondidos. Los vuelves a sacar en «Ajustes»."))}</p>` : ""}
-      <div class="botones">${anterior && !Object.keys(dia).length ? `<button class="btn sec" id="gan-copiar">${icono("copia", "p")}${esc(T("Copiar el día anterior ({fecha})", { fecha: fDia(anterior) }))}</button>` : ""}
-        ${Object.keys(dia).length ? `<button class="btn sec" id="gan-vaciar">${icono("borrar", "p")}${esc(T("Vaciar este día"))}</button>` : ""}</div>`;
+      ${lista.length < variables().filter(t => !esKm(t)).length ? `<p class="ayuda">${esc(T("Hay conceptos escondidos. Los vuelves a sacar en «Ajustes»."))}</p>` : ""}
+      <div class="botones">${anterior && !sinKm(dia) ? `<button class="btn sec" id="gan-copiar">${icono("copia", "p")}${esc(T("Copiar el día anterior ({fecha})", { fecha: fDia(anterior) }))}</button>` : ""}
+        ${sinKm(dia) ? `<button class="btn sec" id="gan-vaciar">${icono("borrar", "p")}${esc(T("Vaciar este día"))}</button>` : ""}</div>`;
     pulsa("#gan-dia .gan-total b, #gan-dia .gan-mini-mes b", antes);
     const v = $("gan-dia"), pon = (id, n, prec = 100) => { const d = { ...(DATOS.dias[f] || {}) }; if (n > 0) d[id] = Math.round(n * prec) / prec; else delete d[id]; if (Object.keys(d).length) DATOS.dias[f] = d; else delete DATOS.dias[f]; guarda(); };
     $("gan-horarios")?.addEventListener("toggle", (e) => { horAbierto = e.target.open; });
     v.querySelectorAll("[data-dia]").forEach(b => b.onclick = () => { DATOS.dia = suma(f, +b.dataset.dia); guarda(); pinta(); });
+    v.querySelector("[data-ir-km]")?.addEventListener("click", () => { DATOS.tab = "km"; guarda(); pinta(); });
     v.querySelector("[data-ir-mes]").onclick = () => { DATOS.mes = f.slice(0, 7); DATOS.tab = "mes"; guarda(); pinta(); };
     $("gan-libre").onclick = () => { if (DATOS.libres[f]) delete DATOS.libres[f]; else DATOS.libres[f] = true; guarda(); pinta(); }; // v102: día libre (lo pidió el padre)
     $("gan-fecha").onchange = () => { if (/^\d{4}-\d\d-\d\d$/.test($("gan-fecha").value)) { DATOS.dia = $("gan-fecha").value; guarda(); pinta(); } };
@@ -292,8 +299,11 @@
     v.querySelectorAll(".gan-hm-i").forEach(i => i.onchange = () => { const q = (p) => v.querySelector(`[data-hm="${i.dataset.hm}"][data-parte="${p}"]`).value; const min = Math.min(Math.floor(num(q("h"))) * 60 + num(q("m")), 100000); // v105: las horas (nocturnidad…) también con minutos; se guardan en horas
       pon(i.dataset.hm, i.dataset.en === "hora" ? min / 60 : min, i.dataset.en === "hora" ? 1e6 : 100); pinta(); });
     v.querySelectorAll(".gan-num").forEach(i => i.onchange = () => { pon(i.dataset.c, Math.min(num(i.value), 100000)); pinta(); });
-    if ($("gan-copiar")) $("gan-copiar").onclick = () => { DATOS.dias[f] = { ...DATOS.dias[anterior] }; guarda(); pinta(); };
-    if ($("gan-vaciar")) $("gan-vaciar").onclick = () => { if (!confirm(T("¿Vaciar lo apuntado este día?"))) return; delete DATOS.dias[f]; guarda(); pinta(); };
+    // v232: «Copiar» y «Vaciar» del Día no tocan los km (van aparte, en «Km»)
+    const idsKm = new Set(TARIFAS.filter(esKm).map(t => String(t.id))), soloKm = (o, si) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => idsKm.has(k) === si));
+    const ponDia = (d) => { if (Object.keys(d).length) DATOS.dias[f] = d; else delete DATOS.dias[f]; guarda(); pinta(); };
+    if ($("gan-copiar")) $("gan-copiar").onclick = () => ponDia({ ...soloKm(DATOS.dias[anterior], false), ...soloKm(DATOS.dias[f], true) });
+    if ($("gan-vaciar")) $("gan-vaciar").onclick = () => { if (!confirm(T("¿Vaciar lo apuntado este día?"))) return; ponDia(soloKm(DATOS.dias[f], true)); };
   }
 
   // ---------- Hoja de trabajo de la semana (v94): fotos guardadas SOLO en este móvil (IndexedDB) y pasadas a PDF A4 ----------
@@ -499,7 +509,7 @@
         const dentro = todasSemanas(c, l) + (pasada.apuntados ? `<p class="gan-compara">${esc(T("La semana pasada (semana {n}): {total}", { n: wp.n, total: eur(pasada.semanal) }))}${r.apuntados ? ` · <b class="${r.semanal >= pasada.semanal ? "mas" : "menos"}">${r.semanal >= pasada.semanal ? "+" : "−"}${esc(eur(Math.abs(r.semanal - pasada.semanal)))}</b>` : ""}</p>` : "");
         return dentro ? `<div class="gan-caja-sem">${dentro}</div>` : ""; })()}
       ${r.por.length ? `<h3 class="gan-sub">${esc(T("Por conceptos"))}</h3>${desglose(r)}` : `<p class="desc-vacio">${esc(T("Esta semana todavía no has apuntado ningún día. Toca un día para apuntar."))}</p>`}
-      <p class="ayuda">${esc(T("Cobro semanal: dietas, suplementos, cargas, kilómetros, festivos, ADR por minuto y horas sindicales (te los pagan por semanas). En la nómina: nocturnidad y el ADR fijo (van con el salario a fin de mes, en «Mes»)."))}</p>
+      <p class="ayuda">${esc(T("Cobro semanal: dietas, suplementos, cargas, festivos, ADR por minuto y horas sindicales (te los pagan por semanas). En la nómina: nocturnidad y el ADR fijo (van con el salario a fin de mes, en «Mes»)."))}</p>
       <div class="gan-hoja" id="gan-hoja"></div>
       <div class="botones"><button class="btn sec" id="gan-pdf-semana">${icono("descargar", "p")}${esc(T("Descargar esta semana (PDF)"))}</button>${botonEnviar("gan-env-semana")}</div>
       <div class="borra-sem" id="gan-borra-sem"></div>`;
@@ -545,6 +555,35 @@
   const kmCaja = (ds, txtTodo, txtSuma) => { const tot = kmDe(ds), cat = kmDe(ds, "cat"); if (!tot) return "";
     if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(txtTodo)}</span></div>`;
     return `<div class="gan-km-mes"><b>${esc(kmTxt(kmDe(ds, "pag")))}</b><span>${esc(T("Km pagados"))}</span></div><div class="gan-km-mes gan-km-cat"><b>${esc(kmTxt(cat))}</b><span>${esc(T("{c} (a 0 €)", { c: nombreCat() }))}</span></div><div class="gan-km-mes gan-km-suma-c"><b>${esc(kmTxt(tot))}</b><span>${esc(txtSuma)}</span></div>`; };
+  // v232 (lo pidió Lorena, 28/11/2026): pestaña «Km». Se apuntan los km de cada día y se ven los de ese día, la semana
+  // y el mes (se van sumando cada día), con su dinero aparte. Cuenta todos los «por km» que no estén escondidos.
+  const kmLista = () => TARIFAS.filter(t => esKm(t) && !DATOS.oculto[t.id]);
+  const kmEur = (ds) => Math.round(ds.reduce((s, f) => s + kmLista().reduce((x, t) => x + num((DATOS.dias[f] || {})[t.id]) * imp(t, f), 0), 0) * 100) / 100;
+  const diasMes = (m) => { const [a, mm] = m.split("-").map(Number); return Array.from({ length: new Date(a, mm, 0).getDate() }, (_, i) => `${m}-${String(i + 1).padStart(2, "0")}`); };
+  const kmEnlace = (f) => kmLista().length ? `<button type="button" class="gan-mini-mes gan-km-enlace" data-ir-km><span>${esc(T("Kilómetros: van aparte, en la pestaña «Km»"))}${kmDe([f]) ? ` <b>${esc(kmTxt(kmDe([f])))}</b>` : ""}</span>${icono("der", "p")}</button>` : "";
+  function pintaKm() {
+    const caja = $("gan-km"); if (!caja) return;
+    const f = DATOS.dia || hoy(), lista = kmLista(), m = f.slice(0, 7), ds = diasDe(lunesDe(f)), dm = diasMes(m);
+    if (!lista.length) { caja.innerHTML = `<p class="desc-vacio">${esc(T("No hay conceptos por km. Si los has escondido, los vuelves a sacar en «Ajustes»."))}</p>`; return; }
+    const hayEur = lista.some(t => imp(t, f) > 0);
+    const celda = (et, d) => `<div><span>${esc(et)}</span><b>${esc(kmTxt(kmDe(d)))}</b>${hayEur ? `<small>${esc(eur(kmEur(d)))}</small>` : ""}</div>`;
+    const fila = (t) => { const n = num((DATOS.dias[f] || {})[t.id]), id = "gan-k" + t.id;
+      return `<li class="gan-fila ${n ? "con" : ""}${kmCat(t) ? " gan-km-cat" : ""}"><label for="${id}"><b>${esc(TD(t.concepto))}</b><small>${imp(t, f) ? `${esc(precio(imp(t, f)))} ${esc(UNIDAD().km)}${esPropio(t, f) ? " · " + esc(T("el tuyo")) : ""}` : esc(T("0 € por km · no suma dinero: solo para llevar la cuenta"))}</small>${t.nota ? `<small class="gan-nota">${esc(TD(t.nota))}</small>` : ""}</label>
+        <div class="gan-ctrl"><input id="${id}" class="gan-num" data-k="${t.id}" inputmode="decimal" value="${n ? esc(String(n).replace(".", ",")) : ""}" placeholder="0" aria-label="${esc(T("km"))}"><small>${esc(T("km"))}</small></div><span class="gan-imp">${n && imp(t, f) ? esc(eur(n * imp(t, f))) : ""}</span></li>`; };
+    const antes = antesDe("#gan-km .gan-km-dest b");
+    caja.innerHTML = `<div class="gan-nav"><button type="button" class="btn-ic" data-kdia="-1" aria-label="${esc(T("Día anterior"))}">${icono("izq")}</button>
+        <label class="gan-fecha"><span>${esc(fDia(f, true))}${f === hoy() ? ` · ${esc(T("hoy"))}` : ""}</span><small class="gan-sem-n">${esc(semTxt(f))}</small><input type="date" id="gan-kfecha" value="${f}" aria-label="${esc(T("Elegir día"))}"></label>
+        <button type="button" class="btn-ic" data-kdia="1" aria-label="${esc(T("Día siguiente"))}">${icono("der")}</button></div>
+      <section class="gan-km-dest" aria-label="${esc(T("Kilómetros"))}"><h3>${icono("mapa", "p")}${esc(T("Kilómetros"))}</h3><div class="gan-km-dest-c">${celda(T("Este día"), [f])}${celda(T("Semana {n}", { n: semDe(f).n }), ds)}${celda(fMes(m).replace(/ de \d{4}$| \d{4}$/, ""), dm)}</div>
+        <p class="ayuda">${esc(T("Los kilómetros se cuentan aparte: no se suman al total de «Mis incentivos», como hace la empresa."))}</p></section>
+      <section class="gan-grupo"><h3>${esc(T("Apunta los km de este día"))}</h3><ul>${lista.map(fila).join("")}</ul></section>`;
+    pulsa("#gan-km .gan-km-dest b", antes);
+    caja.querySelectorAll("[data-kdia]").forEach(b => b.onclick = () => { DATOS.dia = suma(f, +b.dataset.kdia); guarda(); pinta(); });
+    $("gan-kfecha").onchange = () => { if (/^\d{4}-\d\d-\d\d$/.test($("gan-kfecha").value)) { DATOS.dia = $("gan-kfecha").value; guarda(); pinta(); } };
+    caja.querySelectorAll("[data-k]").forEach(i => i.onchange = () => { const v = Math.min(num(i.value), 100000), d = { ...(DATOS.dias[f] || {}) };
+      if (v > 0) d[i.dataset.k] = Math.round(v * 100) / 100; else delete d[i.dataset.k];
+      if (Object.keys(d).length) DATOS.dias[f] = d; else delete DATOS.dias[f]; guarda(); pinta(); });
+  }
   function pintaMes(c) {
     const m = DATOS.mes || (DATOS.dia || hoy()).slice(0, 7), [a, mm] = m.split("-").map(Number), k = cuentasMes(c, m), r = k.r;
     const otroMes = (x) => iso(new Date(a, mm - 1 + x, 1)).slice(0, 7);
@@ -555,7 +594,7 @@
       <div class="gan-total"><span>${esc(T("Total del mes (bruto)"))}</span><b>${esc(eur(k.total))}</b></div>
       <div class="desc-cifras gan-cifras">
         <div><b>${esc(eur(k.nomina))}</b><span>${esc(T("En la nómina de fin de mes: salario y lo que se paga con la nómina (nocturnidad, ADR fijo)"))}</span></div>
-        <div><b>${esc(eur(k.semanal))}</b><span>${esc(T("Cobro semanal: dietas, suplementos, cargas, kilómetros, festivos, ADR por minuto y horas sindicales de {n} días apuntados (te los pagan por semanas)", { n: r.apuntados }))}</span></div>
+        <div><b>${esc(eur(k.semanal))}</b><span>${esc(T("Cobro semanal: dietas, suplementos, cargas, festivos, ADR por minuto y horas sindicales de {n} días apuntados (te los pagan por semanas)", { n: r.apuntados }))}</span></div>
         ${kmCaja(Array.from({ length: new Date(a, mm, 0).getDate() }, (_, i) => `${m}-${String(i + 1).padStart(2, "0")}`), T("Kilómetros del mes: la suma de todas las semanas"), T("Km en total del mes"))}
       </div>
       ${(() => { const ult = `${m}-${String(new Date(a, mm, 0).getDate()).padStart(2, "0")}`, sems = []; for (let l = lunesDe(m + "-01"); l <= ult; l = suma(l, 7)) sems.push(l);
@@ -593,7 +632,7 @@
           <input inputmode="decimal" data-precio="${t.id}" value="${esc(valor(t))}" placeholder="${esc(base(t) ? precio(base(t)) : T("tu precio"))}" aria-label="${esc(TD(t.concepto) + " · " + UNIDAD()[t.unidad])}"></label>`).join("")}</div>`).join("")}
       </details>
       ${fm.length ? `<fieldset class="gan-checks"><legend>${esc(T("Lo que cobro fijo cada mes"))}</legend>${fm.map(t => `<label class="check"><input type="checkbox" data-fijo="${t.id}" ${cobraFijo(t) ? "checked" : ""}><span>${esc(TD(t.concepto))} · ${esc(precio(imp(t)))}</span></label>`).join("")}</fieldset>` : ""}
-      <fieldset class="gan-checks gan-inicio"><legend>${esc(T("Al abrir «Mis incentivos», enséñame"))}</legend><div class="gan-cal-rapido">${[["", T("Lo último que miré")], ["dia", T("Día")], ["semana", T("Semana")], ["mes", T("Mes")]].map(([k, n]) => `<label class="filtro ${(DATOS.inicio || "") === k ? "activo" : ""}"><input type="radio" name="gan-inicio" value="${k}" ${(DATOS.inicio || "") === k ? "checked" : ""}>${esc(n)}</label>`).join("")}</div></fieldset>
+      <fieldset class="gan-checks gan-inicio"><legend>${esc(T("Al abrir «Mis incentivos», enséñame"))}</legend><div class="gan-cal-rapido">${[["", T("Lo último que miré")], ["dia", T("Día")], ["semana", T("Semana")], ["mes", T("Mes")], ["km", T("Km")]].map(([k, n]) => `<label class="filtro ${(DATOS.inicio || "") === k ? "activo" : ""}"><input type="radio" name="gan-inicio" value="${k}" ${(DATOS.inicio || "") === k ? "checked" : ""}>${esc(n)}</label>`).join("")}</div></fieldset>
       ${vs.length ? `<fieldset class="gan-checks"><legend>${esc(T("Conceptos que uso"))}</legend><p class="ayuda">${esc(T("Quita los que no usas nunca: salen de «Día» y no cuentan en los totales."))}</p>${vs.map(t => `<label class="check"><input type="checkbox" data-ver="${t.id}" ${DATOS.oculto[t.id] ? "" : "checked"}><span>${esc(TD(t.concepto))}${t.grupo && !t.concepto.includes(t.grupo) ? ` <small>· ${esc(TD(t.grupo))}</small>` : ""}</span></label>`).join("")}</fieldset>` : ""}`;
     const v = $("gan-ajustes");
     v.querySelectorAll("[data-precio]").forEach(i => i.onchange = () => {
@@ -671,7 +710,7 @@
       else L.push([todos ? "Todo lo apuntado" : "Días elegidos", 22, true, X, ROJO]);
       if (dias.length) L.push(["Del " + fDia(dias[0], true) + " al " + fDia(dias[dias.length - 1], true), 12, true]);
       L.push(["Hecho el " + new Date().toLocaleString("es-ES", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }), 9, false, 0, GRIS]);
-      L.push(["Verde: total (lo que ganas) · Azul: cobro semanal (dietas, suplementos, cargas, kilómetros, horas sindicales) · Gris: en la nómina de fin de mes", 9, false, 0, GRIS], [""]);
+      L.push(["Verde: total (lo que ganas) · Azul: cobro semanal (dietas, suplementos, cargas, horas sindicales) · Gris: en la nómina de fin de mes", 9, false, 0, GRIS], [""]);
       if (!dias.length) L.push(["No hay nada apuntado en esos días."]);
       const semanas = [...new Set(dias.map(lunesDe))];
       semanas.forEach(l => {
@@ -784,7 +823,7 @@
     $("gan-idioma").onchange = () => ponMiIdioma($("gan-idioma").value);
     addEventListener("mi-idioma", async () => { await cargaIdioma(); pintaFijos(); pinta(); });
     // Al entrar, el día de hoy (salvo que se esté mirando otro en esta visita)
-    const alEntrar = () => { if (location.hash === "#ganancias") { DATOS.dia = hoy(); DATOS.semana = ""; DATOS.mes = ""; if (["dia", "semana", "mes"].includes(DATOS.inicio)) DATOS.tab = DATOS.inicio; pinta(); } };
+    const alEntrar = () => { if (location.hash === "#ganancias") { DATOS.dia = hoy(); DATOS.semana = ""; DATOS.mes = ""; if (["dia", "semana", "mes", "km"].includes(DATOS.inicio)) DATOS.tab = DATOS.inicio; pinta(); } };
     addEventListener("hashchange", alEntrar);
     pintaFijos(); alEntrar(); pinta();
     cargaTarifas().then(async () => { await cargaIdioma(); pintaFijos(); pinta(); });

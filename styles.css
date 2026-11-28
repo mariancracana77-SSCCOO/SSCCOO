@@ -1727,6 +1727,25 @@ b.gan-fecha { cursor: default; }
 [dir="rtl"] .gan-fila.con { border-left: 0; border-right: 4px solid var(--rojo); padding: 10px 10px 10px 0; }
 
 /* Mis incentivos v83: resumen del mes, «Lo que cobras tú» y calendario para descargar */
+/* v231 (Lorena): pestaña «Km» de Mis incentivos: los km del día, la semana y el mes, aparte */
+.desc-tabs.gan-tabs5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 400px) { .desc-tabs.gan-tabs5 button { padding: 6px 0; } .desc-tabs.gan-tabs5 button span { font-size: .78rem; } }
+@media (max-width: 400px) { :root[data-letra="muy-grande"] .desc-tabs.gan-tabs5 button span { font-size: .64rem; } }
+.gan-km-dest { margin: 10px 0; padding: 10px 12px 12px; border: 2px solid var(--rojo); border-radius: var(--radio); background: var(--tarjeta); }
+.gan-km-dest h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 1rem; color: var(--rojo-ic); text-transform: uppercase; letter-spacing: .04em; }
+.gan-km-dest-c { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gan-km-dest-c > * { display: grid; gap: 2px; align-content: start; min-width: 0; padding: 8px 10px; border: 0; border-radius: 10px; background: var(--fondo); color: inherit; font: inherit; text-align: left; text-transform: none; }
+.gan-km-dest-c span { font-size: .85rem; color: var(--suave); overflow-wrap: anywhere; }
+.gan-km-dest-c span::first-letter { text-transform: uppercase; }
+.gan-km-dest-c b { font-family: var(--cond); font-size: 1.6rem; line-height: 1.05; color: var(--tinta); overflow-wrap: anywhere; }
+.gan-km-dest-c > :first-child b { color: var(--rojo-ic); }
+.gan-km-dest-c small { font-weight: 700; color: var(--suave); }
+.gan-km-dest .ayuda { margin: 8px 0 0; }
+.gan-km-enlace { margin-top: 8px; }
+@media (max-width: 380px) { .gan-km-dest-c { grid-template-columns: 1fr; } .gan-km-dest-c > * { grid-template-columns: 1fr auto; align-items: baseline; } .gan-km-dest-c small { grid-column: 2; text-align: right; } }
+:root[data-letra="muy-grande"] .gan-km-dest-c { grid-template-columns: 1fr; }
+:root[data-letra="muy-grande"] .gan-km-dest-c > * { grid-template-columns: 1fr auto; align-items: baseline; }
+:root[data-letra="muy-grande"] .gan-km-dest-c small { grid-column: 2; text-align: right; }
 .gan-mini-mes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; width: 100%; padding: 8px 12px; border: 1px solid var(--linea); border-radius: 10px; background: var(--fondo); color: var(--suave); font: inherit; font-size: .9rem; text-align: left; cursor: pointer; text-transform: none; }
 .gan-mini-mes::first-letter { text-transform: uppercase; }
 .gan-mini-mes b { color: var(--tinta); }
