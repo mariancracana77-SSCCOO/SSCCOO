@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 229: «Próxima parada» bien en el ordenador con modo oscuro
+- Lo pidió Lorena: en la web del ordenador con modo oscuro la tarjeta «Próxima parada» salía con fondo beige y los textos blancos («Ver en el calendario», el motivo) casi no se leían. Ahora es siempre el panel oscuro de la carretera, el motivo va sin caja gris y «Traducir» está en la línea del título sin tapar el cartel. En el móvil, con letra muy grande, el lugar ya no se parte por la mitad de una palabra.
+
 ## Versión 228: la foto de la hoja de trabajo, en grande
 Lo pidió el padre (por Lorena, con un vídeo): en «Mis incentivos» > Semana > «Hoja de trabajo», la foto salía pequeña y cortada. Ahora la foto se ve entera y más grande; al tocarla («Ver en grande») se abre un visor encima de la página (en `ganancias.js`, `abreVisor`/`cierraVisor`): zoom con dos dedos, doble toque, botones + / −, «Girar», página anterior/siguiente y «Cerrar» (también Esc y el botón Atrás del móvil, que solo cierra el visor: se apunta un paso con la misma dirección). «Ver la hoja en PDF» enseña en pantalla cómo queda el PDF (cada foto en su A4, vertical o apaisada) con «Descargar» y «Enviar». Solo lee las fotos: no cambia cómo se guardan. Sin dominios nuevos. Prueba: `pruebas/ganancias-visor.cjs` (hoja inventada, 320, 412 oscuro y PC).
 

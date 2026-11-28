@@ -523,3 +523,14 @@ body.publica a { text-underline-offset: 4px; }
 /* v193 (petición n.º 61): la animación de entrada de la vista (con «both») deja un transform y entonces un mapa en
    «Pantalla completa» (position: fixed) solo ocupaba la vista. Con un mapa a pantalla completa, sin animación. */
 html.mapa-completo .vista.activa, html.mapa-completo .vista.activa.desde-der, html.mapa-completo .vista.activa.desde-izq { animation: none; }
+
+/* v229 (lo pidió Lorena, 28/11): «Próxima parada» en el ordenador. El bloque iba con --a-tinta, que en modo oscuro es
+   beige, y sus textos blancos («Ver en el calendario», el motivo) casi no se leían. Ahora es siempre el panel oscuro de la
+   carretera, en claro y en oscuro; el motivo, sin caja gris (solo la raya ámbar), y «Traducir» en la línea del título,
+   sin tapar el cartel. */
+:root:root .rotulo.cita { background: var(--rotulo); color: #fff; }
+:root:root .rotulo.cita .cita-et { display: flex; align-items: center; min-height: 44px; margin-bottom: 12px; padding-right: 150px; color: #c3c8cf; }
+.rot-caja:has(> .rotulo.cita) > .traducir { top: 30px; right: 34px; }
+:root:root .rot-caja:has(> .rotulo.cita) > .traducir .accion, :root:root .rot-caja:has(> .rotulo.cita) > .traducir .accion .icono { color: #fff; border-color: rgba(255, 255, 255, .55); }
+:root:root .rotulo.cita .cita-motivo { background: none; border-radius: 0; padding: 2px 0 2px 14px; margin: 6px 0 4px; color: #fff; }
+:root:root .rotulo.cita .rot-ir { color: #fff; }

@@ -3488,3 +3488,8 @@ label.cg-huecos { margin: 0 0 12px; }
 /* v227: «Línea por línea» y lo que paga la empresa en «He leído esto» */
 .nl-resumen small { color: var(--suave); font-weight: 400; font-size: .85em; }
 .nl-lineas .nl-resumen { margin-top: 8px; }
+
+/* v229 (lo pidió Lorena, 28/11): «Próxima parada» con letra muy grande en móvil estrecho: el lugar ya no se parte por la
+   mitad de una palabra («FIGUER / ES»); si no cabe con los días, los días bajan a la línea de abajo. */
+.cita-placa:not(.hora) > span { flex-wrap: wrap; row-gap: 2px; }
+.cita-placa:not(.hora) > span > span { overflow-wrap: normal; word-break: normal; min-width: 0; }
