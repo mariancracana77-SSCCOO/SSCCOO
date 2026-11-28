@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 236: la cuenta de los kilómetros en «Mis incentivos»
+Lo pidió Lorena (28/11/2026). En Día, Semana y Mes, si hay km con dinero, en vez del total rojo sale la cuenta: «Sin kilómetros» (el dinero de siempre), «Kilómetros» con los km pagados y su dinero, y en el recuadro rojo «Total con kilómetros» (la suma). Sin km con dinero, el total rojo de siempre. Las cajas de km (pagados, Catalunya, en total) siguen igual. Nada guardado en el móvil cambia.
+
 ## Versión 235: «Pasar mis datos» más claro y bien en todas las pantallas
 - Lo pidió Lorena: en la app nueva de su padre salía «En este móvil ya tienes datos» con Mis incentivos vacío. Ahora solo cuenta lo que el conductor apunta de verdad (días de Mis incentivos, descansos y jornadas, aparcamientos propios, muelles, nóminas y fotos), no los ajustes ni lo que la app guarda sola. Si no hay nada, se trae directamente; si hay datos de otra herramienta, se junta sin preguntar.
 - Solo pregunta si los dos sitios tienen datos de la misma herramienta, y dice cuántos hay aquí y cuántos trae el archivo. «Añadir lo del archivo a lo que ya tengo» junta día a día y entrada a entrada (manda lo del móvil); «Cambiar lo de aquí por lo del archivo» nunca cambia algo con datos por algo vacío. Al terminar, la lista de lo traído. Deshacer sigue igual.

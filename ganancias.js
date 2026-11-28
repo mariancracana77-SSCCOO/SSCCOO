@@ -275,7 +275,7 @@
     $("gan-dia").innerHTML = `<div class="gan-nav"><button type="button" class="btn-ic" data-dia="-1" aria-label="${esc(T("Día anterior"))}">${icono("izq")}</button>
         <label class="gan-fecha"><span>${esc(fDia(f, true))}${f === hoy() ? ` · ${esc(T("hoy"))}` : ""}</span><small class="gan-sem-n">${esc(semTxt(f))}</small><input type="date" id="gan-fecha" value="${f}" aria-label="${esc(T("Elegir día"))}"></label>
         <button type="button" class="btn-ic" data-dia="1" aria-label="${esc(T("Día siguiente"))}">${icono("der")}</button></div>
-      <div class="gan-total"><span>${esc(T("Este día"))}</span><b>${esc(eur(r.total))}</b></div>${kmBarra([f])}
+      ${totalYKm(T("Este día"), r.total, [f])}
       ${kmEnlace(f)}
       ${(() => { const k = cuentasMes(c, f.slice(0, 7)); return `<button type="button" class="gan-mini-mes" data-ir-mes><span>${esc(T("Nómina de {mes}", { mes: fMes(f.slice(0, 7)) }))} <b>${esc(eur(k.nomina))}</b></span> <span>${esc(T("Cobro semanal del mes"))} <b>${esc(eur(k.semanal))}</b></span>${icono("der", "p")}</button>`; })()}
       ${DATOS.libres[f] ? `<div class="gan-libre-aviso">${icono("check", "p")}<span>${esc(T("Día libre: este día no has trabajado."))}</span><button type="button" class="btn sec" id="gan-libre">${esc(T("Quitar «libre»"))}</button></div>`
@@ -498,7 +498,7 @@
     $("gan-semana").innerHTML = `<div class="gan-nav"><button type="button" class="btn-ic" data-sem="-7" aria-label="${esc(T("Semana anterior"))}">${icono("izq")}</button>
         <b class="gan-fecha"><span>${esc(T("Semana {n}", { n: w.n }))}${l === esta ? ` · ${esc(T("esta semana"))}` : ""}</span><small>${esc(T("Del {a} al {b}", { a: fDia(dias[0]), b: fDia(dias[6]) }))}${w.a !== +l.slice(0, 4) ? " · " + w.a : ""}</small></b>
         <button type="button" class="btn-ic" data-sem="7" aria-label="${esc(T("Semana siguiente"))}">${icono("der")}</button></div>
-      <div class="gan-total"><span>${esc(T("Esta semana"))}</span><b>${esc(eur(r.semanal))}</b></div>${kmBarra(dias)}${(() => { const km = kmCaja(dias, T("Kilómetros de esta semana"), T("Km en total esta semana")); return km ? `<div class="desc-cifras gan-cifras gan-km-arriba">${km}</div>` : ""; })()}${nominaAparte(r)}
+      ${totalYKm(T("Esta semana"), r.semanal, dias)}${(() => { const km = kmCaja(dias, T("Kilómetros de esta semana"), T("Km en total esta semana")); return km ? `<div class="desc-cifras gan-cifras gan-km-arriba">${km}</div>` : ""; })()}${nominaAparte(r)}
       <ul class="gan-dias">${(() => dias.map(f => { const x = c[f]; // v102: sin los km de cada día (cargaba mucho la lista); el total de la semana va arriba
         return `<li><button type="button" data-ir-dia="${f}" class="${f === hoy() ? "hoy" : ""}"><span>${esc(fDia(f))}</span><b>${x && x.lineas.length ? esc(eur(x.semanal)) : `${DATOS.libres[f] ? `<small class="gan-libre-etq">${esc(T("Libre"))}</small>` : `<small>${esc(T("Sin apuntar"))}</small>`}`}</b>${icono("der", "p")}</button></li>`; }).join(""))()}</ul>
       <details class="gan-ir-caja"><summary>${icono("calendario", "p")}<span>${esc(T("Ir a otra semana"))}</span></summary>
@@ -553,7 +553,7 @@
   const kmTxt = (n) => n.toLocaleString(LOC, { maximumFractionDigits: 1 }) + " km";
   // v171: las cajas de kilómetros. Sin km Catalunya, como siempre (una cifra); con ellos, pagados, Catalunya y la suma.
   const kmCaja = (ds, txtTodo, txtSuma) => { const tot = kmDe(ds), cat = kmDe(ds, "cat"); if (!tot) return "";
-    if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(txtTodo)}</span></div>`;
+if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(txtTodo)}</span></div>`;
     return `<div class="gan-km-mes"><b>${esc(kmTxt(kmDe(ds, "pag")))}</b><span>${esc(T("Km pagados"))}</span></div><div class="gan-km-mes gan-km-cat"><b>${esc(kmTxt(cat))}</b><span>${esc(T("{c} (a 0 €)", { c: nombreCat() }))}</span></div><div class="gan-km-mes gan-km-suma-c"><b>${esc(kmTxt(tot))}</b><span>${esc(txtSuma)}</span></div>`; };
   // v232 (lo pidió Lorena, 28/11/2026): pestaña «Km». Se apuntan los km de cada día y se ven los de ese día, la semana
   // y el mes (se van sumando cada día), con su dinero aparte. Cuenta todos los «por km» que no estén escondidos.
@@ -561,9 +561,12 @@
   const kmEur = (ds) => Math.round(ds.reduce((s, f) => s + kmLista().reduce((x, t) => x + num((DATOS.dias[f] || {})[t.id]) * imp(t, f), 0), 0) * 100) / 100;
   const diasMes = (m) => { const [a, mm] = m.split("-").map(Number); return Array.from({ length: new Date(a, mm, 0).getDate() }, (_, i) => `${m}-${String(i + 1).padStart(2, "0")}`); };
   // v234 (lo pidió Lorena, 28/11/2026, con un dibujo): debajo del total del día, la semana y el mes, una barra aparte con
-  // los km pagados y el dinero que dan («+28,49 €»). No se suma al total: la empresa los paga aparte.
-  const kmBarra = (ds) => { const e = kmEur(ds); if (!(e > 0)) return "";
-    return `<div class="gan-km-barra"><span>${esc(T("Kilómetros"))}</span><b>+${esc(eur(e))}</b></div>`; };
+  // los km pagados y el dinero que dan («1892 km  +70,00 €»; v236: el número de km en vez de la palabra). No se suma al total: la empresa los paga aparte.
+  // v236 (lo pidió Lorena, 28/11/2026): si hay km con dinero, en vez del total rojo sale la cuenta: el dinero sin los km,
+  // el extra de los km (con los km pagados) y, en el recuadro rojo, el total con kilómetros. Sin km, el total de siempre.
+  const totalYKm = (txt, total, ds) => { const e = kmEur(ds);
+    if (!(e > 0)) return `<div class="gan-total"><span>${esc(txt)}</span><b>${esc(eur(total))}</b></div>`;
+    return `<div class="gan-km-bloque"><div class="gan-km-cuenta"><div><span>${esc(T("Sin kilómetros"))}</span><b>${esc(eur(total))}</b></div><div><span>${esc(T("Kilómetros"))}<small>${esc(kmTxt(kmDe(ds, "pag")))}</small></span><b>+${esc(eur(e))}</b></div></div><div class="gan-total gan-total-km"><span>${esc(T("Total con kilómetros"))}</span><b>${esc(eur(Math.round((total + e) * 100) / 100))}</b></div></div>`; };
   const kmEnlace = (f) => kmLista().length ? `<button type="button" class="gan-mini-mes gan-km-enlace" data-ir-km><span>${esc(T("Kilómetros: van aparte, en la pestaña «Km»"))}</span>${icono("der", "p")}</button>` : "";
   function pintaKm() {
     const caja = $("gan-km"); if (!caja) return;
@@ -595,7 +598,7 @@
     $("gan-mes").innerHTML = `<div class="gan-nav"><button type="button" class="btn-ic" data-mes="-1" aria-label="${esc(T("Mes anterior"))}">${icono("izq")}</button>
         <b class="gan-fecha"><span>${esc(fMes(m))}</span></b>
         <button type="button" class="btn-ic" data-mes="1" aria-label="${esc(T("Mes siguiente"))}">${icono("der")}</button></div>
-      <div class="gan-total"><span>${esc(T("Total del mes (bruto)"))}</span><b>${esc(eur(k.total))}</b></div>${kmBarra(Array.from({ length: new Date(a, mm, 0).getDate() }, (_, i) => `${m}-${String(i + 1).padStart(2, "0")}`))}
+      ${totalYKm(T("Total del mes (bruto)"), k.total, Array.from({ length: new Date(a, mm, 0).getDate() }, (_, i) => `${m}-${String(i + 1).padStart(2, "0")}`))}
       <div class="desc-cifras gan-cifras">
         ${/* v234 (lo pidió Lorena con su padre, 28/11/2026): los km, lo primero, justo debajo del total y su franja */""}
         ${kmCaja(Array.from({ length: new Date(a, mm, 0).getDate() }, (_, i) => `${m}-${String(i + 1).padStart(2, "0")}`), T("Kilómetros del mes: la suma de todas las semanas"), T("Km en total del mes"))}
