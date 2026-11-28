@@ -534,3 +534,15 @@ html.mapa-completo .vista.activa, html.mapa-completo .vista.activa.desde-der, ht
 :root:root .rot-caja:has(> .rotulo.cita) > .traducir .accion, :root:root .rot-caja:has(> .rotulo.cita) > .traducir .accion .icono { color: #fff; border-color: rgba(255, 255, 255, .55); }
 :root:root .rotulo.cita .cita-motivo { background: none; border-radius: 0; padding: 2px 0 2px 14px; margin: 6px 0 4px; color: #fff; }
 :root:root .rotulo.cita .rot-ir { color: #fff; }
+
+/* v230 (lo pidió Lorena, 28/11): aviso «Tenemos dirección nueva» en el ordenador, como los demás avisos de la web:
+   bloque gris recto con la raya roja arriba (la ventana «Pasar mis datos» es la misma que en la app). */
+:root:root .banda-dominio { border-radius: 0; background: var(--a-fondo2); color: var(--a-tinta); border-left: 0; border-top: 3px solid var(--a-rojo); border-bottom: 0; padding: 16px 18px; margin: 18px 0 16px; }
+:root:root #banda-dominio ~ #v-inicio .zona-rotulo { margin-top: -14px; }
+:root:root #banda-dominio ~ .vista:not(#v-inicio) { margin-top: 0; }
+:root:root .banda-dominio p { font-family: var(--a-sans); font-weight: 750; }
+:root:root .banda-dominio .btn { border-radius: 0; }
+:root:root .banda-dominio .btn.sec { color: var(--a-tinta); border-color: var(--a-gris); }
+:root:root .banda-dominio .bd-cerrar { color: var(--a-tinta); border-radius: 0; }
+:root:root .banda-dominio .bd-cerrar:hover { background: var(--a-filete); }
+:root:root .banda-dominio :focus-visible { outline-color: var(--a-tinta); }

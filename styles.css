@@ -3493,3 +3493,34 @@ label.cg-huecos { margin: 0 0 12px; }
    mitad de una palabra («FIGUER / ES»); si no cabe con los días, los días bajan a la línea de abajo. */
 .cita-placa:not(.hora) > span { flex-wrap: wrap; row-gap: 2px; }
 .cita-placa:not(.hora) > span > span { overflow-wrap: normal; word-break: normal; min-width: 0; }
+
+/* v230 (lo pidió Lorena, 28/11): «Pasar mis datos» (mudanza.js). Aviso de dirección nueva, solo en la dirección de
+   siempre (github.io), arriba del contenido; se puede cerrar. Y la ventana con los pasos y los dos botones. */
+/* En el móvil ocupa todo el ancho, en la misma franja oscura que la portada (sin hueco claro encima) */
+.banda-dominio { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: -14px -16px 0; padding: 14px 16px 16px;
+  background: var(--asfalto); color: #fff; border-left: 6px solid var(--rojo); border-bottom: 1px solid rgba(255, 255, 255, .14); }
+:root[data-theme="dark"] .banda-dominio { background: #0b0e11; }
+#banda-dominio ~ #v-inicio .zona-rotulo { margin-top: 0; }
+#banda-dominio ~ .vista:not(#v-inicio) { margin-top: 16px; }
+.banda-dominio p { flex: 1 1 220px; margin: 0; font-weight: 700; font-size: 1.05rem; line-height: 1.35; }
+.banda-dominio .bd-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.banda-dominio .btn { min-height: 44px; }
+.banda-dominio .btn.sec { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .6); }
+.banda-dominio .bd-cerrar { width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.banda-dominio .bd-cerrar:hover { background: rgba(255, 255, 255, .1); }
+.banda-dominio :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.modal.mudanza { max-height: 92vh; overflow-y: auto; }
+.modal.mudanza h3 { margin: 16px 0 6px; }
+.mud-idioma { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; font-size: .9rem; color: var(--suave); }
+.mud-idioma select { min-height: 44px; font: inherit; color: var(--tinta); background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 8px; padding: 0 8px; }
+.mud-intro { margin: 0; line-height: 1.5; }
+.mud-pasos { margin: 0; padding-inline-start: 22px; line-height: 1.5; }
+.mud-pasos li { margin-bottom: 6px; }
+.mud-botones, .mud-pregunta { display: grid; gap: 10px; margin-top: 16px; }
+.mud-botones .btn, .mud-pregunta .btn, .mud-deshacer { min-height: 48px; width: 100%; white-space: normal; text-align: center; justify-content: center; }
+.mud-pregunta p { margin: 0; font-weight: 700; }
+.mud-msg:empty { display: none; }
+.mud-msg { margin-top: 12px; }
+.mud-deshacer { margin-top: 6px; }
+.lectura-mudanza { width: 100%; min-height: 48px; white-space: normal; }
+.mud-pregunta[hidden], .mud-deshacer[hidden] { display: none; }

@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 230: «Pasar mis datos» a la dirección nueva o a otro móvil
+- Lo pidió Lorena: en la dirección de siempre sale un aviso (se puede cerrar) «Tenemos dirección nueva: derechoenruta.app». En la ventana «Aa» hay «Pasar mis datos»: «Llevarme mis datos» guarda en un archivo lo que cada conductor tiene apuntado en su móvil (descansos, incentivos, fotos de la hoja y de muelles, ajustes) y «Traer mis datos» lo pone en la otra dirección. Sin servidor: el archivo no sale del móvil. Si ya hay datos, pregunta si juntar o sustituir, y se puede deshacer. En 10 idiomas.
+
 ## Versión 229: «Próxima parada» bien en el ordenador con modo oscuro
 - Lo pidió Lorena: en la web del ordenador con modo oscuro la tarjeta «Próxima parada» salía con fondo beige y los textos blancos («Ver en el calendario», el motivo) casi no se leían. Ahora es siempre el panel oscuro de la carretera, el motivo va sin caja gris y «Traducir» está en la línea del título sin tapar el cartel. En el móvil, con letra muy grande, el lugar ya no se parte por la mitad de una palabra.
 

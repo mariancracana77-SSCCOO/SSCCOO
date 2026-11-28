@@ -3,7 +3,7 @@
 window.SUPABASE_URL = "https://kdfedwcskymaitvpryvg.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_RLt0HuAMskXkKl2hxhUF2w_sCexGznp";
 window.sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
-window.VERSION_WEB = "229"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
+window.VERSION_WEB = "230"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
 window.WEB_URL = "https://mariancracana77-ssccoo.github.io/SSCCOO/";
 // Clave pública de las notificaciones (la privada solo está en el servidor)
 window.VAPID_PUBLICA = "BMMdZjehtNipsScHJ__kzOIn9XCgIpya3UDDRlexxOAWJU-J6ZICDlf72ItPOebzl-SfzoU234pd82Chp87Vm1w";
@@ -202,6 +202,7 @@ window.abrirLectura = () => {
       ${op("contraste", "normal", "Normal")}${op("contraste", "alto", "Alto")}</div>
     <h3>Colores</h3><div class="opciones-lectura">
       ${op("tema", "auto", "Automático")}${op("tema", "light", "Claro")}${op("tema", "dark", "Oscuro")}</div>
+    ${/* v230: «Pasar mis datos» (mudanza.js; solo en la web pública, el panel no lo carga) */ ""}${window.Mudanza ? `<h3>Tus datos</h3><button type="button" class="btn sec lectura-mudanza" data-mudanza>Pasar mis datos a la dirección nueva o a otro móvil</button>` : ""}
     <div class="botones"><button class="btn" data-cerrar>Listo</button></div></div>`;
   v.onclick = (e) => {
     const b = e.target.closest("[data-g]");
