@@ -42,6 +42,9 @@
   // v234: textos de la ventana por pasos (qué hay aquí, qué trae el archivo y qué se ha traído)
   const TM = {"es": {"ptit": "Ya tienes datos en este móvil", "aqui": "En este móvil ya tienes:", "archivo": "El archivo trae:", "jtit": "Añadir lo del archivo a lo que ya tengo", "jsub": "No se borra nada. Si un mismo día o una misma entrada está en los dos sitios, se queda la de este móvil.", "stit": "Cambiar lo de aquí por lo del archivo", "ssub": "Lo de este móvil se cambia por lo del archivo. Si te equivocas, puedes deshacerlo.", "volver": "Volver", "traidos": "Traído a este móvil:", "recarga": "Al pulsar «Listo», la app se vuelve a abrir con tus datos.", "u_gan": "Días en Mis incentivos", "u_desc": "Descansos y jornadas en Mis descansos", "u_apar": "Aparcamientos guardados", "u_mue": "Muelles apuntados", "u_nom": "Nóminas guardadas", "u_hojas": "Fotos de hojas de trabajo", "u_fotos": "Fotos de muelles", "u_ajus": "Ajustes (letra, colores, idioma…)"}, "ca": {"ptit": "Ja tens dades en aquest mòbil", "aqui": "En aquest mòbil ja tens:", "archivo": "El fitxer porta:", "jtit": "Afegir el del fitxer al que ja tinc", "jsub": "No s'esborra res. Si un mateix dia o una mateixa entrada és als dos llocs, es queda la d'aquest mòbil.", "stit": "Canviar el d'aquí pel del fitxer", "ssub": "El d'aquest mòbil es canvia pel del fitxer. Si t'equivoques, ho pots desfer.", "volver": "Tornar", "traidos": "Portat a aquest mòbil:", "recarga": "En prémer «Fet», l'app es torna a obrir amb les teves dades.", "u_gan": "Dies a Els meus incentius", "u_desc": "Descansos i jornades a Els meus descansos", "u_apar": "Aparcaments desats", "u_mue": "Molls apuntats", "u_nom": "Nòmines desades", "u_hojas": "Fotos de fulls de treball", "u_fotos": "Fotos de molls", "u_ajus": "Ajustos (lletra, colors, idioma…)"}, "en": {"ptit": "You already have data on this phone", "aqui": "On this phone you already have:", "archivo": "The file has:", "jtit": "Add the file to what I already have", "jsub": "Nothing is deleted. If the same day or entry is in both places, the one on this phone stays.", "stit": "Replace what is here with the file", "ssub": "What is on this phone is replaced by the file. If you make a mistake, you can undo it.", "volver": "Back", "traidos": "Brought to this phone:", "recarga": "When you tap «Done», the app opens again with your data.", "u_gan": "Days in My bonuses", "u_desc": "Rest times and shifts in My rest times", "u_apar": "Saved parking places", "u_mue": "Saved loading docks", "u_nom": "Saved payslips", "u_hojas": "Photos of work sheets", "u_fotos": "Photos of loading docks", "u_ajus": "Settings (text size, colours, language…)"}, "ro": {"ptit": "Ai deja date pe acest telefon", "aqui": "Pe acest telefon ai deja:", "archivo": "Fișierul aduce:", "jtit": "Adaug ce e în fișier la ce am deja", "jsub": "Nu se șterge nimic. Dacă aceeași zi sau aceeași intrare e în ambele locuri, rămâne cea de pe acest telefon.", "stit": "Schimb ce e aici cu ce e în fișier", "ssub": "Ce e pe acest telefon se schimbă cu ce e în fișier. Dacă greșești, poți anula.", "volver": "Înapoi", "traidos": "Adus pe acest telefon:", "recarga": "Când apeși «Gata», aplicația se redeschide cu datele tale.", "u_gan": "Zile în Bonusurile mele", "u_desc": "Pauze și ture în Pauzele mele", "u_apar": "Parcări salvate", "u_mue": "Rampe notate", "u_nom": "Fluturași salvați", "u_hojas": "Poze cu foi de lucru", "u_fotos": "Poze cu rampe", "u_ajus": "Setări (litere, culori, limbă…)"}, "ar": {"ptit": "لديك بيانات في هذا الهاتف", "aqui": "في هذا الهاتف لديك بالفعل:", "archivo": "الملف يحتوي على:", "jtit": "أضف ما في الملف إلى ما لديّ", "jsub": "لا يُحذف شيء. إذا كان اليوم نفسه أو الإدخال نفسه في المكانين، يبقى ما في هذا الهاتف.", "stit": "استبدل ما هنا بما في الملف", "ssub": "ما في هذا الهاتف يُستبدل بما في الملف. إذا أخطأت، يمكنك التراجع.", "volver": "رجوع", "traidos": "ما تم نقله إلى هذا الهاتف:", "recarga": "عند الضغط على «تم»، يُفتح التطبيق من جديد ببياناتك.", "u_gan": "أيام في حوافزي", "u_desc": "فترات الراحة والدوامات في فترات راحتي", "u_apar": "مواقف محفوظة", "u_mue": "أرصفة تحميل مسجّلة", "u_nom": "كشوف رواتب محفوظة", "u_hojas": "صور أوراق العمل", "u_fotos": "صور أرصفة التحميل", "u_ajus": "الإعدادات (الخط، الألوان، اللغة…)"}, "fr": {"ptit": "Tu as déjà des données sur ce téléphone", "aqui": "Sur ce téléphone, tu as déjà :", "archivo": "Le fichier contient :", "jtit": "Ajouter le fichier à ce que j'ai déjà", "jsub": "Rien n'est effacé. Si un même jour ou une même entrée est aux deux endroits, celle de ce téléphone reste.", "stit": "Remplacer ce qui est ici par le fichier", "ssub": "Ce qui est sur ce téléphone est remplacé par le fichier. Si tu te trompes, tu peux annuler.", "volver": "Retour", "traidos": "Transféré sur ce téléphone :", "recarga": "Quand tu appuies sur «Terminé», l'appli se rouvre avec tes données.", "u_gan": "Jours dans Mes primes", "u_desc": "Repos et journées dans Mes repos", "u_apar": "Parkings enregistrés", "u_mue": "Quais notés", "u_nom": "Fiches de paie enregistrées", "u_hojas": "Photos de feuilles de travail", "u_fotos": "Photos de quais", "u_ajus": "Réglages (texte, couleurs, langue…)"}, "pt": {"ptit": "Já tens dados neste telemóvel", "aqui": "Neste telemóvel já tens:", "archivo": "O ficheiro traz:", "jtit": "Juntar o do ficheiro ao que já tenho", "jsub": "Não se apaga nada. Se o mesmo dia ou a mesma entrada estiver nos dois sítios, fica a deste telemóvel.", "stit": "Trocar o que está aqui pelo do ficheiro", "ssub": "O que está neste telemóvel é trocado pelo do ficheiro. Se te enganares, podes desfazer.", "volver": "Voltar", "traidos": "Trazido para este telemóvel:", "recarga": "Ao carregar em «Pronto», a app volta a abrir com os teus dados.", "u_gan": "Dias em Os meus incentivos", "u_desc": "Descansos e jornadas em Os meus descansos", "u_apar": "Estacionamentos guardados", "u_mue": "Cais apontados", "u_nom": "Recibos de vencimento guardados", "u_hojas": "Fotos de folhas de trabalho", "u_fotos": "Fotos de cais", "u_ajus": "Definições (letra, cores, idioma…)"}, "de": {"ptit": "Auf diesem Handy sind schon Daten", "aqui": "Auf diesem Handy hast du schon:", "archivo": "Die Datei enthält:", "jtit": "Die Datei zu dem hinzufügen, was ich schon habe", "jsub": "Es wird nichts gelöscht. Ist derselbe Tag oder Eintrag an beiden Stellen, bleibt der von diesem Handy.", "stit": "Das hier durch die Datei ersetzen", "ssub": "Was auf diesem Handy ist, wird durch die Datei ersetzt. Wenn du dich irrst, kannst du es rückgängig machen.", "volver": "Zurück", "traidos": "Auf dieses Handy geholt:", "recarga": "Wenn du auf «Fertig» tippst, öffnet sich die App neu mit deinen Daten.", "u_gan": "Tage in Meine Prämien", "u_desc": "Pausen und Schichten in Meine Pausen", "u_apar": "Gespeicherte Parkplätze", "u_mue": "Notierte Laderampen", "u_nom": "Gespeicherte Lohnabrechnungen", "u_hojas": "Fotos von Arbeitsblättern", "u_fotos": "Fotos von Laderampen", "u_ajus": "Einstellungen (Schrift, Farben, Sprache…)"}, "pl": {"ptit": "Na tym telefonie masz już dane", "aqui": "Na tym telefonie masz już:", "archivo": "Plik zawiera:", "jtit": "Dodaj dane z pliku do tego, co już mam", "jsub": "Nic nie jest usuwane. Jeśli ten sam dzień lub wpis jest w obu miejscach, zostaje ten z tego telefonu.", "stit": "Zamień dane z tego telefonu na dane z pliku", "ssub": "To, co jest na tym telefonie, zostaje zamienione na dane z pliku. Jeśli się pomylisz, możesz to cofnąć.", "volver": "Wstecz", "traidos": "Przeniesiono na ten telefon:", "recarga": "Gdy naciśniesz «Gotowe», aplikacja otworzy się ponownie z twoimi danymi.", "u_gan": "Dni w Moich premiach", "u_desc": "Przerwy i zmiany w Moich przerwach", "u_apar": "Zapisane parkingi", "u_mue": "Zapisane rampy", "u_nom": "Zapisane paski wypłaty", "u_hojas": "Zdjęcia kart pracy", "u_fotos": "Zdjęcia ramp", "u_ajus": "Ustawienia (litery, kolory, język…)"}, "sr": {"ptit": "Већ имаш податке на овом телефону", "aqui": "На овом телефону већ имаш:", "archivo": "Датотека доноси:", "jtit": "Додај оно из датотеке ономе што већ имам", "jsub": "Ништа се не брише. Ако је исти дан или исти унос на оба места, остаје онај са овог телефона.", "stit": "Замени ово овде оним из датотеке", "ssub": "Оно што је на овом телефону мења се оним из датотеке. Ако погрешиш, можеш да поништиш.", "volver": "Назад", "traidos": "Донето на овај телефон:", "recarga": "Када притиснеш «Готово», апликација се поново отвара са твојим подацима.", "u_gan": "Дани у Мојим бонусима", "u_desc": "Паузе и смене у Мојим паузама", "u_apar": "Сачувани паркинзи", "u_mue": "Забележене рампе", "u_nom": "Сачуване платне листе", "u_hojas": "Слике радних листова", "u_fotos": "Слике рампи", "u_ajus": "Подешавања (слова, боје, језик…)"}};
   for (const k in TM) Object.assign(TX[k], TM[k]);
+  // v237: aviso que se pliega (nunca se quita) y botón «App nueva» del encabezado
+  const TC = {"es": {"bsub": "Pasa tus datos con un archivo y sigue usando la app en la dirección nueva.", "bplegar": "Hacer pequeño el aviso", "bver": "Ver", "cab_v": "App nueva", "cab_n": "Instalar", "cab_d": "Mis datos", "cab_tv": "Ir a la app nueva y pasar mis datos", "cab_tn": "Instalar la app y traer mis datos"}, "ca": {"bsub": "Passa les teves dades amb un fitxer i continua fent servir l'app a l'adreça nova.", "bplegar": "Fer petit l'avís", "bver": "Veure", "cab_v": "App nova", "cab_n": "Instal·lar", "cab_d": "Les meves dades", "cab_tv": "Anar a l'app nova i passar les meves dades", "cab_tn": "Instal·lar l'app i portar les meves dades"}, "en": {"bsub": "Move your data with a file and keep using the app at the new address.", "bplegar": "Make the notice smaller", "bver": "Show", "cab_v": "New app", "cab_n": "Install", "cab_d": "My data", "cab_tv": "Go to the new app and move my data", "cab_tn": "Install the app and bring my data"}, "ro": {"bsub": "Mută-ți datele cu un fișier și folosește în continuare aplicația la adresa nouă.", "bplegar": "Micșorează anunțul", "bver": "Vezi", "cab_v": "App nouă", "cab_n": "Instalează", "cab_d": "Datele mele", "cab_tv": "Mergi la aplicația nouă și mută-ți datele", "cab_tn": "Instalează aplicația și adu-ți datele"}, "ar": {"bsub": "انقل بياناتك بملف واستمر في استخدام التطبيق على العنوان الجديد.", "bplegar": "تصغير التنبيه", "bver": "عرض", "cab_v": "التطبيق الجديد", "cab_n": "تثبيت", "cab_d": "بياناتي", "cab_tv": "اذهب إلى التطبيق الجديد وانقل بياناتي", "cab_tn": "ثبّت التطبيق وأحضر بياناتي"}, "fr": {"bsub": "Transfère tes données avec un fichier et continue d'utiliser l'appli à la nouvelle adresse.", "bplegar": "Réduire l'avis", "bver": "Voir", "cab_v": "Nouvelle appli", "cab_n": "Installer", "cab_d": "Mes données", "cab_tv": "Aller à la nouvelle appli et transférer mes données", "cab_tn": "Installer l'appli et récupérer mes données"}, "pt": {"bsub": "Passa os teus dados com um ficheiro e continua a usar a app no endereço novo.", "bplegar": "Tornar o aviso pequeno", "bver": "Ver", "cab_v": "App nova", "cab_n": "Instalar", "cab_d": "Os meus dados", "cab_tv": "Ir para a app nova e passar os meus dados", "cab_tn": "Instalar a app e trazer os meus dados"}, "de": {"bsub": "Übertrage deine Daten mit einer Datei und nutze die App weiter unter der neuen Adresse.", "bplegar": "Hinweis verkleinern", "bver": "Zeigen", "cab_v": "Neue App", "cab_n": "Installieren", "cab_d": "Meine Daten", "cab_tv": "Zur neuen App gehen und meine Daten übertragen", "cab_tn": "App installieren und meine Daten holen"}, "pl": {"bsub": "Przenieś swoje dane plikiem i dalej korzystaj z aplikacji pod nowym adresem.", "bplegar": "Zmniejsz komunikat", "bver": "Pokaż", "cab_v": "Nowa aplikacja", "cab_n": "Zainstaluj", "cab_d": "Moje dane", "cab_tv": "Przejdź do nowej aplikacji i przenieś dane", "cab_tn": "Zainstaluj aplikację i przywróć dane"}, "sr": {"bsub": "Пренеси податке датотеком и настави да користиш апликацију на новој адреси.", "bplegar": "Смањи обавештење", "bver": "Прикажи", "cab_v": "Нова апликација", "cab_n": "Инсталирај", "cab_d": "Моји подаци", "cab_tv": "Иди на нову апликацију и пренеси податке", "cab_tn": "Инсталирај апликацију и донеси податке"}};
+  for (const k in TC) Object.assign(TX[k], TC[k]);
   const idi = () => { const v = typeof miIdioma === "function" ? miIdioma() : ""; return TX[v] ? v : "es"; };
   const t = (k, d) => { let s = (TX[idi()] || TX.es)[k] || TX.es[k] || k; if (d) for (const x in d) s = s.replace("{" + x + "}", d[x]); return s; };
   const ec = (s) => (typeof esc === "function" ? esc(s) : String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
@@ -241,6 +244,7 @@
             <button type="button" class="btn${enfoque === "traer" ? " sec" : ""}" data-mud="llevar">${ec(t("llevar"))}</button>
             <button type="button" class="btn${enfoque === "traer" ? "" : " sec"}" data-mud="traer">${ec(t("traer"))}</button>
             <input type="file" accept=".json,application/json" hidden id="mud-archivo">
+            ${ES_VIEJA ? `<a class="btn sec mud-ir" href="${ec(URL_NUEVA)}" target="_blank" rel="noopener">${ec(t("bir"))}: derechoenruta.app</a>` : ""}
           </div>
         </section>
         <section class="mud-paso mud-pregunta" data-p="pregunta" hidden>
@@ -273,7 +277,7 @@
     let pendiente = null, recargar = false, cerrada = false;
     const listo = () => { recargar = true; const b = $m("[data-pie]"); b.textContent = t("listo"); b.classList.remove("sec"); };
     leeAntes().then(a => { if (a) $m(".mud-deshacer").hidden = false; });
-    $m("#mud-idioma").onchange = (e) => { if (typeof ponMiIdioma === "function") ponMiIdioma(e.target.value); abrir(enfoque); };
+    $m("#mud-idioma").onchange = (e) => { if (typeof ponMiIdioma === "function") ponMiIdioma(e.target.value); abrir(enfoque); banda(); botonCab(); };
     const cierra = (porAtras) => {
       if (cerrada) return; cerrada = true; v.remove();
       if (alAtras) { removeEventListener("popstate", alAtras); alAtras = null; }
@@ -321,17 +325,63 @@
   }
 
   /* ---------- Aviso de dirección nueva (solo en la dirección de siempre) ---------- */
+  // v237 (lo pidió Lorena): el aviso ya no se quita nunca, ni al cerrarlo ni al llevarse los datos. Como mucho se
+  // pliega en una franja fina que sigue a la vista («Ver» lo vuelve a abrir). El «cerrado» de antes cuenta como plegado.
+  const plegado = () => { try { return !!localStorage.getItem("ccoo-aviso-dominio"); } catch (_) { return false; } };
   function banda() {
-    if (!ES_VIEJA || document.getElementById("banda-dominio")) return;
-    try { if (localStorage.getItem("ccoo-aviso-dominio") === "cerrado") return; } catch (_) {}
-    const b = document.createElement("div"); b.id = "banda-dominio"; b.className = "banda-dominio"; b.setAttribute("role", "region"); b.setAttribute("aria-label", t("banda"));
-    if (idi() === "ar") b.dir = "rtl";
-    b.innerHTML = `<p>${ec(t("banda"))}</p><div class="bd-acciones"><button type="button" class="btn" data-mudanza>${ec(t("bcomo"))}</button>
-      <a class="btn sec" href="${ec(URL_NUEVA)}" target="_blank" rel="noopener">${ec(t("bir"))}</a>
-      <button type="button" class="bd-cerrar" aria-label="${ec(t("bcerrar"))}" title="${ec(t("bcerrar"))}">×</button></div>`;
-    b.querySelector(".bd-cerrar").onclick = () => { try { localStorage.setItem("ccoo-aviso-dominio", "cerrado"); } catch (_) {} b.remove(); };
-    const sitio = document.getElementById("principal");
-    sitio ? sitio.prepend(b) : document.body.prepend(b);
+    if (!ES_VIEJA) return;
+    let b = document.getElementById("banda-dominio");
+    if (!b) {
+      b = document.createElement("div"); b.id = "banda-dominio"; b.className = "banda-dominio"; b.setAttribute("role", "region");
+      const sitio = document.getElementById("principal");
+      sitio ? sitio.prepend(b) : document.body.prepend(b);
+    }
+    const pl = plegado(); b.classList.toggle("plegada", pl); b.setAttribute("aria-label", t("banda"));
+    if (idi() === "ar") b.dir = "rtl"; else b.removeAttribute("dir");
+    b.innerHTML = pl
+      ? `<p class="bd-tit"><span class="bd-ic">${typeof icono === "function" ? icono("movil") : ""}</span><span>${ec(t("banda"))}</span></p>
+        <button type="button" class="btn bd-ver" data-bd="ver" aria-expanded="false">${ec(t("bver"))}</button>`
+      : `<div class="bd-txt"><p class="bd-tit"><span class="bd-ic">${typeof icono === "function" ? icono("movil") : ""}</span><span>${ec(t("banda"))}</span></p>
+        <p class="bd-sub">${ec(t("bsub"))}</p></div>
+        <div class="bd-acciones"><button type="button" class="btn" data-mudanza>${ec(t("bcomo"))}</button>
+        <a class="btn sec" href="${ec(URL_NUEVA)}" target="_blank" rel="noopener">${ec(t("bir"))}</a></div>
+        <button type="button" class="bd-cerrar" data-bd="plegar" aria-expanded="true" aria-label="${ec(t("bplegar"))}" title="${ec(t("bplegar"))}"><span aria-hidden="true"></span></button>`;
+    b.querySelector("[data-bd]").onclick = (e) => {
+      try { if (pl) localStorage.removeItem("ccoo-aviso-dominio"); else localStorage.setItem("ccoo-aviso-dominio", "plegado"); } catch (_) {}
+      banda(); b.querySelector("[data-bd]")?.focus();
+    };
+  }
+
+  /* ---------- v237: botón pequeño en el encabezado, junto a «Aa», siempre a la vista ---------- */
+  function botonCab() {
+    if (!(ES_VIEJA || ES_NUEVA)) return;
+    const aa = document.querySelector(".cab-acciones [data-aa]"); if (!aa) return;
+    let bt = document.getElementById("cab-app");
+    if (!bt) { bt = document.createElement("button"); bt.type = "button"; bt.id = "cab-app"; bt.className = "btn-tab cab-app"; aa.before(bt); }
+    const inst = ES_NUEVA && INSTALADA();
+    const txt = ES_VIEJA ? t("cab_v") : inst ? t("cab_d") : t("cab_n");
+    const tit = ES_VIEJA ? t("cab_tv") : inst ? t("traer") : t("cab_tn");
+    bt.innerHTML = `${typeof icono === "function" ? icono(inst ? "descargar" : "movil") : ""}<span class="cab-app-txt">${ec(txt)}</span>`;
+    bt.setAttribute("aria-label", tit); bt.title = tit; bt.lang = idi(); bt.dataset.donde = ES_VIEJA ? "vieja" : inst ? "datos" : "nueva";
+    document.documentElement.classList.toggle("con-cab-app", true);
+    bt.onclick = () => { if (ES_VIEJA) abrir("llevar"); else if (INSTALADA()) abrir("traer"); else ventanaNueva(); };
+  }
+  // En la dirección nueva sin instalar: una ventana corta con «Instalar la app» y «Traer mis datos»
+  function ventanaNueva() {
+    document.querySelectorAll(".modal-velo").forEach(x => x.remove());
+    const v = document.createElement("div"); v.className = "modal-velo"; const ar = idi() === "ar";
+    v.innerHTML = `<div class="modal cab-app-modal" role="dialog" aria-modal="true" aria-labelledby="ca-tit" lang="${ec(idi())}" dir="${ar ? "rtl" : "ltr"}">
+      <h2 id="ca-tit">${ec(t("ntit"))}</h2><p>${ec(t("ntxt"))}</p>
+      <div class="mud-botones"><button type="button" class="btn" data-ca="instalar">${ec(t("ninst"))}</button>
+      <button type="button" class="btn sec" data-ca="traer">${ec(t("ntraer"))}</button></div>
+      <p class="bn-nota">${ec(t("nantes", { l: t("llevar") }))}</p>
+      <div class="botones"><button type="button" class="btn sec" data-cerrar>${ec(t("cerrar"))}</button></div></div>`;
+    const fuera = () => { v.remove(); document.getElementById("cab-app")?.focus(); };
+    v.onclick = (e) => { if (e.target === v || e.target.closest("[data-cerrar]")) fuera(); };
+    v.addEventListener("keydown", (e) => { if (e.key === "Escape") fuera(); });
+    v.querySelector("[data-ca='instalar']").onclick = () => { v.remove(); instalarApp(); };
+    v.querySelector("[data-ca='traer']").onclick = () => { v.remove(); abrir("traer"); };
+    document.body.appendChild(v); v.querySelector("[data-ca='instalar']").focus();
   }
 
   /* ---------- v231: tarjeta de bienvenida en la dirección nueva (instalar la app y traer los datos) ---------- */
@@ -353,7 +403,7 @@
     pasosInstalar();
   }
   // Ya instalada: fuera el botón «Instalar» (la tarjeta se queda para traer los datos)
-  const quitaInstalar = () => document.querySelector("#banda-nueva [data-bn='instalar']")?.remove();
+  const quitaInstalar = () => { document.querySelector("#banda-nueva [data-bn='instalar']")?.remove(); botonCab(); };
   function bandaNueva() {
     // v233: también dentro de la app instalada (sin «Instalar», que ya no hace falta), para poder traer los datos
     if (!ES_NUEVA || document.getElementById("banda-nueva")) return;
@@ -375,6 +425,6 @@
 
   document.addEventListener("click", (e) => { if (e.target.closest?.("[data-mudanza]")) { e.preventDefault(); abrir(ES_VIEJA ? "llevar" : "traer"); } });
   window.Mudanza = { abrir, ES_VIEJA, ES_NUEVA, _valida: valida, instalarApp };
-  const arranca = () => { banda(); bandaNueva(); };
+  const arranca = () => { banda(); bandaNueva(); botonCab(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", arranca); else arranca();
 })();

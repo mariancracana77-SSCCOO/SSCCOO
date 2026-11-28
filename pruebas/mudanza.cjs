@@ -72,7 +72,8 @@ const cap = async (p, n, sel) => { if (!CAP) return; const el = sel ? await p.$(
   // Cerrar el aviso
   await v.click("[data-cerrar]"); await v.click("#banda-dominio .bd-cerrar");
   await v.reload(); await v.waitForTimeout(1200);
-  bien(await v.$("#banda-dominio") === null, "cerrado, el aviso no vuelve a salir");
+  bien(await v.$("#banda-dominio.plegada") !== null, "plegado, el aviso sigue (en franja fina) al volver a entrar");
+  await v.evaluate(() => localStorage.removeItem("ccoo-aviso-dominio"));
 
   // 2) Dirección nueva vacía: sin aviso, «Traer mis datos» sin preguntar
   const n = await abrir(ctx, NUEVA, "dark");
@@ -157,6 +158,34 @@ const cap = async (p, n, sel) => { if (!CAP) return; const el = sel ? await p.$(
   await cap(n, "9-arabe", ".modal.mudanza");
   await n.selectOption("#mud-idioma", "");
 
+  // v237: el aviso no se quita nunca (ni al llevarse los datos ni al cerrarlo): como mucho se pliega
+  const vp = await abrir(ctx, VIEJA, "light", 360);
+  bien(await vp.$("#banda-dominio:not(.plegada)") !== null, "tras llevarse los datos el aviso sigue (abierto)");
+  bien(await vp.$("#banda-dominio .bd-cerrar[data-bd='plegar']") !== null, "el aviso no tiene × de quitar: tiene botón de plegar");
+  await vp.click("#banda-dominio [data-bd='plegar']");
+  bien(await vp.$("#banda-dominio.plegada [data-bd='ver']") !== null, "al plegarlo se queda una franja con «Ver»");
+  await vp.reload(); await vp.waitForTimeout(1200);
+  bien(await vp.$("#banda-dominio.plegada") !== null, "al volver a entrar sigue plegado, no desaparece");
+  await vp.click("#banda-dominio [data-bd='ver']");
+  bien(await vp.$("#banda-dominio:not(.plegada) [data-mudanza]") !== null, "«Ver» lo vuelve a abrir");
+  await vp.evaluate(() => localStorage.setItem("ccoo-aviso-dominio", "cerrado")); await vp.reload(); await vp.waitForTimeout(1200);
+  bien(await vp.$("#banda-dominio.plegada") !== null, "quien lo había cerrado antes lo ve plegado, no quitado");
+  // v237: botón «App nueva» en el encabezado, junto a «Aa», visible en todos los anchos
+  for (const w of [320, 360, 412, 768, 1280]) {
+    const pg = await abrir(ctx, VIEJA, "light", w);
+    const r = await pg.evaluate(() => { const b = document.getElementById("cab-app"), q = b?.getBoundingClientRect();
+      return { ok: !!b && q.width > 30 && q.left >= 0 && q.right <= innerWidth && getComputedStyle(b).display !== "none", junto: b?.nextElementSibling?.hasAttribute("data-aa"), lat: document.documentElement.scrollWidth > innerWidth }; });
+    bien(r.ok && r.junto && !r.lat, `github.io ${w} px: botón «App nueva» a la vista junto a «Aa», sin scroll lateral`);
+    if (w === 320) { await pg.click("#cab-app"); bien(await pg.waitForSelector(".modal.mudanza a.mud-ir[href='https://derechoenruta.app/']").then(() => true, () => false), "«App nueva» abre «Pasar mis datos» con el enlace a la nueva"); }
+    await pg.close();
+  }
+  const pn = await abrir(ctx, NUEVA, "light", 320);
+  bien(await pn.$eval("#cab-app", b => b.dataset.donde === "nueva" && b.getBoundingClientRect().right <= innerWidth), "derechoenruta.app 320 px: botón del encabezado a la vista");
+  bien(await pn.$eval("#cab-instalar", b => getComputedStyle(b).display === "none"), "en la nueva no salen dos botones de instalar");
+  await pn.click("#cab-app"); await pn.waitForSelector(".cab-app-modal");
+  bien(await pn.$(".cab-app-modal [data-ca='instalar']") !== null && await pn.$(".cab-app-modal [data-ca='traer']") !== null, "en la nueva abre «Instalar la app» y «Traer mis datos»");
+  await pn.click(".cab-app-modal [data-ca='traer']"); bien(await pn.waitForSelector(".modal.mudanza").then(() => true, () => false), "«Traer mis datos» abre la ventana de traer");
+  await pn.close(); await vp.close();
   // 6) PC con el aviso, y letra muy grande en 320
   await v.evaluate(() => localStorage.removeItem("ccoo-aviso-dominio"));
   const pc = await abrir(ctx, VIEJA, "light", 1280); await pc.waitForTimeout(500);

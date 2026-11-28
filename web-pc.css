@@ -37,6 +37,11 @@ body.publica :focus-visible { outline: 2px solid var(--a-rojo-txt); outline-offs
 .cab-tablon .btn-tab.aa::after { content: "Letra y colores"; font-size: .98rem; }
 .cab-tablon #cab-instalar::after { content: "Instalar"; }
 .cab-tablon a.btn-tab[href="#buscar"]::after { content: "Buscar"; }
+/* v237: «App nueva» / «Instalar» / «Mis datos», en el PC como una pastilla roja pequeña con su texto al lado */
+:root .cab-tablon .btn-tab.cab-app { flex-direction: row; max-width: none; height: 38px; padding: 0 14px; margin-left: 18px; gap: 7px; border: 0; border-radius: 4px;
+  background: var(--amarillo-aviso, #ffd21f); color: #15191e; font-size: .95rem; font-weight: 700; line-height: 1; white-space: nowrap; }
+:root:root .cab-tablon .btn-tab.cab-app { color: #15191e; }
+:root .cab-tablon .btn-tab.cab-app:hover { text-decoration: none; filter: brightness(1.12); }
 .pestanas-caja { background: none; max-width: 1180px; margin: 0 auto; padding: 0 32px; }
 .cab-tablon .pestanas-web { max-width: none; padding: 0; gap: 26px; border-top: 3px solid var(--a-tinta); border-bottom: 1px solid var(--a-tinta); }
 .cab-tablon .pestanas-web a:not(.pest-cond) { font-family: var(--a-sans); font-size: 1.02rem; font-weight: 600; text-transform: none; letter-spacing: 0; padding: 12px 0 10px; margin-bottom: -1px; border-bottom: 3px solid transparent; transition: none; }

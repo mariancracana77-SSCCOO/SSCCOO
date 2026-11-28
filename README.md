@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 237: el aviso de dirección nueva siempre a la vista y botón «App nueva» en el encabezado
+Lo pidió Lorena. En la dirección de siempre (github.io) el aviso «Tenemos dirección nueva» ya no se quita nunca, ni al cerrarlo ni al llevarse los datos: como mucho se pliega en una franja fina con «Ver» (quien lo había cerrado antes lo ve plegado). Aviso más ordenado (icono, título, una línea de explicación y los dos botones). En el encabezado, junto a «Aa», un botón pequeño siempre a la vista, también en móviles estrechos: «App nueva» en github.io (abre «Pasar mis datos», ahora con el enlace a derechoenruta.app); en la dirección nueva, «Instalar» (instalar la app y traer los datos) o, ya instalada, «Mis datos». El aviso y el botón van en amarillo para que destaquen. En móviles estrechos el encabezado aprieta un poco para que el nombre no se parta. La bienvenida del inicio de la dirección nueva se queda igual. 10 idiomas.
+
 ## Versión 236: la cuenta de los kilómetros en «Mis incentivos»
 Lo pidió Lorena (28/11/2026). En Día, Semana y Mes, si hay km con dinero, en vez del total rojo sale la cuenta: «Sin kilómetros» (el dinero de siempre), «Kilómetros» con los km pagados y su dinero, y en el recuadro rojo «Total con kilómetros» (la suma). Sin km con dinero, el total rojo de siempre. Las cajas de km (pagados, Catalunya, en total) siguen igual. Nada guardado en el móvil cambia.
 
