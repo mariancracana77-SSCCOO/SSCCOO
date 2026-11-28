@@ -258,26 +258,29 @@
   }
   async function instalarApp() {
     // Si el navegador ofrece instalar (Android/Chrome, PC), se usa el mismo de la web (app.js); si no, los pasos
-    if (typeof promptInst !== "undefined" && promptInst && typeof instalar === "function") { await instalar(); if (INSTALADA()) quitaNueva(); return; }
+    if (typeof promptInst !== "undefined" && promptInst && typeof instalar === "function") { await instalar(); if (INSTALADA()) quitaInstalar(); return; }
     pasosInstalar();
   }
-  const quitaNueva = () => document.getElementById("banda-nueva")?.remove();
+  // Ya instalada: fuera el botón «Instalar» (la tarjeta se queda para traer los datos)
+  const quitaInstalar = () => document.querySelector("#banda-nueva [data-bn='instalar']")?.remove();
   function bandaNueva() {
-    if (!ES_NUEVA || INSTALADA() || document.getElementById("banda-nueva")) return;
+    // v233: también dentro de la app instalada (sin «Instalar», que ya no hace falta), para poder traer los datos
+    if (!ES_NUEVA || document.getElementById("banda-nueva")) return;
+    const inst = INSTALADA();
     try { if (localStorage.getItem("ccoo-aviso-nueva") === "cerrado") return; } catch (_) {}
     const vi = document.getElementById("v-inicio"); if (!vi) return;
     const b = document.createElement("div"); b.id = "banda-nueva"; b.className = "banda-dominio banda-nueva"; b.setAttribute("role", "region"); b.setAttribute("aria-label", t("ntit"));
     if (idi() === "ar") b.dir = "rtl";
-    b.innerHTML = `<div class="bn-txt"><p class="bn-tit">${ec(t("ntit"))}</p><p class="bn-sub">${ec(t("ntxt"))}</p></div>
-      <div class="bd-acciones"><button type="button" class="btn" data-bn="instalar">${ec(t("ninst"))}</button>
-      <button type="button" class="btn sec" data-mudanza>${ec(t("ntraer"))}</button>
+    b.innerHTML = `<div class="bn-txt"><p class="bn-tit">${ec(t("ntit"))}</p>${inst ? "" : `<p class="bn-sub">${ec(t("ntxt"))}</p>`}</div>
+      <div class="bd-acciones">${inst ? "" : `<button type="button" class="btn" data-bn="instalar">${ec(t("ninst"))}</button>`}
+      <button type="button" class="btn${inst ? "" : " sec"}" data-mudanza>${ec(t("ntraer"))}</button>
       <button type="button" class="bd-cerrar" aria-label="${ec(t("bcerrar"))}" title="${ec(t("bcerrar"))}">×</button></div>
       <p class="bn-sub bn-nota">${ec(t("nantes", { l: t("llevar") }))}</p>`;
-    b.querySelector("[data-bn='instalar']").onclick = instalarApp;
+    const bi = b.querySelector("[data-bn='instalar']"); if (bi) bi.onclick = instalarApp;
     b.querySelector(".bd-cerrar").onclick = () => { try { localStorage.setItem("ccoo-aviso-nueva", "cerrado"); } catch (_) {} b.remove(); };
     vi.insertBefore(b, vi.querySelector(".portada"));
   }
-  window.addEventListener("appinstalled", quitaNueva);
+  window.addEventListener("appinstalled", quitaInstalar);
 
   document.addEventListener("click", (e) => { if (e.target.closest?.("[data-mudanza]")) { e.preventDefault(); abrir(ES_VIEJA ? "llevar" : "traer"); } });
   window.Mudanza = { abrir, ES_VIEJA, ES_NUEVA, _valida: valida, instalarApp };

@@ -164,7 +164,8 @@ const cap = async (p, n, sel) => { if (!CAP) return; const el = sel ? await p.$(
   const inst = await ctx.newPage(); await inst.setViewportSize({ width: 390, height: 860 });
   await inst.emulateMedia({ media: "screen" }); await inst.addInitScript(() => { const mm = window.matchMedia; window.matchMedia = (q) => /standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm.call(window, q); });
   await inst.goto(NUEVA + "index.html#inicio"); await inst.waitForTimeout(1500);
-  bien(await inst.$("#banda-nueva") === null, "abierta como app instalada: no sale");
+  bien(await inst.$("#banda-nueva") !== null && await inst.$("#banda-nueva [data-bn='instalar']") === null && await inst.$("#banda-nueva [data-mudanza]") !== null, "abierta como app instalada: sale sin «Instalar», con «Traer mis datos»");
+  await inst.evaluate(() => document.getElementById("bienvenida")?.remove()); await cap(inst, "17-bienvenida-instalada", "#banda-nueva");
   for (const p of [nb, nbo, npc]) bien(!p._errs.length, "sin errores de consola (nueva)" + (p._errs.length ? ": " + p._errs.join(" | ") : ""));
   for (const p of [v, n, pc, m320]) bien(!p._errs.length, "sin errores de consola" + (p._errs.length ? ": " + p._errs.join(" | ") : ""));
   await b.close();

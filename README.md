@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 233: la bienvenida de la dirección nueva también dentro de la app instalada
+- Lo pidió Lorena: su padre entra desde el icono de la app y no veía la tarjeta. Ahora en derechoenruta.app sale también en la app instalada, sin «Instalar la app» (ya no hace falta), con «Traer mis datos de la app anterior» y la × para cerrarla.
+
 ## Versión 232: los kilómetros, aparte, en su pestaña «Km» de «Mis incentivos»
 Lo pidió Lorena (28/11/2026: «la empresa calcula los km aparte; haz un apartado para km que se calcule diario, semanal y mensual, separado de lo demás»). Pestaña nueva «Km» (entre «Mes» y «Ajustes»): se apuntan ahí los km de cada día y arriba, en una caja con borde rojo, salen los km (y su dinero, si tienen precio) de ese día, de esa semana y de ese mes, sumándose cada día. Los conceptos «por km» ya no salen en «Día» ni suman en los totales de «Mis incentivos» (Día, Semana, Mes, tira de arriba y PDF); en «Día» hay un botón que lleva a «Km». Lo guardado no cambia de formato (siguen en `dias`), así que lo ya apuntado se ve en «Km». Se puede elegir «Km» al abrir (Ajustes). Las cajas de km de «Semana» y «Mes» siguen igual. Las 5 pestañas caben en una fila desde 320 px, también con letra muy grande (`.gan-tabs5`). (`esKm`, `pintaKm`, `kmEur`, `kmEnlace` en `ganancias.js`; `.gan-km-dest` en `styles.css`; pestaña y panel `#gan-km` en `index.html`.)
 
