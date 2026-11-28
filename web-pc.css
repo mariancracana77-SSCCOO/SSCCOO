@@ -546,3 +546,11 @@ html.mapa-completo .vista.activa, html.mapa-completo .vista.activa.desde-der, ht
 :root:root .banda-dominio .bd-cerrar { color: var(--a-tinta); border-radius: 0; }
 :root:root .banda-dominio .bd-cerrar:hover { background: var(--a-filete); }
 :root:root .banda-dominio :focus-visible { outline-color: var(--a-tinta); }
+/* v231: bienvenida de la dirección nueva en el ordenador */
+:root:root .banda-nueva + .portada .zona-rotulo { margin-top: -14px; }
+:root:root .banda-nueva p { font-family: var(--a-sans); }
+:root:root .banda-nueva p.bn-tit { font-weight: 750; }
+:root:root .banda-nueva .bd-acciones .btn { flex: 0 0 auto; }
+:root:root .banda-nueva p.bn-sub { font-weight: 400; }
+:root:root .banda-nueva .bn-txt { padding-right: 0; }
+:root:root .banda-nueva .bd-cerrar { position: static; }

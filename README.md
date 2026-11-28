@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 231: bienvenida en la dirección nueva (instalar la app y traer los datos)
+- Lo pidió Lorena: en derechoenruta.app no encontraba dónde instalar la app (en el móvil el botón de arriba no cabe y la banda «Tenla como una app» estaba al final del inicio). Ahora, solo en la dirección nueva, arriba del inicio sale «Bienvenido a la app nueva» con «Instalar la app» y «Traer mis datos de la app anterior». Se puede cerrar y no sale si ya está instalada. En 10 idiomas.
+
 ## Versión 230: «Pasar mis datos» a la dirección nueva o a otro móvil
 - Lo pidió Lorena: en la dirección de siempre sale un aviso (se puede cerrar) «Tenemos dirección nueva: derechoenruta.app». En la ventana «Aa» hay «Pasar mis datos»: «Llevarme mis datos» guarda en un archivo lo que cada conductor tiene apuntado en su móvil (descansos, incentivos, fotos de la hoja y de muelles, ajustes) y «Traer mis datos» lo pone en la otra dirección. Sin servidor: el archivo no sale del móvil. Si ya hay datos, pregunta si juntar o sustituir, y se puede deshacer. En 10 idiomas.
 

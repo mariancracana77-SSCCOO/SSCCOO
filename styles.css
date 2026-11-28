@@ -3524,3 +3524,15 @@ label.cg-huecos { margin: 0 0 12px; }
 .mud-deshacer { margin-top: 6px; }
 .lectura-mudanza { width: 100%; min-height: 48px; white-space: normal; }
 .mud-pregunta[hidden], .mud-deshacer[hidden] { display: none; }
+/* v231: bienvenida en la dirección nueva (instalar la app y traer los datos); mismo aspecto que el aviso de dirección nueva */
+.banda-nueva + .portada .zona-rotulo { margin-top: 0; }
+.banda-nueva .bn-txt { flex: 1 1 240px; }
+.banda-nueva p.bn-tit { margin: 0 0 4px; font-size: 1.15rem; font-weight: 700; }
+.banda-nueva p.bn-sub { margin: 0; font-weight: 400; font-size: 1rem; line-height: 1.45; opacity: .92; }
+.banda-nueva p.bn-nota { flex: 1 1 100%; font-size: .95rem; }
+.banda-nueva .bd-acciones .btn { flex: 1 1 auto; }
+.banda-nueva { position: relative; }
+.banda-nueva .bn-txt { padding-right: 44px; }
+.banda-nueva .bd-cerrar { position: absolute; top: 6px; right: 6px; }
+.banda-nueva[dir="rtl"] .bn-txt { padding-right: 0; padding-left: 44px; }
+.banda-nueva[dir="rtl"] .bd-cerrar { right: auto; left: 6px; }
