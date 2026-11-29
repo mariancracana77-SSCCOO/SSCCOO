@@ -726,53 +726,51 @@ if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(t
       libres: "Días libres: {l}", sinkm: "Sin kilómetros", km: "Kilómetros", totkm: "Total con kilómetros", cobro: "Cobro semanal", nomina: "En la nómina de fin de mes", cat: "{c} en Cataluña a 0 €",
       mes: "Cuentas del mes", estos: "Todos estos días", nominames: "En la nómina de fin de mes (salario, nocturnidad, ADR fijo)", fotos: "Al final va la hoja de trabajo de la semana ({n}).",
       hoja: "Hoja de trabajo · semana {n} de {a}", hojapag: " · página {i} de {t}", pie1: "Orientativo y en bruto (antes de impuestos y descuentos): mira tu nómina.",
-      pie2: "Para volver a cargar estos días: Mis incentivos > Ajustes > Recuperar una copia.", totdia: "Total del día", diaadia: "Día a día", ennom: "en la nómina", concepto: "Concepto", unidades: "Unidades", precio: "Precio", importe: "Importe", extras: "Incentivos", kmfila: "Kilómetros pagados", totsem: "Total de la semana", resmes: "Resumen", nomaparte: "Va en la nómina de fin de mes (no se suma aquí)", u_dia: "día", u_noche: "noche", u_finde: "fin de semana", u_vez: "vez", u_hora: "hora", u_km: "km", u_minuto: "hora", u_mes: "mes", tope: "con tope al mes", pag: "Página {i} de {t}" },
+      pie2: "Para volver a cargar estos días: Mis incentivos > Ajustes > Recuperar una copia.", totdia: "Total del día", ennom: "en la nómina", concepto: "Concepto", unidades: "Unidades", precio: "Precio", importe: "Importe", extras: "Incentivos", kmfila: "Kilómetros pagados", totsem: "Total de la semana", resmes: "Resumen", nomaparte: "Va en la nómina de fin de mes (no se suma aquí)", u_dia: "día", u_noche: "noche", u_finde: "fin de semana", u_vez: "vez", u_hora: "hora", u_km: "km", u_minuto: "hora", u_mes: "mes", tope: "con tope al mes", pag: "Página {i} de {t}" },
     ca: { ndias1: "1 dia apuntat", dia: "Dia", kmcol: "Km", ganas: "El que guanyes", subtotal: "Total de la setmana", libre: "Lliure", ndias: "{n} dies apuntats", app: "Els meus incentius", sem: "Setmana {n} de {a}", sems: "Setmanes {a} a {b} de {y}", todo: "Tot el que s'ha apuntat", elegidos: "Dies triats", del: "Del {a} al {b}", hecho: "Fet el {f}",
       ley: "Verd: el que guanyes · Blau: cobrament setmanal · Gris: a la nòmina de final de mes", vacio: "No hi ha res apuntat en aquests dies.", bsem: "Setmana {n} de {a} · del {d1} al {d2}",
       libres: "Dies lliures: {l}", sinkm: "Sense quilòmetres", km: "Quilòmetres", totkm: "Total amb quilòmetres", cobro: "Cobrament setmanal", nomina: "A la nòmina de final de mes", cat: "{c} a Catalunya a 0 €",
       mes: "Comptes del mes", estos: "Tots aquests dies", nominames: "A la nòmina de final de mes (salari, nocturnitat, ADR fix)", fotos: "Al final hi ha el full de treball de la setmana ({n}).",
       hoja: "Full de treball · setmana {n} de {a}", hojapag: " · pàgina {i} de {t}", pie1: "Orientatiu i en brut (abans d'impostos i descomptes): mira la teva nòmina.",
-      pie2: "Per tornar a carregar aquests dies: Els meus incentius > Ajustos > Recuperar una còpia.", totdia: "Total del dia", diaadia: "Dia a dia", ennom: "a la nòmina", concepto: "Concepte", unidades: "Unitats", precio: "Preu", importe: "Import", extras: "Incentius", kmfila: "Quilòmetres pagats", totsem: "Total de la setmana", resmes: "Resum", nomaparte: "Va a la nòmina de final de mes (no se suma aquí)", u_dia: "dia", u_noche: "nit", u_finde: "cap de setmana", u_vez: "vegada", u_hora: "hora", u_km: "km", u_minuto: "hora", u_mes: "mes", tope: "amb límit al mes", pag: "Pàgina {i} de {t}" },
+      pie2: "Per tornar a carregar aquests dies: Els meus incentius > Ajustos > Recuperar una còpia.", totdia: "Total del dia", ennom: "a la nòmina", concepto: "Concepte", unidades: "Unitats", precio: "Preu", importe: "Import", extras: "Incentius", kmfila: "Quilòmetres pagats", totsem: "Total de la setmana", resmes: "Resum", nomaparte: "Va a la nòmina de final de mes (no se suma aquí)", u_dia: "dia", u_noche: "nit", u_finde: "cap de setmana", u_vez: "vegada", u_hora: "hora", u_km: "km", u_minuto: "hora", u_mes: "mes", tope: "amb límit al mes", pag: "Pàgina {i} de {t}" },
     en: { ndias1: "1 day recorded", dia: "Day", kmcol: "Km", ganas: "What you earn", subtotal: "Week total", libre: "Day off", ndias: "{n} days recorded", app: "My incentives", sem: "Week {n} of {a}", sems: "Weeks {a} to {b} of {y}", todo: "Everything recorded", elegidos: "Chosen days", del: "From {a} to {b}", hecho: "Made on {f}",
       ley: "Green: what you earn · Blue: weekly pay · Grey: in the end-of-month payslip", vacio: "Nothing recorded on those days.", bsem: "Week {n} of {a} · {d1} to {d2}",
       libres: "Days off: {l}", sinkm: "Without kilometres", km: "Kilometres", totkm: "Total with kilometres", cobro: "Weekly pay", nomina: "In the end-of-month payslip", cat: "{c} in Catalonia at 0 €",
       mes: "Month totals", estos: "All these days", nominames: "In the end-of-month payslip (salary, night work, fixed ADR)", fotos: "The week's work sheet is at the end ({n}).",
       hoja: "Work sheet · week {n} of {a}", hojapag: " · page {i} of {t}", pie1: "Approximate and gross (before tax and deductions): check your payslip.",
-      pie2: "To load these days again: My incentives > Settings > Restore a copy.", totdia: "Day total", diaadia: "Day by day", ennom: "in the payslip", concepto: "Item", unidades: "Units", precio: "Rate", importe: "Amount", extras: "Incentives", kmfila: "Paid kilometres", totsem: "Week total", resmes: "Summary", nomaparte: "Goes in the end-of-month payslip (not added here)", u_dia: "day", u_noche: "night", u_finde: "weekend", u_vez: "time", u_hora: "hour", u_km: "km", u_minuto: "hour", u_mes: "month", tope: "with a monthly cap", pag: "Page {i} of {t}" },
+      pie2: "To load these days again: My incentives > Settings > Restore a copy.", totdia: "Day total", ennom: "in the payslip", concepto: "Item", unidades: "Units", precio: "Rate", importe: "Amount", extras: "Incentives", kmfila: "Paid kilometres", totsem: "Week total", resmes: "Summary", nomaparte: "Goes in the end-of-month payslip (not added here)", u_dia: "day", u_noche: "night", u_finde: "weekend", u_vez: "time", u_hora: "hour", u_km: "km", u_minuto: "hour", u_mes: "month", tope: "with a monthly cap", pag: "Page {i} of {t}" },
     ro: { ndias1: "1 zi notată", dia: "Ziua", kmcol: "Km", ganas: "Ce câștigi", subtotal: "Totalul săptămânii", libre: "Liber", ndias: "{n} zile notate", app: "Stimulentele mele", sem: "Săptămâna {n} din {a}", sems: "Săptămânile {a}–{b} din {y}", todo: "Tot ce este notat", elegidos: "Zilele alese", del: "De la {a} până la {b}", hecho: "Făcut pe {f}",
       ley: "Verde: ce câștigi · Albastru: plata săptămânală · Gri: în salariul de la sfârșitul lunii", vacio: "Nu este nimic notat în acele zile.", bsem: "Săptămâna {n} din {a} · {d1} – {d2}",
       libres: "Zile libere: {l}", sinkm: "Fără kilometri", km: "Kilometri", totkm: "Total cu kilometri", cobro: "Plata săptămânală", nomina: "În salariul de la sfârșitul lunii", cat: "{c} în Catalonia la 0 €",
       mes: "Socoteala lunii", estos: "Toate aceste zile", nominames: "În salariul de la sfârșitul lunii (salariu, spor de noapte, ADR fix)", fotos: "La sfârșit este foaia de lucru a săptămânii ({n}).",
       hoja: "Foaie de lucru · săptămâna {n} din {a}", hojapag: " · pagina {i} din {t}", pie1: "Orientativ și brut (înainte de impozite și rețineri): verifică fluturașul de salariu.",
-      pie2: "Pentru a încărca din nou aceste zile: Stimulentele mele > Setări > Recuperează o copie.", totdia: "Totalul zilei", diaadia: "Zi cu zi", ennom: "în salariu", concepto: "Concept", unidades: "Unități", precio: "Preț", importe: "Sumă", extras: "Stimulente", kmfila: "Kilometri plătiți", totsem: "Totalul săptămânii", resmes: "Rezumat", nomaparte: "Intră în salariul de la sfârșitul lunii (nu se adună aici)", u_dia: "zi", u_noche: "noapte", u_finde: "weekend", u_vez: "dată", u_hora: "oră", u_km: "km", u_minuto: "oră", u_mes: "lună", tope: "cu plafon lunar", pag: "Pagina {i} din {t}" },
+      pie2: "Pentru a încărca din nou aceste zile: Stimulentele mele > Setări > Recuperează o copie.", totdia: "Totalul zilei", ennom: "în salariu", concepto: "Concept", unidades: "Unități", precio: "Preț", importe: "Sumă", extras: "Stimulente", kmfila: "Kilometri plătiți", totsem: "Totalul săptămânii", resmes: "Rezumat", nomaparte: "Intră în salariul de la sfârșitul lunii (nu se adună aici)", u_dia: "zi", u_noche: "noapte", u_finde: "weekend", u_vez: "dată", u_hora: "oră", u_km: "km", u_minuto: "oră", u_mes: "lună", tope: "cu plafon lunar", pag: "Pagina {i} din {t}" },
     fr: { ndias1: "1 jour noté", dia: "Jour", kmcol: "Km", ganas: "Ce que tu gagnes", subtotal: "Total de la semaine", libre: "Repos", ndias: "{n} jours notés", app: "Mes primes", sem: "Semaine {n} de {a}", sems: "Semaines {a} à {b} de {y}", todo: "Tout ce qui est noté", elegidos: "Jours choisis", del: "Du {a} au {b}", hecho: "Fait le {f}",
       ley: "Vert : ce que tu gagnes · Bleu : paiement hebdomadaire · Gris : sur la fiche de paie de fin de mois", vacio: "Rien n'est noté ces jours-là.", bsem: "Semaine {n} de {a} · du {d1} au {d2}",
       libres: "Jours de repos : {l}", sinkm: "Sans kilomètres", km: "Kilomètres", totkm: "Total avec kilomètres", cobro: "Paiement hebdomadaire", nomina: "Sur la fiche de paie de fin de mois", cat: "{c} en Catalogne à 0 €",
       mes: "Comptes du mois", estos: "Tous ces jours", nominames: "Sur la fiche de paie de fin de mois (salaire, travail de nuit, ADR fixe)", fotos: "La feuille de travail de la semaine est à la fin ({n}).",
       hoja: "Feuille de travail · semaine {n} de {a}", hojapag: " · page {i} sur {t}", pie1: "Indicatif et brut (avant impôts et retenues) : vérifie ta fiche de paie.",
-      pie2: "Pour recharger ces jours : Mes primes > Réglages > Récupérer une copie.", totdia: "Total du jour", diaadia: "Jour par jour", ennom: "sur la fiche de paie", concepto: "Élément", unidades: "Unités", precio: "Prix", importe: "Montant", extras: "Primes", kmfila: "Kilomètres payés", totsem: "Total de la semaine", resmes: "Résumé", nomaparte: "Va sur la fiche de paie de fin de mois (non ajouté ici)", u_dia: "jour", u_noche: "nuit", u_finde: "week-end", u_vez: "fois", u_hora: "heure", u_km: "km", u_minuto: "heure", u_mes: "mois", tope: "avec plafond mensuel", pag: "Page {i} sur {t}" },
+      pie2: "Pour recharger ces jours : Mes primes > Réglages > Récupérer une copie.", totdia: "Total du jour", ennom: "sur la fiche de paie", concepto: "Élément", unidades: "Unités", precio: "Prix", importe: "Montant", extras: "Primes", kmfila: "Kilomètres payés", totsem: "Total de la semaine", resmes: "Résumé", nomaparte: "Va sur la fiche de paie de fin de mois (non ajouté ici)", u_dia: "jour", u_noche: "nuit", u_finde: "week-end", u_vez: "fois", u_hora: "heure", u_km: "km", u_minuto: "heure", u_mes: "mois", tope: "avec plafond mensuel", pag: "Page {i} sur {t}" },
     pt: { ndias1: "1 dia registado", dia: "Dia", kmcol: "Km", ganas: "O que ganhas", subtotal: "Total da semana", libre: "Folga", ndias: "{n} dias registados", app: "Os meus incentivos", sem: "Semana {n} de {a}", sems: "Semanas {a} a {b} de {y}", todo: "Tudo o que foi registado", elegidos: "Dias escolhidos", del: "De {a} a {b}", hecho: "Feito em {f}",
       ley: "Verde: o que ganhas · Azul: pagamento semanal · Cinzento: no recibo de fim do mês", vacio: "Não há nada registado nesses dias.", bsem: "Semana {n} de {a} · de {d1} a {d2}",
       libres: "Dias de folga: {l}", sinkm: "Sem quilómetros", km: "Quilómetros", totkm: "Total com quilómetros", cobro: "Pagamento semanal", nomina: "No recibo de fim do mês", cat: "{c} na Catalunha a 0 €",
       mes: "Contas do mês", estos: "Todos estes dias", nominames: "No recibo de fim do mês (salário, trabalho noturno, ADR fixo)", fotos: "No fim vai a folha de trabalho da semana ({n}).",
       hoja: "Folha de trabalho · semana {n} de {a}", hojapag: " · página {i} de {t}", pie1: "Orientativo e em bruto (antes de impostos e descontos): confirma no teu recibo.",
-      pie2: "Para voltar a carregar estes dias: Os meus incentivos > Definições > Recuperar uma cópia.", totdia: "Total do dia", diaadia: "Dia a dia", ennom: "no recibo de vencimento", concepto: "Conceito", unidades: "Unidades", precio: "Preço", importe: "Montante", extras: "Incentivos", kmfila: "Quilómetros pagos", totsem: "Total da semana", resmes: "Resumo", nomaparte: "Vai no recibo de vencimento do fim do mês (não se soma aqui)", u_dia: "dia", u_noche: "noite", u_finde: "fim de semana", u_vez: "vez", u_hora: "hora", u_km: "km", u_minuto: "hora", u_mes: "mês", tope: "com limite mensal", pag: "Página {i} de {t}" },
+      pie2: "Para voltar a carregar estes dias: Os meus incentivos > Definições > Recuperar uma cópia.", totdia: "Total do dia", ennom: "no recibo de vencimento", concepto: "Conceito", unidades: "Unidades", precio: "Preço", importe: "Montante", extras: "Incentivos", kmfila: "Quilómetros pagos", totsem: "Total da semana", resmes: "Resumo", nomaparte: "Vai no recibo de vencimento do fim do mês (não se soma aqui)", u_dia: "dia", u_noche: "noite", u_finde: "fim de semana", u_vez: "vez", u_hora: "hora", u_km: "km", u_minuto: "hora", u_mes: "mês", tope: "com limite mensal", pag: "Página {i} de {t}" },
     de: { ndias1: "1 Tag eingetragen", dia: "Tag", kmcol: "Km", ganas: "Was du verdienst", subtotal: "Summe der Woche", libre: "Frei", ndias: "{n} Tage eingetragen", app: "Meine Zulagen", sem: "Woche {n} von {a}", sems: "Wochen {a} bis {b} von {y}", todo: "Alles Eingetragene", elegidos: "Gewählte Tage", del: "Vom {a} bis {b}", hecho: "Erstellt am {f}",
       ley: "Grün: was du verdienst · Blau: wöchentliche Zahlung · Grau: in der Lohnabrechnung am Monatsende", vacio: "An diesen Tagen ist nichts eingetragen.", bsem: "Woche {n} von {a} · {d1} bis {d2}",
       libres: "Freie Tage: {l}", sinkm: "Ohne Kilometer", km: "Kilometer", totkm: "Gesamt mit Kilometern", cobro: "Wöchentliche Zahlung", nomina: "In der Lohnabrechnung am Monatsende", cat: "{c} in Katalonien zu 0 €",
       mes: "Monatsrechnung", estos: "Alle diese Tage", nominames: "In der Lohnabrechnung am Monatsende (Gehalt, Nachtarbeit, feste ADR-Zulage)", fotos: "Am Ende folgt der Arbeitsbogen der Woche ({n}).",
       hoja: "Arbeitsbogen · Woche {n} von {a}", hojapag: " · Seite {i} von {t}", pie1: "Ungefähr und brutto (vor Steuern und Abzügen): prüfe deine Lohnabrechnung.",
-      pie2: "Um diese Tage wieder zu laden: Meine Zulagen > Einstellungen > Kopie wiederherstellen.", totdia: "Tagessumme", diaadia: "Tag für Tag", ennom: "in der Lohnabrechnung", concepto: "Posten", unidades: "Menge", precio: "Satz", importe: "Betrag", extras: "Zulagen", kmfila: "Bezahlte Kilometer", totsem: "Summe der Woche", resmes: "Übersicht", nomaparte: "Kommt in die Lohnabrechnung zum Monatsende (hier nicht mitgezählt)", u_dia: "Tag", u_noche: "Nacht", u_finde: "Wochenende", u_vez: "Mal", u_hora: "Stunde", u_km: "km", u_minuto: "Stunde", u_mes: "Monat", tope: "mit Monatsgrenze", pag: "Seite {i} von {t}" },
+      pie2: "Um diese Tage wieder zu laden: Meine Zulagen > Einstellungen > Kopie wiederherstellen.", totdia: "Tagessumme", ennom: "in der Lohnabrechnung", concepto: "Posten", unidades: "Menge", precio: "Satz", importe: "Betrag", extras: "Zulagen", kmfila: "Bezahlte Kilometer", totsem: "Summe der Woche", resmes: "Übersicht", nomaparte: "Kommt in die Lohnabrechnung zum Monatsende (hier nicht mitgezählt)", u_dia: "Tag", u_noche: "Nacht", u_finde: "Wochenende", u_vez: "Mal", u_hora: "Stunde", u_km: "km", u_minuto: "Stunde", u_mes: "Monat", tope: "mit Monatsgrenze", pag: "Seite {i} von {t}" },
     pl: { dia: "Dzień", kmcol: "Km", ganas: "Ile zarabiasz", subtotal: "Razem w tygodniu", libre: "Wolne", ndias: "Zapisane dni: {n}", app: "Moje dodatki", sem: "Tydzień {n} z {a}", sems: "Tygodnie {a}–{b} z {y}", todo: "Wszystko, co zapisane", elegidos: "Wybrane dni", del: "{a} – {b}", hecho: "Utworzono {f}",
       ley: "Zielony: ile zarabiasz · Niebieski: wypłata tygodniowa · Szary: w pensji na koniec miesiąca", vacio: "W tych dniach nic nie zapisano.", bsem: "Tydzień {n} z {a} · {d1} – {d2}",
       libres: "Dni wolne: {l}", sinkm: "Bez kilometrów", km: "Kilometry", totkm: "Razem z kilometrami", cobro: "Wypłata tygodniowa", nomina: "W pensji na koniec miesiąca", cat: "{c} w Katalonii po 0 €",
       mes: "Rozliczenie miesiąca", estos: "Wszystkie te dni", nominames: "W pensji na koniec miesiąca (pensja, praca nocna, stały ADR)", fotos: "Na końcu jest karta pracy z tygodnia ({n}).",
       hoja: "Karta pracy · tydzień {n} z {a}", hojapag: " · strona {i} z {t}", pie1: "Orientacyjnie i brutto (przed podatkami i potrąceniami): sprawdź swój pasek wypłaty.",
-      pie2: "Aby znów wczytać te dni: Moje dodatki > Ustawienia > Odzyskaj kopię.", totdia: "Razem za dzień", diaadia: "Dzień po dniu", ennom: "w pensji", concepto: "Składnik", unidades: "Ilość", precio: "Stawka", importe: "Kwota", extras: "Dodatki", kmfila: "Płatne kilometry", totsem: "Razem w tygodniu", resmes: "Podsumowanie", nomaparte: "Wchodzi do wypłaty na koniec miesiąca (nie liczy się tutaj)", u_dia: "dzień", u_noche: "noc", u_finde: "weekend", u_vez: "raz", u_hora: "godz.", u_km: "km", u_minuto: "godz.", u_mes: "mies.", tope: "z limitem miesięcznym", pag: "Strona {i} z {t}" } };
+      pie2: "Aby znów wczytać te dni: Moje dodatki > Ustawienia > Odzyskaj kopię.", totdia: "Razem za dzień", ennom: "w pensji", concepto: "Składnik", unidades: "Ilość", precio: "Stawka", importe: "Kwota", extras: "Dodatki", kmfila: "Płatne kilometry", totsem: "Razem w tygodniu", resmes: "Podsumowanie", nomaparte: "Wchodzi do wypłaty na koniec miesiąca (nie liczy się tutaj)", u_dia: "dzień", u_noche: "noc", u_finde: "weekend", u_vez: "raz", u_hora: "godz.", u_km: "km", u_minuto: "godz.", u_mes: "mies.", tope: "z limitem miesięcznym", pag: "Strona {i} z {t}" } };
   // Idioma del PDF: el que se elige al descargar (solo mientras la página está abierta: no se guarda nada); si no, el de la web si se puede, y si no, español
   let PDF_IDI = "", LETRA = null;
-  // v246: dónde va el día a día del PDF: "dentro" de cada semana o "aparte" (páginas detrás de las cuentas por conceptos)
-  const DETALLE = "dentro";
   const pdfIdi = () => PDF_IDI || (PDF_TXT[miIdioma()] ? miIdioma() : "es");
   const pdfT = (idi, k, v) => ((PDF_TXT[idi] || PDF_TXT.es)[k] || PDF_TXT.es[k]).replace(/\{(\w+)\}/g, (m, x) => v && v[x] != null ? v[x] : m);
   const idiomaPDF = () => `<label class="gan-pdf-idioma"><span>${esc(T("Idioma del PDF"))}</span><select data-pdf-idioma>${Object.entries(PDF_NOMBRE).map(([k, n]) => `<option value="${k}" lang="${k}"${k === pdfIdi() ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>${PDF_TXT[miIdioma() || "es"] ? "" : `<p class="ayuda">${esc(T("En árabe y en serbio no se puede: la letra del PDF no tiene esas letras."))}</p>`}`;
@@ -793,7 +791,7 @@ if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(t
       const tot = (ds, nom) => { const r = resumen(c, ds), e = kmEur(ds); return { sem: r.semanal, e, con: Math.round((r.semanal + e) * 100) / 100, km: kmDe(ds), kp: kmDe(ds, "pag"), kc: kmDe(ds, "cat"), nom: nom ?? r.mensual, n: r.apuntados }; };
       const semanas = [...new Set(dias.map(lunesDe))].map(l => { const ds = dias.filter(f => lunesDe(f) === l); return { l, w: semDe(l), ds, t: tot(ds), libres: diasDe(l).filter(f => DATOS.libres[f] && (!elegidos || elegidos.includes(f)) && !(c[f] && c[f].lineas.length)) }; });
       const T0 = op.mes ? tot(dias, cuentasMes(c, op.mes).nomina) : tot(dias);
-      const corto = (f) => fDia(f), rango = (l) => fDia(l) + " – " + fDia(suma(l, 6));
+      const rango = (l) => fDia(l) + " – " + fDia(suma(l, 6));
       // ----- Cabecera -----
       L.push({ banda: P("app") + " · Sección Sindical CCOO Calsina Carré", color: ROJO, tam: 13, x: X }, ["", 4]);
       const ws = [...new Set(dias.map(f => { const w = semDe(f); return w.n + "|" + w.a; }))];
@@ -837,36 +835,33 @@ if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(t
         // v246 (lo pidió Lorena: «que se vea lo que has hecho todos esos días de esa semana»): día a día.
         // Cada día con su cabecera (fecha y total del día), una línea por cada cosa apuntada (lo de la nómina, en azul y sin sumar)
         // y sus km. Los días libres salen en una línea gris; los días sin nada no salen.
-        const DIA_F = [0.925, 0.933, 0.945];
+        // Lorena eligió la forma A (el día a día dentro de cada semana) y pidió que los días se distingan mejor:
+        // cabecera del día más oscura con raya debajo y más aire entre un día y otro.
+        const DIA_F = [0.835, 0.855, 0.89];
         const unDia = (f) => {
-          if (!(c[f] && c[f].lineas.length)) { L.push({ fila: [{ t: fDia(f, true).replace(/^./, ch => ch.toUpperCase()), x: 10, tam: 9, color: GRIS }, { t: P("libre"), a: "r", x: XI, tam: 9, color: GRIS }], alto: 18, linea: RAYA }); return; }
+          if (!(c[f] && c[f].lineas.length)) { L.push({ fila: [{ t: fDia(f, true).replace(/^./, ch => ch.toUpperCase()), x: 10, tam: 9, color: GRIS }, { t: P("libre"), a: "r", x: XI, tam: 9, color: GRIS }], alto: 18, linea: RAYA }); hueco(12); return; }
           const r = c[f], ds = [f], aP = (l) => ({ t: l.t, n: l.pagadas, imp: l.imp, tope: l.tope });
           const sem = orden(r.lineas.filter(l => l.t.pago !== "Mensual").map(aP)), mens = orden(r.lineas.filter(l => l.t.pago === "Mensual").map(aP));
           const tDia = Math.round((r.semanal + kmEur(ds)) * 100) / 100, kc = kmDe(ds, "cat");
-          L.push({ fila: [{ t: fDia(f, true).replace(/^./, ch => ch.toUpperCase()), x: 10, tam: 10, neg: true, color: NEGRO }, { t: P("totdia") + ": " + eur(tDia), a: "r", x: XI, tam: 9.5, neg: true, color: VERDE }], alto: 21, fondo: DIA_F, junto: 21 + 18 * 2 });
+          L.push({ fila: [{ t: fDia(f, true).replace(/^./, ch => ch.toUpperCase()), x: 10, tam: 10.5, neg: true, color: NEGRO }, { t: P("totdia") + ": " + eur(tDia), a: "r", x: XI, tam: 9.5, neg: true, color: VERDE }], alto: 23, fondo: DIA_F, linea: PIZARRA, junto: 23 + 18 * 2 });
           sem.forEach((p, i) => fila(p, ds, i)); kmFila(ds, sem.length);
           mens.forEach(p => fila(p, ds, 0, AZUL, AZUL_S, " · " + P("ennom")));
           if (kc) L.push({ fila: [{ t: P("cat", { c: kmTxt(kc) }), x: 10, tam: 8.5, color: GRIS }], alto: 16 });
-          hueco(5);
+          hueco(12);
         };
         const diasSem = (s) => diasDe(s.l).filter(f => s.ds.includes(f) || s.libres.includes(f));
         const bandaSem = (s, txt) => L.push({ fila: [{ t: txt, x: 10, tam: 12, neg: true, blanco: true }, { t: rango(s.l) + "  ·  " + P(s.t.n === 1 && PDF_TXT[idi]?.ndias1 ? "ndias1" : "ndias", { n: s.t.n }), a: "r", x: XI, tam: 9, blanco: true }], alto: 26, fondo: PIZARRA, junto: 26 + 19 + 21 + 18 });
         semanas.forEach(s => {
-          const r = resumen(c, s.ds), sem = orden(r.por.filter(p => p.t.pago !== "Mensual")), mens = orden(r.por.filter(p => p.t.pago === "Mensual"));
+          const r = resumen(c, s.ds);
           bandaSem(s, P("sem", { n: s.w.n, a: s.w.a }));
           cab();
-          if (DETALLE === "dentro") diasSem(s).forEach(unDia);
-          else {
-            sem.forEach((p, i) => fila(p, s.ds, i)); kmFila(s.ds, sem.length);
-            if (s.t.kc) L.push({ fila: [{ t: P("cat", { c: kmTxt(s.t.kc) }), x: 10, tam: 8.5, color: GRIS }], alto: 16 });
-            if (s.libres.length) L.push({ fila: [{ t: P("libres", { l: s.libres.map(corto).join(", ") }), x: 10, tam: 8.5, color: GRIS }], alto: 16 });
-          }
+          diasSem(s).forEach(unDia);
           if (r.por.some(p => p.tope)) L.push({ fila: [{ t: "* " + P("tope"), x: 10, tam: 8, color: GRIS }], alto: 15 });
           hueco(4);
           // Una sola semana y sin mes: ese total es el final, va en rojo
           if (semanas.length === 1 && !op.mes) franja(colsDe(s.t, true)); else verde(colsDe(s.t));
           hueco(6);
-          if (!op.mes) nomBloque(DETALLE === "dentro" ? [] : mens, s.t.nom, "nomina");
+          if (!op.mes) nomBloque([], s.t.nom, "nomina");
           hueco(18);
         });
         // Resumen de todo el periodo (si hay más de una semana, o es el mes)
@@ -880,11 +875,6 @@ if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(t
         if (op.mes) { const k = cuentasMes(c, op.mes);
           nomBloque([...k.fijos.map(x => ({ t: x.t, n: 1, imp: x.imp, f: op.mes + "-01" })), ...k.r.por.filter(p => p.t.pago === "Mensual")], k.nomina, "nominames"); }
         else if (semanas.length > 1 && T0.nom > 0) L.push({ fila: [{ t: P("nomina"), x: 10, tam: 9, neg: true, color: AZUL }, { t: eur(T0.nom), a: "r", x: XI, tam: 11, neg: true, color: AZUL }], alto: 22, fondo: AZUL_S }, { fila: [{ t: P("nomaparte"), x: 10, tam: 8, color: AZUL }], alto: 16, fondo: AZUL_S });
-        // Día a día en páginas aparte: cada semana en una página nueva, detrás de las cuentas por conceptos
-        if (DETALLE === "aparte") semanas.forEach(s => {
-          L.push({ salto: true }); bandaSem(s, P("diaadia") + " · " + P("sem", { n: s.w.n, a: s.w.a })); cab();
-          diasSem(s).forEach(unDia); hueco(4); verde(colsDe(s.t)); hueco(18);
-        });
       }
       hueco(10);
       if (op.fotos && op.fotos.length) L.push([P("fotos", { n: op.fotos.length }), 10, true], [""]);
