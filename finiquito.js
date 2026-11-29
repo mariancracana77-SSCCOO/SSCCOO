@@ -77,7 +77,8 @@
         add(T("Paga de marzo del año anterior"), T("Aún no cobrada si la baja es antes del 15 de marzo"), P * inc(Math.max(alta, Date.UTC(by - 1, 0, 1)), ye) / diasAnio(by - 1));
       }
     }
-    const dev = 23 * inc(Math.max(alta, Date.UTC(by, 0, 1)), baja) / diasAnio(by);
+    // v245: 25 días laborables de vacaciones al año (dato confirmado por Lorena el 29/11/2026; antes ponía 23)
+    const dev = 25 * inc(Math.max(alta, Date.UTC(by, 0, 1)), baja) / diasAnio(by);
     const pend = Math.max(0, dev - pos($("fin-dis").value));
     add(T("Vacaciones no disfrutadas"), T("{p} días laborables pendientes de {d} devengados", { p: f1(pend), d: f1(dev) }), pend * (P + X) * 12 / 365 * 1.4);
     const diario = (15 * P + 12 * X) / 365;

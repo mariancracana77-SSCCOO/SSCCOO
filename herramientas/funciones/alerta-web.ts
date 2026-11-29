@@ -11,20 +11,22 @@ Deno.serve(async (req) => {
   const cron = req.headers.get("x-cron-secret") || "";
   const cfg = await fetch(`${URL_SB}/rest/v1/config_privada?select=valor&clave=eq.cron_secreto`, { headers: { apikey: SERVICIO, Authorization: `Bearer ${SERVICIO}` } }).then(r => r.json()).catch(() => []);
   if (!cron || !cfg?.[0]?.valor || cron !== cfg[0].valor) return json({ error: "No autorizado" }, 401);
-  let b: { modo?: string; version?: string; detalle?: string; repo?: string } = {};
+  let b: { modo?: string; version?: string; detalle?: string; repo?: string; sitios?: string } = {};
   try { b = await req.json(); } catch { /* sin cuerpo */ }
   if (b.modo === "coordina" || b.modo === "pages") return json({ ok: true, aviso: "lo_avisa_el_coordinador" });
   const limpio = (s: unknown) => String(s ?? "").replace(/[^\w .,:?=()\/-]/g, "").slice(0, 300);
   const resuelto = b.modo === "resuelto";
+  // v245: el vigilante mira github.io y derechoenruta.app; «sitios» dice cuál falla (github | dominio | las dos).
+  const donde = b.sitios === "dominio" ? "derechoenruta.app" : b.sitios === "las dos" ? "github.io y derechoenruta.app" : "github.io";
   const r = await fetch(`${URL_SB}/functions/v1/avisar-padre`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-cron-secret": cron },
     body: JSON.stringify({
       para: "lorena",
-      titulo: resuelto ? "La web vuelve a ir bien" : "ALERTA: la web publicada falla",
+      titulo: resuelto ? "La web vuelve a ir bien" : `ALERTA: falla ${donde}`,
       cuerpo: resuelto
-        ? `La web publicada vuelve a ir bien (versión ${limpio(b.version)}).`
-        : `Falla desde hace unos 10 minutos (versión ${limpio(b.version) || "?"}): ${limpio(b.detalle) || "?"}. Claude lo arregla en la revisión de cada hora; si es urgente, díselo en su chat.`,
+        ? `La web publicada vuelve a ir bien en github.io y derechoenruta.app (versión ${limpio(b.version)}).`
+        : `Falla ${donde} desde hace unos 10 minutos (versión ${limpio(b.version) || "?"}): ${limpio(b.detalle) || "?"}. Claude lo arregla en la revisión de cada hora; si es urgente, díselo en su chat.`,
       url: "admin.html#peticiones",
     }),
   });
