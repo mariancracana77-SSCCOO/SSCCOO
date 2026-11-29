@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 247: «Plaça» en rumano, «Loc de parcare»
+Lo eligió Lorena. En rumano, la traducción automática ponía «Piață» (plaza de pueblo, mercado), pero la Plaça de la tabla se pinta como una plaza de aparcamiento. Ahora sale «Loc de parcare» en la web y en el PDF en rumano (`FIJAS` en `ganancias.js`: traducciones fijas que mandan sobre la automática).
+
 ## Versión 246: el PDF de «Mis incentivos», día a día
 Lo pidió Lorena: «que se vea lo que has hecho todos esos días de esa semana, todo lo que se incluye dentro de ese día». Ahora el PDF de la semana va día a día (Lorena eligió esta forma entre dos y pidió que los días se distinguieran bien); el PDF del mes sigue como estaba, con las cuentas por conceptos. Cada día lleva su cabecera gris azulada con raya debajo, con la fecha y el «Total del día» en verde (incentivos más km). Debajo va una línea por cada cosa apuntada ese día (Concepto · Unidades · Precio · Importe) y los km de ese día. Lo que va en la nómina de fin de mes sale en azul con «· en la nómina» y no se suma. Los días libres salen en una línea gris («Libre») y los días sin nada no salen. Al final de cada semana, el total en verde como antes, y el rojo solo para el total final. En los 8 idiomas y con la letra dentro del PDF; ahora también los nombres de los conceptos (dieta, dormir, kilómetros…) salen traducidos en el idioma del PDF, en la semana y en el mes (lo pidió Lorena: «la traducción rumana que sea en todo»). Se usan las mismas traducciones que la web; sin conexión, los nombres salen en español como antes. Además, el número de página va siempre en gris (antes podía salir del color de lo último que se pintaba). «Recuperar una copia» sigue igual.
 

@@ -71,19 +71,23 @@
     sel.value = idi;
   }
   // La caché depende también de los nombres de la tabla: si el panel los cambia, se vuelve a traducir
+  // v247 (lo eligió Lorena): traducciones fijas que mandan sobre la automática. «Plaça» es la plaza de aparcamiento
+  // (se pinta con la señal de la P) y la traducción automática decía «Piață» (plaza de pueblo, mercado)
+  const FIJAS = { ro: { "Plaça": "Loc de parcare" } };
+  const fija = (idi, m) => ({ ...m, ...(FIJAS[idi] || {}) });
   const firmaTabla = () => TARIFAS.map(t => t.grupo + "|" + t.concepto + "|" + t.nota).join("\n");
   async function cargaIdioma() {
     const idi = miIdioma(), m = $("gan-idioma-msg");
     LOC = LOCALES[idi] || "es-ES"; m.textContent = ""; m.className = "msg";
     if (!idi) { MAPA = {}; return; }
     const CACHE = "ccoo-textos-ganancias", firma = firmaTabla();
-    try { const c = JSON.parse(localStorage.getItem(CACHE) || "null"); if (c && c.idioma === idi && c.v === VERSION_WEB && c.f === firma && Date.now() - c.t < 86400000) { MAPA = c.mapa; return; } } catch (_) {}
+    try { const c = JSON.parse(localStorage.getItem(CACHE) || "null"); if (c && c.idioma === idi && c.v === VERSION_WEB && c.f === firma && Date.now() - c.t < 86400000) { MAPA = fija(idi, c.mapa); return; } } catch (_) {}
     m.textContent = "…";
     try {
       const { data, error } = await sb.functions.invoke("traducir", { body: { modo: "textos", grupo: "ganancias", idioma: idi } });
       if (error || !data?.textos) throw 0;
       if (miIdioma() !== idi) return;
-      MAPA = data.textos; m.textContent = "";
+      MAPA = fija(idi, data.textos); m.textContent = "";
       try { localStorage.setItem(CACHE, JSON.stringify({ idioma: idi, v: VERSION_WEB, f: firma, t: Date.now(), mapa: MAPA })); } catch (_) {}
     } catch (_) { MAPA = {}; LOC = "es-ES"; m.textContent = "La traducción no está disponible ahora mismo. Prueba más tarde."; m.className = "msg err"; }
   }
@@ -779,7 +783,7 @@ if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(t
     if (idi === miIdioma() && Object.keys(MAPA).length) { TRAD_PDF[idi] = MAPA; return; }
     try {
       const r = await Promise.race([sb.functions.invoke("traducir", { body: { modo: "textos", grupo: "ganancias", idioma: idi } }), new Promise(ok => setTimeout(() => ok(null), 4000))]);
-      if (r && !r.error && r.data && r.data.textos) TRAD_PDF[idi] = r.data.textos;
+      if (r && !r.error && r.data && r.data.textos) TRAD_PDF[idi] = fija(idi, r.data.textos);
     } catch (_) {}
   };
   const pdfIdi = () => PDF_IDI || (PDF_TXT[miIdioma()] ? miIdioma() : "es");
