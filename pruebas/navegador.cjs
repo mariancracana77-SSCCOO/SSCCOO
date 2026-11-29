@@ -32,7 +32,9 @@ const fallos = [];
   await q.reload({ waitUntil: "load" }); await q.waitForTimeout(1500); // segunda carga: ya controlado por el SW
   const cache = await q.evaluate(async () => { const ks = await caches.keys(); const c = await caches.open(ks[0]); return { ks, urls: (await c.keys()).map(r => r.url.replace(location.origin, "")) }; });
   const V = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8").match(/VERSION = "(\d+)"/)[1];
-  if (cache.ks.length !== 1 || cache.ks[0] !== "ccoo-v" + V) fallos.push("cachés: " + cache.ks);
+  // v242: además de la de la versión, la caché de archivos fijos (3D, pdf.js, fuentes), que no se borra con cada versión
+  const kv = cache.ks.filter(k => !k.startsWith("ccoo-lib-"));
+  if (kv.length !== 1 || kv[0] !== "ccoo-v" + V || !cache.ks.includes("ccoo-lib-1")) fallos.push("cachés: " + cache.ks);
   for (const f of ["aparcar.js?v=" + V, "app.js?v=" + V, "index.html"]) if (!cache.urls.some(u => u.endsWith(f))) fallos.push("no está en la caché tras 2 cargas: " + f);
   const antes = Date.now(); await c2.setOffline(true);
   const r = await q.goto(BASE + "index.html?fbclid=abc", { waitUntil: "load" }).catch(e => null);
