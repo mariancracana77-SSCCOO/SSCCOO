@@ -791,7 +791,7 @@ if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(t
       const tot = (ds, nom) => { const r = resumen(c, ds), e = kmEur(ds); return { sem: r.semanal, e, con: Math.round((r.semanal + e) * 100) / 100, km: kmDe(ds), kp: kmDe(ds, "pag"), kc: kmDe(ds, "cat"), nom: nom ?? r.mensual, n: r.apuntados }; };
       const semanas = [...new Set(dias.map(lunesDe))].map(l => { const ds = dias.filter(f => lunesDe(f) === l); return { l, w: semDe(l), ds, t: tot(ds), libres: diasDe(l).filter(f => DATOS.libres[f] && (!elegidos || elegidos.includes(f)) && !(c[f] && c[f].lineas.length)) }; });
       const T0 = op.mes ? tot(dias, cuentasMes(c, op.mes).nomina) : tot(dias);
-      const rango = (l) => fDia(l) + " – " + fDia(suma(l, 6));
+      const corto = (f) => fDia(f), rango = (l) => fDia(l) + " – " + fDia(suma(l, 6));
       // ----- Cabecera -----
       L.push({ banda: P("app") + " · Sección Sindical CCOO Calsina Carré", color: ROJO, tam: 13, x: X }, ["", 4]);
       const ws = [...new Set(dias.map(f => { const w = semDe(f); return w.n + "|" + w.a; }))];
@@ -852,10 +852,16 @@ if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(t
         const diasSem = (s) => diasDe(s.l).filter(f => s.ds.includes(f) || s.libres.includes(f));
         const bandaSem = (s, txt) => L.push({ fila: [{ t: txt, x: 10, tam: 12, neg: true, blanco: true }, { t: rango(s.l) + "  ·  " + P(s.t.n === 1 && PDF_TXT[idi]?.ndias1 ? "ndias1" : "ndias", { n: s.t.n }), a: "r", x: XI, tam: 9, blanco: true }], alto: 26, fondo: PIZARRA, junto: 26 + 19 + 21 + 18 });
         semanas.forEach(s => {
-          const r = resumen(c, s.ds);
+          const r = resumen(c, s.ds), sem = orden(r.por.filter(p => p.t.pago !== "Mensual"));
           bandaSem(s, P("sem", { n: s.w.n, a: s.w.a }));
           cab();
-          diasSem(s).forEach(unDia);
+          // El día a día solo en el PDF de la semana: el del mes sigue con las cuentas por conceptos (lo pidió Lorena)
+          if (!op.mes) diasSem(s).forEach(unDia);
+          else {
+            sem.forEach((p, i) => fila(p, s.ds, i)); kmFila(s.ds, sem.length);
+            if (s.t.kc) L.push({ fila: [{ t: P("cat", { c: kmTxt(s.t.kc) }), x: 10, tam: 8.5, color: GRIS }], alto: 16 });
+            if (s.libres.length) L.push({ fila: [{ t: P("libres", { l: s.libres.map(corto).join(", ") }), x: 10, tam: 8.5, color: GRIS }], alto: 16 });
+          }
           if (r.por.some(p => p.tope)) L.push({ fila: [{ t: "* " + P("tope"), x: 10, tam: 8, color: GRIS }], alto: 15 });
           hueco(4);
           // Una sola semana y sin mes: ese total es el final, va en rojo
