@@ -3671,3 +3671,6 @@ html.con-cab-app #cab-instalar { display: none !important; }
 /* v239: lo de la nómina, aparte en azul (no se suma a los totales) */
 .desc-cifras > div.gan-cifra-nomina { background: var(--azul-suave); box-shadow: inset 4px 0 0 var(--azul); padding-left: 16px; }
 .desc-cifras > div.gan-cifra-nomina b, .desc-cifras > div.gan-cifra-nomina span { color: var(--azul); }
+/* v243: idioma del PDF de «Mis incentivos», justo encima de los botones de descargar */
+.gan-pdf-idioma { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: .95rem; color: var(--suave); }
+.gan-pdf-idioma select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 6px 10px; font: inherit; font-size: 1rem; color: var(--tinta); background: var(--tarjeta); border: 1px solid var(--linea); border-radius: var(--radio); max-width: 100%; }

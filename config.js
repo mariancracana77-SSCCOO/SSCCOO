@@ -3,7 +3,7 @@
 window.SUPABASE_URL = "https://kdfedwcskymaitvpryvg.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_RLt0HuAMskXkKl2hxhUF2w_sCexGznp";
 window.sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
-window.VERSION_WEB = "242"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
+window.VERSION_WEB = "243"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
 window.WEB_URL = "https://mariancracana77-ssccoo.github.io/SSCCOO/";
 // Clave pública de las notificaciones (la privada solo está en el servidor)
 window.VAPID_PUBLICA = "BMMdZjehtNipsScHJ__kzOIn9XCgIpya3UDDRlexxOAWJU-J6ZICDlf72ItPOebzl-SfzoU234pd82Chp87Vm1w";
@@ -258,6 +258,9 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
   const ANCHO = 515, renglones = [], rgb = (c) => (c || [0, 0, 0]).map(v => (+v).toFixed(3)).join(" ");
   lineas.forEach((ln) => {
     if (ln && !Array.isArray(ln) && ln.banda != null) { renglones.push({ banda: String(ln.banda), color: ln.color, tam: ln.tam || 14, x: ln.x || 0 }); return; }
+    // v243: fila con varias columnas (para tablas y tarjetas): { fila: [{ t, x, a: "l"|"r", tam, neg, color }], alto, fondo, linea }
+    // x en puntos desde el margen (0–515); con a: "r", x es donde acaba el texto. fondo = recuadro de color detrás; linea = raya fina debajo
+    if (ln && !Array.isArray(ln) && ln.fila) { renglones.push({ fila: ln.fila, alto: ln.alto || 20, fondo: ln.fondo || null, linea: ln.linea || null }); return; }
     const [t, tam = 10, neg = false, x = 0, color = null] = ln;
     const max = Math.floor((ANCHO - x) / (tam * 0.5)); let resto = String(t);
     if (!resto) { renglones.push(["", tam, neg, x, color]); return; }
@@ -265,22 +268,32 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
     renglones.push([resto, tam, neg, x, color]);
   });
   const paginas = [[]]; let y = 800;
-  renglones.forEach(r => { const alto = r.banda ? r.tam * 2.2 : r[1] * 1.45; if (y - alto < 50) { paginas.push([]); y = 800; } y -= alto; paginas[paginas.length - 1].push(r.banda ? { ...r, y } : [...r, y]); });
+  renglones.forEach(r => { const alto = r.fila ? r.alto : r.banda ? r.tam * 2.2 : r[1] * 1.45; if (y - alto < 50) { paginas.push([]); y = 800; } y -= alto; paginas[paginas.length - 1].push(r.banda || r.fila ? { ...r, y } : [...r, y]); });
+  // Ancho aproximado de un texto en Helvetica (para alinear a la derecha los importes): cifras 0,556 em; espacio, coma y punto 0,278
+  const ancho = (t, tam, neg) => [...String(t)].reduce((s, ch) => s + (/[0-9€+]/.test(ch) ? 0.556 : /[ ,.:;·'il|]/.test(ch) ? 0.278 : /[A-ZÑÁÉÍÓÚÀÈÒ]/.test(ch) ? 0.68 : /[mwMW]/.test(ch) ? 0.84 : 0.53) * (neg ? 1.04 : 1), 0) * tam;
   // Texto en Windows-1252 (letras con tilde, ñ, «») y escapado para el PDF
-  const cp = (t) => [...t].map(ch => { const n = ch.charCodeAt(0); return n < 256 ? ch : ({ "–": "\x96", "—": "\x97", "‘": "'", "’": "'", "“": '"', "”": '"', "€": "\x80", "…": "..." }[ch] || "?"); }).join("").replace(/[\\()]/g, m => "\\" + m);
+  // v243: letras de rumano y polaco que no están en Windows-1252 (ă ș ț, ą ę ł ś ż…): van en los huecos 1–26 con /Differences
+  // (los lectores de PDF las sacan de su letra Helvetica por el nombre). Se escriben como \ooo para no meter bytes raros.
+  const EXTRA = "ăĂșȘțȚşŞţŢąĄćĆęĘłŁńŃśŚźŹżŻ", GLIFOS = "abreve Abreve scommaaccent Scommaaccent tcommaaccent Tcommaaccent scedilla Scedilla tcommaaccent Tcommaaccent aogonek Aogonek cacute Cacute eogonek Eogonek lslash Lslash nacute Nacute sacute Sacute zacute Zacute zdotaccent Zdotaccent";
+  const cp = (t) => [...t].map(ch => { const n = ch.charCodeAt(0), e = EXTRA.indexOf(ch); if (e >= 0) return "\x00" + String.fromCharCode(e + 1); return n < 256 ? ch : ({ "–": "\x96", "—": "\x97", "‘": "'", "’": "'", "“": '"', "”": '"', "€": "\x80", "…": "..." }[ch] || "?"); }).join("")
+    .replace(/[\\()]/g, m => "\\" + m).replace(/\x00([\s\S])/g, (m, c) => "\\" + c.charCodeAt(0).toString(8).padStart(3, "0"));
+  const ENC = `<< /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [1 ${GLIFOS.split(" ").map(g => "/" + g).join(" ")}] >>`;
   const objs = [], pag = [];
   objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
-  objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
-  objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  objs[3] = `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding ${ENC} >>`;
+  objs[4] = `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding ${ENC} >>`;
   const logo = op.logo && op.logo.jpeg ? op.logo : null, base = logo ? 6 : 5;
   const fotos = (op.fotos || []).filter(f => f && f.jpeg && f.w > 0 && f.h > 0), totalPag = paginas.length + fotos.length;
+  const numPag = (i) => typeof op.pagina === "function" ? op.pagina(i, totalPag) : "Página " + i + " de " + totalPag; // v243: op.pagina, para el PDF en otro idioma
   if (logo) objs[5] = `<< /Type /XObject /Subtype /Image /Width ${logo.w} /Height ${logo.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.jpeg.length} >>\nstream\n${logo.jpeg}\nendstream`;
   paginas.forEach((ls, i) => {
     const n = base + i * 2, cont = (logo && i === 0 ? "q 58 0 0 58 40 744 cm /Im1 Do Q\n" : "") + ls.map(r => {
+      if (r.fila) return (r.fondo ? `q ${rgb(r.fondo)} rg 40 ${r.y.toFixed(1)} ${ANCHO} ${r.alto} re f Q\n` : "") + (r.linea ? `q ${rgb(r.linea)} RG 0.6 w 40 ${r.y.toFixed(1)} m ${40 + ANCHO} ${r.y.toFixed(1)} l S Q\n` : "")
+        + r.fila.filter(k => k && k.t).map(k => { const tam = k.tam || 10, x = 40 + (k.a === "r" ? (k.x ?? ANCHO) - ancho(k.t, tam, k.neg) : (k.x || 0)) ; return `BT /${k.neg ? "F2" : "F1"} ${tam} Tf ${k.blanco ? "1 1 1" : rgb(k.color)} rg ${x.toFixed(1)} ${(r.y + (r.alto - tam * 0.72) / 2).toFixed(1)} Td (${cp(k.t)}) Tj ET`; }).join("\n");
       if (r.banda) return `q ${rgb(r.color)} rg ${40 + r.x} ${(r.y - r.tam * 0.55).toFixed(1)} ${ANCHO - r.x} ${(r.tam * 2).toFixed(1)} re f Q BT /F2 ${r.tam} Tf 1 1 1 rg ${50 + r.x} ${(r.y + r.tam * 0.1).toFixed(1)} Td (${cp(r.banda)}) Tj ET`;
       const [t, tam, neg, x, color, yy] = r; return t ? `BT /${neg ? "F2" : "F1"} ${tam} Tf ${rgb(color)} rg ${40 + x} ${yy.toFixed(1)} Td (${cp(t)}) Tj ET` : "";
     }).filter(Boolean).join("\n")
-      + `\nBT /F1 8 Tf 40 30 Td (${cp("Página " + (i + 1) + " de " + totalPag)}) Tj ET`;
+      + `\nBT /F1 8 Tf 40 30 Td (${cp(numPag(i + 1))}) Tj ET`;
     objs[n] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${logo ? " /XObject << /Im1 5 0 R >>" : ""} >> /Contents ${n + 1} 0 R >>`;
     objs[n + 1] = `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`;
     pag.push(`${n} 0 R`);
@@ -291,7 +304,7 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
     const k = Math.min((W - 2 * M) / f.w, (H - 2 * M - ARR - 14) / f.h), w = f.w * k, h = f.h * k, x = (W - w) / 2, y = 26 + (H - 26 - ARR - h) / 2;
     const cont = `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im2 Do Q`
       + (f.titulo ? `\nBT /F2 11 Tf 0.671 0.063 0.071 rg ${M} ${H - M - 10} Td (${cp(f.titulo)}) Tj ET` : "")
-      + `\nBT /F1 8 Tf 0 0 0 rg ${M} 12 Td (${cp("Página " + (paginas.length + j + 1) + " de " + totalPag)}) Tj ET`;
+      + `\nBT /F1 8 Tf 0 0 0 rg ${M} 12 Td (${cp(numPag(paginas.length + j + 1))}) Tj ET`;
     objs[n] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Im2 ${n + 2} 0 R >> >> /Contents ${n + 1} 0 R >>`;
     objs[n + 1] = `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`;
     objs[n + 2] = `<< /Type /XObject /Subtype /Image /Width ${f.w} /Height ${f.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${f.jpeg.length} >>\nstream\n${f.jpeg}\nendstream`;
