@@ -3,7 +3,7 @@
 window.SUPABASE_URL = "https://kdfedwcskymaitvpryvg.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_RLt0HuAMskXkKl2hxhUF2w_sCexGznp";
 window.sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
-window.VERSION_WEB = "245"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
+window.VERSION_WEB = "246"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
 window.WEB_URL = "https://mariancracana77-ssccoo.github.io/SSCCOO/";
 // Clave pública de las notificaciones (la privada solo está en el servidor)
 window.VAPID_PUBLICA = "BMMdZjehtNipsScHJ__kzOIn9XCgIpya3UDDRlexxOAWJU-J6ZICDlf72ItPOebzl-SfzoU234pd82Chp87Vm1w";
@@ -260,7 +260,9 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
     if (ln && !Array.isArray(ln) && ln.banda != null) { renglones.push({ banda: String(ln.banda), color: ln.color, tam: ln.tam || 14, x: ln.x || 0 }); return; }
     // v243: fila con varias columnas (para tablas y tarjetas): { fila: [{ t, x, a: "l"|"r", tam, neg, color }], alto, fondo, linea }
     // x en puntos desde el margen (0–515); con a: "r", x es donde acaba el texto. fondo = recuadro de color detrás; linea = raya fina debajo
-    if (ln && !Array.isArray(ln) && ln.fila) { renglones.push({ fila: ln.fila, alto: ln.alto || 20, fondo: ln.fondo || null, linea: ln.linea || null }); return; }
+    if (ln && !Array.isArray(ln) && ln.fila) { renglones.push({ fila: ln.fila, alto: ln.alto || 20, fondo: ln.fondo || null, linea: ln.linea || null, junto: ln.junto || 0 }); return; }
+    // v246: { salto: true } = empezar página nueva (si la de ahora ya tiene algo); junto = alto que tiene que caber con esa fila (para que una cabecera no se quede sola al pie)
+    if (ln && !Array.isArray(ln) && ln.salto) { renglones.push({ salto: true }); return; }
     const [t, tam = 10, neg = false, x = 0, color = null] = ln;
     const max = Math.floor((ANCHO - x) / (tam * 0.5)); let resto = String(t);
     if (!resto) { renglones.push(["", tam, neg, x, color]); return; }
@@ -268,7 +270,8 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
     renglones.push([resto, tam, neg, x, color]);
   });
   const paginas = [[]]; let y = 800;
-  renglones.forEach(r => { const alto = r.fila ? r.alto : r.banda ? r.tam * 2.2 : r[1] * 1.45; if (y - alto < 50) { paginas.push([]); y = 800; } y -= alto; paginas[paginas.length - 1].push(r.banda || r.fila ? { ...r, y } : [...r, y]); });
+  renglones.forEach(r => { if (r.salto) { if (paginas[paginas.length - 1].length) { paginas.push([]); y = 800; } return; }
+    const alto = r.fila ? r.alto : r.banda ? r.tam * 2.2 : r[1] * 1.45; if (y - Math.max(alto, r.junto || 0) < 50) { paginas.push([]); y = 800; } y -= alto; paginas[paginas.length - 1].push(r.banda || r.fila ? { ...r, y } : [...r, y]); });
   // Ancho aproximado de un texto en Helvetica (para alinear a la derecha los importes): cifras 0,556 em; espacio, coma y punto 0,278
   const LT = op.letra && op.letra.regular && op.letra.bold ? op.letra : null; // v244: letra metida en el PDF (ver letraPDF)
   const ancho = (t, tam, neg) => LT ? [...cp(String(t)).replace(/\\([0-7]{3})/g, (m, o) => String.fromCharCode(parseInt(o, 8))).replace(/\\([\\()])/g, "$1")].reduce((s, ch) => s + (LT[neg ? "bold" : "regular"].anchos[ch.charCodeAt(0)] || 0), 0) / 1000 * tam
@@ -302,7 +305,7 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
       if (r.banda) return `q ${rgb(r.color)} rg ${40 + r.x} ${(r.y - r.tam * 0.55).toFixed(1)} ${ANCHO - r.x} ${(r.tam * 2).toFixed(1)} re f Q BT /F2 ${r.tam} Tf 1 1 1 rg ${50 + r.x} ${(r.y + r.tam * 0.1).toFixed(1)} Td (${cp(r.banda)}) Tj ET`;
       const [t, tam, neg, x, color, yy] = r; return t ? `BT /${neg ? "F2" : "F1"} ${tam} Tf ${rgb(color)} rg ${40 + x} ${yy.toFixed(1)} Td (${cp(t)}) Tj ET` : "";
     }).filter(Boolean).join("\n")
-      + `\nBT /F1 8 Tf 40 30 Td (${cp(numPag(i + 1))}) Tj ET`;
+      + `\nBT /F1 8 Tf 0.42 0.42 0.42 rg 40 30 Td (${cp(numPag(i + 1))}) Tj ET`;
     objs[n] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${logo ? " /XObject << /Im1 5 0 R >>" : ""} >> /Contents ${n + 1} 0 R >>`;
     objs[n + 1] = `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`;
     pag.push(`${n} 0 R`);
