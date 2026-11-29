@@ -3,7 +3,7 @@
 window.SUPABASE_URL = "https://kdfedwcskymaitvpryvg.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_RLt0HuAMskXkKl2hxhUF2w_sCexGznp";
 window.sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
-window.VERSION_WEB = "243"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
+window.VERSION_WEB = "244"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
 window.WEB_URL = "https://mariancracana77-ssccoo.github.io/SSCCOO/";
 // Clave pública de las notificaciones (la privada solo está en el servidor)
 window.VAPID_PUBLICA = "BMMdZjehtNipsScHJ__kzOIn9XCgIpya3UDDRlexxOAWJU-J6ZICDlf72ItPOebzl-SfzoU234pd82Chp87Vm1w";
@@ -270,18 +270,27 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
   const paginas = [[]]; let y = 800;
   renglones.forEach(r => { const alto = r.fila ? r.alto : r.banda ? r.tam * 2.2 : r[1] * 1.45; if (y - alto < 50) { paginas.push([]); y = 800; } y -= alto; paginas[paginas.length - 1].push(r.banda || r.fila ? { ...r, y } : [...r, y]); });
   // Ancho aproximado de un texto en Helvetica (para alinear a la derecha los importes): cifras 0,556 em; espacio, coma y punto 0,278
-  const ancho = (t, tam, neg) => [...String(t)].reduce((s, ch) => s + (/[0-9€+]/.test(ch) ? 0.556 : /[ ,.:;·'il|]/.test(ch) ? 0.278 : /[A-ZÑÁÉÍÓÚÀÈÒ]/.test(ch) ? 0.68 : /[mwMW]/.test(ch) ? 0.84 : 0.53) * (neg ? 1.04 : 1), 0) * tam;
+  const LT = op.letra && op.letra.regular && op.letra.bold ? op.letra : null; // v244: letra metida en el PDF (ver letraPDF)
+  const ancho = (t, tam, neg) => LT ? [...cp(String(t)).replace(/\\([0-7]{3})/g, (m, o) => String.fromCharCode(parseInt(o, 8))).replace(/\\([\\()])/g, "$1")].reduce((s, ch) => s + (LT[neg ? "bold" : "regular"].anchos[ch.charCodeAt(0)] || 0), 0) / 1000 * tam
+    : [...String(t)].reduce((s, ch) => s + (/[0-9€+]/.test(ch) ? 0.556 : /[ ,.:;·'il|]/.test(ch) ? 0.278 : /[A-ZÑÁÉÍÓÚÀÈÒ]/.test(ch) ? 0.68 : /[mwMW]/.test(ch) ? 0.84 : 0.53) * (neg ? 1.04 : 1), 0) * tam;
   // Texto en Windows-1252 (letras con tilde, ñ, «») y escapado para el PDF
-  // v243: letras de rumano y polaco que no están en Windows-1252 (ă ș ț, ą ę ł ś ż…): van en los huecos 1–26 con /Differences
-  // (los lectores de PDF las sacan de su letra Helvetica por el nombre). Se escriben como \ooo para no meter bytes raros.
-  const EXTRA = "ăĂșȘțȚşŞţŢąĄćĆęĘłŁńŃśŚźŹżŻ", GLIFOS = "abreve Abreve scommaaccent Scommaaccent tcommaaccent Tcommaaccent scedilla Scedilla tcommaaccent Tcommaaccent aogonek Aogonek cacute Cacute eogonek Eogonek lslash Lslash nacute Nacute sacute Sacute zacute Zacute zdotaccent Zdotaccent";
-  const cp = (t) => [...t].map(ch => { const n = ch.charCodeAt(0), e = EXTRA.indexOf(ch); if (e >= 0) return "\x00" + String.fromCharCode(e + 1); return n < 256 ? ch : ({ "–": "\x96", "—": "\x97", "‘": "'", "’": "'", "“": '"', "”": '"', "€": "\x80", "…": "..." }[ch] || "?"); }).join("")
+  // v243: letras de rumano y polaco que no están en Windows-1252 (ă ș ț, ą ę ł ś ż…): van en los huecos 1–26 con /Differences.
+  // v244: la Helvetica que pone el lector (Chrome y Android, PDFium) NO las tiene y salían en blanco. Por eso, con op.letra, va
+  // metida en el PDF una letra con todas ellas (fuentes/pdf, Liberation Sans recortada). Sin op.letra, esas letras se cambian
+  // por la normal (ă → a, ł → l), para que nunca salgan en blanco. Se escriben como \ooo para no meter bytes raros.
+  const EXTRA = "ăĂșȘțȚşŞţŢąĄćĆęĘłŁńŃśŚźŹżŻ", LLANA = "aAsStTsStTaAcCeElLnNsSzZzZ", GLIFOS = "abreve Abreve scommaaccent Scommaaccent tcommaaccent Tcommaaccent scedilla Scedilla tcedilla Tcedilla aogonek Aogonek cacute Cacute eogonek Eogonek lslash Lslash nacute Nacute sacute Sacute zacute Zacute zdotaccent Zdotaccent";
+  const cp = (t) => [...t].map(ch => { const n = ch.charCodeAt(0), e = EXTRA.indexOf(ch); if (e >= 0) return LT ? "\x00" + String.fromCharCode(e + 1) : LLANA[e]; return n < 256 ? ch : ({ "–": "\x96", "—": "\x97", "‘": "'", "’": "'", "“": '"', "”": '"', "€": "\x80", "…": "..." }[ch] || "?"); }).join("")
     .replace(/[\\()]/g, m => "\\" + m).replace(/\x00([\s\S])/g, (m, c) => "\\" + c.charCodeAt(0).toString(8).padStart(3, "0"));
   const ENC = `<< /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [1 ${GLIFOS.split(" ").map(g => "/" + g).join(" ")}] >>`;
   const objs = [], pag = [];
   objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
   objs[3] = `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding ${ENC} >>`;
   objs[4] = `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding ${ENC} >>`;
+  const letraObjs = () => { if (!LT) return; // TrueType metida en el PDF, con sus anchos (1–255) y la misma codificación
+    [["regular", 3, "LetraPDFCCOO-Regular", 0], ["bold", 4, "LetraPDFCCOO-Bold", 1]].forEach(([k, n, nom]) => { const f = LT[k], d = objs.length, ff = d + 1;
+      objs[n] = `<< /Type /Font /Subtype /TrueType /BaseFont /${nom} /FirstChar 1 /LastChar 255 /Widths [${f.anchos.slice(1, 256).join(" ")}] /Encoding ${ENC} /FontDescriptor ${d} 0 R >>`;
+      objs[d] = `<< /Type /FontDescriptor /FontName /${nom} /Flags 32 /FontBBox [${f.caja.join(" ")}] /ItalicAngle 0 /Ascent ${f.sube} /Descent ${f.baja} /CapHeight ${f.alta} /StemV ${k === "bold" ? 120 : 80} /FontFile2 ${ff} 0 R >>`;
+      objs[ff] = `<< /Length ${f.bin.length} /Length1 ${f.bin.length} >>\nstream\n${f.bin}\nendstream`; }); };
   const logo = op.logo && op.logo.jpeg ? op.logo : null, base = logo ? 6 : 5;
   const fotos = (op.fotos || []).filter(f => f && f.jpeg && f.w > 0 && f.h > 0), totalPag = paginas.length + fotos.length;
   const numPag = (i) => typeof op.pagina === "function" ? op.pagina(i, totalPag) : "Página " + i + " de " + totalPag; // v243: op.pagina, para el PDF en otro idioma
@@ -311,6 +320,7 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
     pag.push(`${n} 0 R`);
   });
   objs[2] = `<< /Type /Pages /Kids [${pag.join(" ")}] /Count ${pag.length} >>`;
+  letraObjs();
   let out = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n" + (marca ? marca + "\n" : "");
   const pos = [];
   for (let i = 1; i < objs.length; i++) { pos[i] = out.length; out += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
@@ -318,6 +328,27 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
   out += `xref\n0 ${objs.length}\n0000000000 65535 f \n` + pos.slice(1).map(p => String(p).padStart(10, "0") + " 00000 n \n").join("") + `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return new Blob([Uint8Array.from(out, ch => ch.charCodeAt(0) & 255)], { type: "application/pdf" });
 };
+// v244: la letra del PDF (fuentes/pdf, ~21 KB cada una; se guarda en el móvil con el service worker). Se baja una vez y se
+// lee aquí: de la tabla de la letra salen los anchos de cada código (1–26 = EXTRA de pdfSencillo, 32–255 = Windows-1252).
+// Si no se puede (sin internet y sin copia), da null y el PDF sale con Helvetica y las letras raras cambiadas por la normal.
+window.letraTTF = (bin) => {
+  const u = Uint8Array.from(bin, c => c.charCodeAt(0) & 255), v = new DataView(u.buffer), tabla = {}, n = v.getUint16(4);
+  for (let i = 0; i < n; i++) { const o = 12 + i * 16; tabla[String.fromCharCode(...u.subarray(o, o + 4))] = v.getUint32(o + 8); }
+  const h = tabla.head, hh = tabla.hhea, em = v.getUint16(h + 18), k = (x) => Math.round(x * 1000 / em), nmet = v.getUint16(hh + 34);
+  const adv = (g) => v.getUint16(tabla.hmtx + 4 * Math.min(g, nmet - 1));
+  // cmap de Windows (3,1), formato 4
+  const cm = tabla.cmap; let sub = 0; for (let i = 0; i < v.getUint16(cm + 2); i++) { const o = cm + 4 + i * 8; if (v.getUint16(o) === 3 && v.getUint16(o + 2) === 1) sub = cm + v.getUint32(o + 4); }
+  const seg = v.getUint16(sub + 6) / 2, fin = sub + 14, ini = fin + seg * 2 + 2, del = ini + seg * 2, rng = del + seg * 2;
+  const glifo = (c) => { for (let i = 0; i < seg; i++) { const e = v.getUint16(fin + i * 2); if (c > e) continue; const s = v.getUint16(ini + i * 2); if (c < s) return 0;
+    const r = v.getUint16(rng + i * 2); if (!r) return (c + v.getInt16(del + i * 2)) & 0xffff; const g = v.getUint16(rng + i * 2 + r + (c - s) * 2); return g ? (g + v.getInt16(del + i * 2)) & 0xffff : 0; } return 0; };
+  const EXTRA = "ăĂșȘțȚşŞţŢąĄćĆęĘłŁńŃśŚźŹżŻ", W = new TextDecoder("windows-1252"), anchos = new Array(256).fill(0);
+  for (let c = 1; c < 256; c++) { const ch = c <= EXTRA.length ? EXTRA[c - 1] : c >= 32 ? W.decode(new Uint8Array([c])) : ""; const g = ch && glifo(ch.charCodeAt(0)); anchos[c] = g ? k(adv(g)) : 0; }
+  return { bin, anchos, tiene: (ch) => glifo(ch.charCodeAt(0)) > 0, caja: [36, 38, 40, 42].map(o => k(v.getInt16(h + o))), sube: k(v.getInt16(hh + 4)), baja: k(v.getInt16(hh + 6)), alta: k(v.getInt16(hh + 4)) * 0.72 | 0 };
+};
+let letraPromesa = null;
+window.letraPDF = () => letraPromesa || (letraPromesa = Promise.all(["regular", "bold"].map(n => fetch("fuentes/pdf/letra-pdf-" + n + ".ttf").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+  .then(b => { const u = new Uint8Array(b); let t = ""; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return letraTTF(t); })))
+  .then(([regular, bold]) => ({ regular, bold })).catch(() => { letraPromesa = null; return null; }));
 // Lee los datos guardados en la «marca» de un PDF hecho con pdfSencillo (o un .json antiguo)
 window.leePDFSencillo = (txt, marca) => {
   if (!txt.startsWith("%PDF")) return JSON.parse(txt);

@@ -1,12 +1,12 @@
 // Service worker: permite instalar la web como app, abrirla sin conexión
 // y recibir notificaciones aunque la app esté cerrada.
-const VERSION = "243"; // súbelo en cada actualización
+const VERSION = "244"; // súbelo en cada actualización
 const CACHE = "ccoo-v" + VERSION;
 const BASE = ["./", "index.html", "logo.png", "icon-192.png", "camion.webp", "billete-100.svg", "billete-onda.svg", "icon-512.png", "badge-96.png", "manifest.json", "fuentes/atkinson-hyperlegible-latin-400-normal.woff2", "fuentes/atkinson-hyperlegible-latin-700-normal.woff2", "fuentes/barlow-condensed-latin-700-normal.woff2", ...["styles.css", "web-pc.css", "web-pc.js", "fuentes.css", "lectura.js", "lib/supabase.js", "config.js", "iconos.js", "render.js", "app.js", "descansos.js", "ganancias.js", "aparcar.js", "ciudades.js", "ciudades.json", "zona-idioma.js", "convenio-girona.js", "finiquito.js", "jubilacion.js", "baja.js", "nomina.js", "nomina-lector.js", "tapar.js", "adr.js", "hora.js", "diccionario.js", "carga.js", "ejes.js", "multas.js", "sobresale.js", "conversor.js", "muelles.js", "ferry.js", "testigos-iconos.js", "testigos.js", "galibos-datos.js", "galibos.js", "mudanza.js", "lib/leaflet.js", "lib/leaflet.css", "lib/jszip.min.js", "carga-3d.js"].map(f => f + "?v=" + VERSION)];
 // v242 (sin internet, lo pidió Lorena): archivos que casi nunca cambian (el 3D, el lector de PDF de la nómina y el resto de
 // fuentes). Van en una caché aparte (ccoo-lib-…) que no se borra con cada versión: se bajan una vez y solo si faltan.
 const LIBS = "ccoo-lib-1";
-const FIJOS = ["lib/three/three.module.min.js?v=170", "lib/three/OrbitControls.js?v=170", "lib/three/RoundedBoxGeometry.js?v=170", "lib/pdfjs/pdf.min.mjs", "lib/pdfjs/pdf.worker.min.mjs",
+const FIJOS = ["fuentes/pdf/letra-pdf-regular.ttf", "fuentes/pdf/letra-pdf-bold.ttf", "lib/three/three.module.min.js?v=170", "lib/three/OrbitControls.js?v=170", "lib/three/RoundedBoxGeometry.js?v=170", "lib/pdfjs/pdf.min.mjs", "lib/pdfjs/pdf.worker.min.mjs",
   ...["atkinson-hyperlegible-latin-ext-400", "atkinson-hyperlegible-latin-ext-700", "barlow-condensed-latin-600", "barlow-condensed-latin-ext-600", "barlow-condensed-latin-ext-700", "barlow-latin-400", "barlow-latin-500", "barlow-latin-600", "barlow-latin-700", "barlow-latin-ext-400", "barlow-latin-ext-500", "barlow-latin-ext-600", "barlow-latin-ext-700"].map(f => "fuentes/" + f + "-normal.woff2")];
 // v242: en derechoenruta.app (Cloudflare) «index.html» redirige a «/» y «admin.html» a «/admin». El navegador no acepta abrir una
 // página guardada que venía de una redirección (sin red salía su pantalla de error al abrir la app instalada, que empieza en

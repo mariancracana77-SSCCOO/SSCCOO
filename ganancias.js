@@ -770,7 +770,7 @@ if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(t
       hoja: "Karta pracy · tydzień {n} z {a}", hojapag: " · strona {i} z {t}", pie1: "Orientacyjnie i brutto (przed podatkami i potrąceniami): sprawdź swój pasek wypłaty.",
       pie2: "Aby znów wczytać te dni: Moje dodatki > Ustawienia > Odzyskaj kopię.", concepto: "Składnik", unidades: "Ilość", precio: "Stawka", importe: "Kwota", extras: "Dodatki", kmfila: "Płatne kilometry", totsem: "Razem w tygodniu", resmes: "Podsumowanie", nomaparte: "Wchodzi do wypłaty na koniec miesiąca (nie liczy się tutaj)", u_dia: "dzień", u_noche: "noc", u_finde: "weekend", u_vez: "raz", u_hora: "godz.", u_km: "km", u_minuto: "godz.", u_mes: "mies.", tope: "z limitem miesięcznym", pag: "Strona {i} z {t}" } };
   // Idioma del PDF: el que se elige al descargar (solo mientras la página está abierta: no se guarda nada); si no, el de la web si se puede, y si no, español
-  let PDF_IDI = "";
+  let PDF_IDI = "", LETRA = null;
   const pdfIdi = () => PDF_IDI || (PDF_TXT[miIdioma()] ? miIdioma() : "es");
   const pdfT = (idi, k, v) => ((PDF_TXT[idi] || PDF_TXT.es)[k] || PDF_TXT.es[k]).replace(/\{(\w+)\}/g, (m, x) => v && v[x] != null ? v[x] : m);
   const idiomaPDF = () => `<label class="gan-pdf-idioma"><span>${esc(T("Idioma del PDF"))}</span><select data-pdf-idioma>${Object.entries(PDF_NOMBRE).map(([k, n]) => `<option value="${k}" lang="${k}"${k === pdfIdi() ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>${PDF_TXT[miIdioma() || "es"] ? "" : `<p class="ayuda">${esc(T("En árabe y en serbio no se puede: la letra del PDF no tiene esas letras."))}</p>`}`;
@@ -863,7 +863,7 @@ if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(t
       if (op.fotos && op.fotos.length) L.push([P("fotos", { n: op.fotos.length }), 10, true], [""]);
       L.push([P("pie1"), 8, false, 0, GRIS], [P("pie2"), 8, false, 0, GRIS]);
       const datos = { app: "ccoo-ganancias", dias: Object.fromEntries((elegidos ? dias : Object.keys(DATOS.dias)).map(f => [f, DATOS.dias[f]])), libres: Object.fromEntries(Object.keys(DATOS.libres).filter(f => !elegidos || elegidos.includes(f)).map(f => [f, true])), salario: DATOS.salario, precio: DATOS.precio, oculto: DATOS.oculto, fijo: DATOS.fijo };
-      return pdfSencillo(L, MARCA + btoa(unescape(encodeURIComponent(JSON.stringify(datos)))), { logo: LOGO, fotos: op.fotos, pagina: (i, t) => P("pag", { i, t }) });
+      return pdfSencillo(L, MARCA + btoa(unescape(encodeURIComponent(JSON.stringify(datos)))), { logo: LOGO, fotos: op.fotos, letra: LETRA, pagina: (i, t) => P("pag", { i, t }) });
     } finally { LOC = locAntes; MAPA = mapaAntes; }
   }
   // v88: enviar el PDF por WhatsApp u otra app con el menú de compartir del móvil (si el navegador lo permite con archivos)
@@ -923,6 +923,8 @@ if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(t
   function prepara() {
     if (!$("v-ganancias")) return;
     if (typeof logoParaPDF === "function") logoParaPDF().then(l => { LOGO = l; });
+    // v244: la letra que va dentro del PDF (para que ă, ș, ț, ł… no salgan en blanco en Chrome y Android)
+    if (typeof letraPDF === "function") letraPDF().then(l => { if (l) LETRA = l; });
     document.querySelectorAll("#v-ganancias [data-gtab]").forEach(b => b.onclick = () => { DATOS.tab = b.dataset.gtab; guarda(); pinta(); });
     $("gan-copia").onclick = () => descarga(null, "copia-" + hoy());
     // v242: el idioma del PDF que se elige al descargar (Semana, Mes y Ajustes van a la vez; no se guarda en el móvil)
