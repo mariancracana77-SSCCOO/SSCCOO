@@ -1785,6 +1785,10 @@ b.gan-fecha { cursor: default; }
 #gan-pdf-elegidos[disabled] { opacity: .55; cursor: not-allowed; }
 
 /* Mis incentivos v84: semana del año, tira de totales, tarjetas de los días y animaciones */
+/* v241: aviso de Mis incentivos sin internet (importes guardados de otro día, o ninguno guardado) */
+.gan-sinred, .gan-sinimportes { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 10px; padding: 8px 12px; border-radius: var(--radio); border: 1px solid var(--ambar); background: var(--ambar-suave); color: var(--tinta); font-size: .95rem; }
+.gan-sinred .icono { flex: none; margin-top: 3px; }
+.gan-sinimportes { font-size: 1rem; font-weight: 700; margin: 0; }
 .gan-tira { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
 .gan-tira button { display: grid; gap: 2px; min-height: 64px; padding: 8px 6px; border: 1px solid var(--linea); border-radius: 12px; background: var(--tarjeta); color: var(--suave); font: inherit; font-size: .78rem; font-weight: 700; text-align: center; cursor: pointer; min-width: 0; transition: transform .15s ease, box-shadow .15s ease, background .2s, color .2s; }
 .gan-tira button span::first-letter { text-transform: uppercase; }

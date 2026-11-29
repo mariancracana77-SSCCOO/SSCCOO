@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 241: «Mis incentivos» sin internet, con aviso claro
+Lo pidió Lorena: «el tema de calcular dinero es muy importante que vaya sin internet». Los importes ya se guardaban en el móvil (`ccoo-tarifas`) y sin red se calculaba con ellos, pero no se decía de qué día eran, y si el móvil no los tenía se quedaba en «Cargando los importes…» para siempre. Ahora se guarda también la fecha en que se bajaron (`ccoo-tarifas-fecha`). Sin conexión sale arriba un aviso discreto: «Sin conexión: importes del 29 de noviembre de 2026. Se calcula con ellos y se ponen al día solos cuando vuelva internet.» Si el móvil no tiene ningún importe guardado, lo dice claro en vez de calcular 0. Si a los 8 segundos no contesta internet (poca cobertura), avisa y calcula con los guardados. Al volver internet, los importes se ponen al día solos. Probado sin red y abriendo en frío: apuntar un día da los mismos totales (Día, Semana, Mes, Km) que con red. No cambia `sw.js` ni nada de lo guardado.
+
 ## Versión 240: «Eliminar» los chats del panel, con papelera
 Lo pidió Lorena. En «Lo que has pedido», cada chat lleva «Eliminar». Antes de hacer nada pregunta «¿Estás seguro?» en la propia página, con «Sí, eliminar» y «Cancelar». Si Claude aún está con esa petición, también lo avisa. El chat sale de la lista y va a la «Papelera», donde se puede abrir y pulsar «Recuperar». No se borra nada de verdad: es lo mismo que «Quitar de mi lista» (columna `oculta_padre`, RPC `quitar_de_mi_lista`), con otro nombre y la pregunta antes. Los chats del padre siguen sin poderse borrar. En la papelera no se puede seguir escribiendo hasta recuperarlo. Sin cambios en la base de datos.
 

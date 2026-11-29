@@ -24,6 +24,10 @@
   };
   const msg = (t, mal) => { const m = $("gan-msg"); if (m) { m.textContent = t; m.className = "msg " + (mal ? "err" : "ok"); } };
   let TARIFAS = (() => { try { return JSON.parse(localStorage.getItem(CACHE_TARIFAS) || "[]"); } catch (_) { return []; } })();
+  // v241 (lo pidió Lorena: «que vaya sin internet»): la fecha en que se bajaron los importes (ccoo-tarifas-fecha, aaaa-mm-dd)
+  // y cómo fue la última vez: "cargando" | "ok" | "sinred". Sin red se calcula con los guardados y se dice de qué día son.
+  let TAR_FECHA = (() => { try { return localStorage.getItem(CACHE_TARIFAS + "-fecha") || ""; } catch (_) { return ""; } })();
+  let TAR_ESTADO = "cargando";
 
   // ---------- Idioma (como «Mis descansos») ----------
   // Textos con T("...") literal: la función «traducir» (modo textos, grupo ganancias) los saca de este archivo publicado
@@ -88,10 +92,18 @@
   async function cargaTarifas() {
     try {
       const { data, error } = await sb.from("tarifas_conductor").select("*").order("orden").order("id");
-      if (error || !Array.isArray(data)) return;
+      if (error || !Array.isArray(data)) { TAR_ESTADO = "sinred"; return; }
       TARIFAS = data.filter(t => t.visible !== false).map(t => ({ id: t.id, grupo: t.grupo || "", concepto: t.concepto, importe: +t.importe || 0, unidad: t.unidad, pago: t.pago, sin_pagar: +t.sin_pagar || 0, max_mes: +t.max_mes > 0 ? +t.max_mes : null, /* 0 o vacío = sin tope */ nota: t.nota || "", nuevo: +t.importe_nuevo > 0 ? +t.importe_nuevo : null, desde: /^\d{4}-\d\d-\d\d$/.test(t.desde || "") ? t.desde : null }));
-      try { localStorage.setItem(CACHE_TARIFAS, JSON.stringify(TARIFAS)); } catch (_) {}
-    } catch (_) { /* sin conexión: los de la última vez */ }
+      TAR_ESTADO = "ok"; TAR_FECHA = hoy();
+      try { localStorage.setItem(CACHE_TARIFAS, JSON.stringify(TARIFAS)); localStorage.setItem(CACHE_TARIFAS + "-fecha", TAR_FECHA); } catch (_) {}
+    } catch (_) { TAR_ESTADO = "sinred"; /* sin conexión: los de la última vez */ }
+  }
+  // Aviso discreto arriba cuando no se han podido poner al día los importes
+  function notaTarifas() {
+    if (TAR_ESTADO !== "sinred" || !TARIFAS.length) return "";
+    const f = /^\d{4}-\d\d-\d\d$/.test(TAR_FECHA) ? new Date(TAR_FECHA + "T12:00:00").toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }) : "";
+    const t = f ? T("Sin conexión: importes del {f}. Se calcula con ellos y se ponen al día solos cuando vuelva internet.", { f }) : T("Sin conexión: importes de la última vez que entraste con internet. Se ponen al día solos cuando vuelva.");
+    return `<p class="gan-sinred" role="status">${icono("alerta", "p")}<span>${esc(t)}</span></p>`;
   }
   const CASILLA = ["dia", "noche", "finde"], NUMERO = ["hora", "km", "minuto"];
   const UNIDAD = () => ({ mes: T("al mes"), dia: T("por día"), noche: T("por noche"), finde: T("por fin de semana"), vez: T("cada una"), hora: T("por hora"), km: T("por km"), minuto: T("por minuto") });
@@ -219,7 +231,13 @@
       $("gan-app").insertAdjacentHTML("afterbegin", vacio ? cajaRecuperar({ entrada: "gan-recupera", paso3, arriba: true, clave: "ganancias", T }) : botonCopiaAhora({ copia: "gan-copia", T }));
       const aj = $("gan-recupera-aj"); if (aj) { const ab = !!aj.querySelector("details")?.open; aj.innerHTML = cajaRecuperar({ entrada: "gan-recupera", paso3, T }) + (vacio ? "" : botonCopiaAhora({ copia: "gan-copia", T, siempre: true })); if (ab) aj.querySelector("details").open = true; }
     }
-    if (!TARIFAS.length) { ["gan-dia", "gan-semana", "gan-mes", "gan-km"].forEach(id => $(id).innerHTML = `<p class="desc-vacio">${esc(T("Cargando los importes… Si no salen, comprueba la conexión."))}</p>`); $("gan-tira").innerHTML = ""; pintaAjustes(); return; }
+    $("gan-app").insertAdjacentHTML("afterbegin", notaTarifas());
+    if (!TARIFAS.length) {
+      // v241: si no hay importes guardados y no hay internet, decirlo claro (antes se quedaba en «Cargando…» y no calculaba nada)
+      const sin = TAR_ESTADO === "sinred";
+      const t = sin ? T("Este móvil aún no tiene los importes guardados y ahora no hay internet, así que todavía no puedo calcular. Abre «Mis incentivos» una vez con internet: se guardan en el móvil y desde entonces funciona sin conexión.") : T("Cargando los importes…");
+      ["gan-dia", "gan-semana", "gan-mes", "gan-km"].forEach(id => $(id).innerHTML = `<p class="${sin ? "gan-sinimportes" : "desc-vacio"}">${esc(t)}</p>`); $("gan-tira").innerHTML = ""; pintaAjustes(); return;
+    }
     const c = calcula();
     pintaTira(c);
     if (TAB === "dia") pintaDia(c);
@@ -835,6 +853,10 @@ if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(t
     addEventListener("hashchange", alEntrar);
     pintaFijos(); alEntrar(); pinta();
     cargaTarifas().then(async () => { await cargaIdioma(); pintaFijos(); pinta(); });
+    // v241: al volver internet, se ponen al día los importes solos
+    addEventListener("online", () => { cargaTarifas().then(() => { pintaFijos(); pinta(); }); });
+    // Con muy poca cobertura la respuesta puede no llegar: a los 8 segundos se avisa y se calcula con los guardados
+    setTimeout(() => { if (TAR_ESTADO === "cargando") { TAR_ESTADO = "sinred"; pinta(); } }, 8000);
   }
   prepara();
 })();
