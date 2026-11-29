@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 240: «Eliminar» los chats del panel, con papelera
+Lo pidió Lorena. En «Lo que has pedido», cada chat lleva «Eliminar». Antes de hacer nada pregunta «¿Estás seguro?» en la propia página, con «Sí, eliminar» y «Cancelar». Si Claude aún está con esa petición, también lo avisa. El chat sale de la lista y va a la «Papelera», donde se puede abrir y pulsar «Recuperar». No se borra nada de verdad: es lo mismo que «Quitar de mi lista» (columna `oculta_padre`, RPC `quitar_de_mi_lista`), con otro nombre y la pregunta antes. Los chats del padre siguen sin poderse borrar. En la papelera no se puede seguir escribiendo hasta recuperarlo. Sin cambios en la base de datos.
+
 ## Versión 239: lo de la nómina, aparte en azul en «Mis incentivos»
 
 Lo pidió Lorena. Lo que se cobra con la nómina de fin de mes (salario, nocturnidad, ADR fijo) ya no se suma a los totales de Día, Semana y Mes, ni a «Sin kilómetros» ni a «Total con kilómetros», ni a la tira de arriba (Hoy, Semana, Mes), ni a la lista «Por semanas», el resumen de Ajustes o el PDF. Sale aparte en azul: «En la nómina de fin de mes». Los kilómetros siguen igual. No cambia nada de lo guardado en el móvil.

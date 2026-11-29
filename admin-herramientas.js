@@ -629,10 +629,10 @@ const petTitulo = (x) => (x.ficha?.titulo || String(x.texto || "").split("\n")[0
 const petVistoBueno = (x) => !!(x.ficha && x.ficha.visto_bueno_lorena);
 const petLorenaOk = (x) => x.estado === "publicada" || (petVistoBueno(x) && !["descartada", "deshecha"].includes(x.estado));
 const petAccion = (x) => !x.pasada_lorena && !x.oculta_padre && !petLorenaOk(x) && ((x.estado === "lista" && x.propuesta && !x.decision) || x.estado === "no_hecha");
-// v134 (lo pidió Lorena): «Que lo siga Lorena» saca la petición de su lista activa; «Quitar de mi lista» la guarda aparte (nada se borra)
+// v134 (lo pidió Lorena): «Que lo siga Lorena» saca la petición de su lista activa; «Quitar de mi lista» la guarda aparte (nada se borra); desde v240 es «Eliminar» con papelera
 const petGrupo = (x) => x.oculta_padre ? "quitadas" : x.pasada_lorena ? "lorena" : petAccion(x) ? "toca" : petLorenaOk(x) ? "confirmadas" : PET_EN_MARCHA.includes(x.estado) ? "marcha" : "hechas";
 // v134: grupos en este orden; lo suyo («Te toca a ti») arriba y abierto
-const PET_GRUPOS = [["toca", "Te toca a ti", true], ["marcha", "En marcha", true], ["confirmadas", "Confirmado por Lorena", false], ["hechas", "Cerradas sin cambios", false], ["lorena", "Pasadas a Lorena", false], ["quitadas", "Quitadas de mi lista", false]];
+const PET_GRUPOS = [["toca", "Te toca a ti", true], ["marcha", "En marcha", true], ["confirmadas", "Confirmado por Lorena", false], ["hechas", "Cerradas sin cambios", false], ["lorena", "Pasadas a Lorena", false], ["quitadas", "Papelera", false]];
 const PET_COLOR = { nueva: "gris", en_curso: "azul", lista: "verde", publicada: "verde", descartada: "gris", no_hecha: "rojo", deshecha: "gris" };
 const fichaPet = (x) => {
   const f = x.ficha || {}, hecho = Array.isArray(f.hecho) ? f.hecho : [];
@@ -713,7 +713,7 @@ async function pintaHechas() {
     const grupo = petGrupo(x);
     return `<details class="panel pet-item est-${esc(x.estado)}${grupo === "lorena" ? " pasada" : ""}" data-pet="${esc(x.id)}" data-grupo="${grupo}"${abierta ? " open" : ""}>
       <summary class="pet-sum"><span class="pet-tit"><span class="pet-num">N.º ${esc(x.id)}</span> ${esc(petTitulo(x))}</span>
-        <span class="pet-cab">${grupo === "lorena" ? (x.hecha_lorena ? `<span class="pet-lorena-etq hecha">${icono("check", "p")}Hecha por Lorena</span>` : `<span class="pet-lorena-etq">${icono("grupo", "p")}Lo sigue Lorena</span>`) : ""}${grupo === "quitadas" ? `<span class="etq">Quitada de tu lista</span>` : grupo === "lorena" && !["publicada", "deshecha", "descartada"].includes(x.estado) ? "" : `<span class="etq pet-est ${grupo === "confirmadas" && x.estado !== "publicada" ? "verde" : PET_COLOR[x.estado] || "gris"}">${esc(grupo === "confirmadas" && x.estado !== "publicada" ? "Lorena dijo que sí: subiéndose" : PET_ESTADO[x.estado] || x.estado)}</span>`}${petAccion(x) ? `<span class="pet-toca">Te toca a ti</span>` : ""}${nuevos > 0 ? `<span class="pet-nuevo">${nuevos === 1 ? "1 mensaje nuevo" : `${nuevos} mensajes nuevos`}</span>` : ""}<small>${esc(horaPet(x.creado))}${ms.length ? ` · ${ms.length} ${ms.length === 1 ? "mensaje" : "mensajes"}` : ""}</small></span></summary>
+        <span class="pet-cab">${grupo === "lorena" ? (x.hecha_lorena ? `<span class="pet-lorena-etq hecha">${icono("check", "p")}Hecha por Lorena</span>` : `<span class="pet-lorena-etq">${icono("grupo", "p")}Lo sigue Lorena</span>`) : ""}${grupo === "quitadas" ? `<span class="etq">En la papelera</span>` : grupo === "lorena" && !["publicada", "deshecha", "descartada"].includes(x.estado) ? "" : `<span class="etq pet-est ${grupo === "confirmadas" && x.estado !== "publicada" ? "verde" : PET_COLOR[x.estado] || "gris"}">${esc(grupo === "confirmadas" && x.estado !== "publicada" ? "Lorena dijo que sí: subiéndose" : PET_ESTADO[x.estado] || x.estado)}</span>`}${petAccion(x) ? `<span class="pet-toca">Te toca a ti</span>` : ""}${nuevos > 0 ? `<span class="pet-nuevo">${nuevos === 1 ? "1 mensaje nuevo" : `${nuevos} mensajes nuevos`}</span>` : ""}<small>${esc(horaPet(x.creado))}${ms.length ? ` · ${ms.length} ${ms.length === 1 ? "mensaje" : "mensajes"}` : ""}</small></span></summary>
       <div class="pet-cuerpo">
       ${grupo === "lorena" ? (x.hecha_lorena ? (() => { const r = (Array.isArray(x.mensajes) ? x.mensajes : []).filter(m => m.quien === "lorena").pop(); return `<p class="pet-pasada hecha">${icono("check", "p")}<span><b>Lorena la ha terminado.</b>${r?.texto ? ` ${esc(r.texto)}` : ""}</span></p>`; })() : `<p class="pet-pasada">${icono("grupo", "p")}<span><b>Se la has pasado a Lorena.</b> Ya no te toca hacer nada: lo que ella haga lo verás aquí abajo.</span></p>`) : ""}
       ${grupo === "confirmadas" ? `<p class="pet-pasada hecha">${icono("check", "p")}<span>${x.estado === "publicada" ? `<b>Ya está en la web${x.version ? ` (versión ${esc(String(x.version))})` : ""}.</b> No tienes que hacer nada.` : `<b>Lorena le ha dado el visto bueno (${esc(horaPet(x.ficha.visto_bueno_lorena))}).</b> Claude lo sube a la web y te avisa aquí. No tienes que hacer nada.`}</span></p>` : ""}
@@ -733,7 +733,7 @@ async function pintaHechas() {
       ${grupo === "lorena" || grupo === "confirmadas" ? "" : `<div class="pet-lorena"><p class="ayuda"><b>Solo para emergencias: fallo o cambio inmediato.</b> ${["no_hecha", "descartada"].includes(x.estado) ? "Si es urgente y no estás de acuerdo, avisa a Lorena: le llega un aviso al móvil al momento." : "Le llega un aviso al móvil al momento. Para lo demás no hace falta: Claude lo mira cada hora."}</p><button type="button" class="btn${["no_hecha", "descartada"].includes(x.estado) ? "" : " sec"}" data-avisa-lorena="${esc(x.id)}">${icono("campana", "p")}Avisar a Lorena</button><p class="msg" role="status" aria-live="polite" id="pet-lorena-msg-${esc(x.id)}"></p></div>`}
       ${x.estado === "publicada" ? (x.deshacer ? `<p class="aviso-pausa">${icono("reloj", "p")}<span>Has pedido volver a como estaba antes. Claude lo deshace y avisa a Lorena.</span></p>` : `<div class="pet-lorena"><p class="ayuda">¿No te gusta cómo ha quedado o algo ha salido mal? La web vuelve a estar como antes de esta petición.</p><button type="button" class="btn sec" data-deshacer="${esc(x.id)}">${icono("cerrar", "p")}No me gusta, quitarlo</button><div class="pet-confirma" data-deshacer-confirma="${esc(x.id)}" hidden><p>¿Quitarlo y dejar la web como estaba antes?</p><button type="button" class="btn" data-deshacer-si="${esc(x.id)}">${icono("check", "p")}Sí, quitarlo</button><button type="button" class="btn sec" data-deshacer-no="${esc(x.id)}">No, dejarlo</button></div><p class="msg" role="status" aria-live="polite" id="pet-deshacer-msg-${esc(x.id)}"></p></div>`) : ""}
       ${grupo === "marcha" || grupo === "hechas" ? `<div class="pet-lorena pet-pasar"><p class="ayuda">¿Te parece complicada? Pásasela a Lorena: le llega un aviso y la sigue ella. Sale de tu lista, pero no se pierde nada.</p><button type="button" class="btn pet-pasar-btn" data-pasar="${esc(x.id)}">${icono("grupo", "p")}Que lo siga Lorena</button><div class="pet-confirma" data-pasar-confirma="${esc(x.id)}" hidden><p>¿Se la pasas a Lorena? Ya no tendrás que hacer nada con ella.</p><button type="button" class="btn" data-pasar-si="${esc(x.id)}">${icono("check", "p")}Sí, que la siga Lorena</button><button type="button" class="btn sec" data-pasar-no="${esc(x.id)}">No, volver</button></div><p class="msg" role="status" aria-live="polite" id="pet-pasar-msg-${esc(x.id)}"></p></div>` : ""}
-      <button type="button" class="btn sec pet-anade-abre" data-anade-abre="${esc(x.id)}" aria-expanded="false">${icono("mas", "p")}Añadir algo a esta petición</button>
+      ${grupo === "quitadas" ? `<p class="ayuda">Está en la papelera. Para seguir escribiendo en este chat, pulsa «Recuperar».</p>` : `<button type="button" class="btn sec pet-anade-abre" data-anade-abre="${esc(x.id)}" aria-expanded="false">${icono("mas", "p")}Añadir algo a esta petición</button>
       <form class="pet-anade" data-anade="${esc(x.id)}" hidden novalidate>
         <label for="pet-anade-${esc(x.id)}">¿Qué quieres añadir?</label>
         <textarea id="pet-anade-${esc(x.id)}" class="crece" rows="3" maxlength="5000" spellcheck="true" autocapitalize="sentences" placeholder="Ej: y que también salga en el PDF."></textarea>
@@ -741,10 +741,11 @@ async function pintaHechas() {
         <ul class="pet-lista" data-anade-lista></ul>
         <p class="msg" role="status" aria-live="polite"></p>
         <button class="btn" type="submit">${icono("check", "p")}Enviar a Claude</button>
-      </form>
+      </form>`}
       <div class="pet-quitar">${grupo === "quitadas"
-        ? `<button type="button" class="btn-txt" data-quitar="${esc(x.id)}" data-poner="1">${icono("izq", "p")}Volver a ponerla en mi lista</button>`
-        : `<button type="button" class="btn-txt" data-quitar="${esc(x.id)}">${icono("cerrar", "p")}Quitar de mi lista</button><span class="ayuda">No se borra: se guarda en «Quitadas de mi lista».</span>`}
+        ? `<button type="button" class="btn sec" data-quitar="${esc(x.id)}" data-poner="1">${icono("izq", "p")}Recuperar</button><span class="ayuda">Vuelve a tu lista tal como estaba.</span>`
+        : `<button type="button" class="btn-txt pet-eliminar" data-eliminar="${esc(x.id)}">${icono("borrar", "p")}Eliminar</button><span class="ayuda">Va a la papelera: lo puedes recuperar.</span>
+        <div class="pet-confirma" data-eliminar-confirma="${esc(x.id)}" hidden><p>¿Estás seguro?</p><span class="ayuda">Este chat sale de tu lista y va a la «Papelera». No se borra: lo puedes recuperar cuando quieras.</span>${["nueva", "en_curso", "lista"].includes(x.estado) ? `<p class="aviso-pausa">${icono("reloj", "p")}<span>Ojo: Claude todavía está con esta petición. Mientras esté en la papelera, Claude no la sigue.</span></p>` : ""}<button type="button" class="btn" data-quitar="${esc(x.id)}">${icono("borrar", "p")}Sí, eliminar</button><button type="button" class="btn sec" data-eliminar-no="${esc(x.id)}">Cancelar</button></div>`}
         <p class="msg" role="status" aria-live="polite" id="pet-quitar-msg-${esc(x.id)}"></p></div>
       </div>
     </details>`; };
@@ -789,9 +790,11 @@ async function pintaHechas() {
       const o = petLee("ccoo-adm-pet-grupos", {}); o.lorena = true; petGuarda("ccoo-adm-pet-grupos", o); await pintaHechas();
     } catch (er) { msg(mid, errTxt(er)); b.disabled = false; }
   });
+  // v240 (lo pidió Lorena): «Eliminar» pregunta «¿Estás seguro?» en la página y lo manda a la «Papelera» (oculta_padre); nada se borra
+  z.querySelectorAll("[data-eliminar]").forEach(b => b.onclick = () => { const c = z.querySelector(`[data-eliminar-confirma="${b.dataset.eliminar}"]`); c.hidden = false; b.hidden = true; b.nextElementSibling.hidden = true; c.querySelector("[data-quitar]").focus(); });
+  z.querySelectorAll("[data-eliminar-no]").forEach(b => b.onclick = () => { const id = b.dataset.eliminarNo; z.querySelector(`[data-eliminar-confirma="${id}"]`).hidden = true; const e = z.querySelector(`[data-eliminar="${id}"]`); e.hidden = false; e.nextElementSibling.hidden = false; e.focus(); });
   z.querySelectorAll("[data-quitar]").forEach(b => b.onclick = async () => {
     const id = Number(b.dataset.quitar), poner = !!b.dataset.poner, mid = `pet-quitar-msg-${id}`;
-    if (!poner && !b.dataset.seguro) { b.dataset.seguro = "1"; b.innerHTML = `${icono("check", "p")}Sí, quitarla de mi lista`; msg(mid, "Toca otra vez para quitarla. No se borra: la puedes volver a poner.", true); return; }
     b.disabled = true;
     try {
       const { data: r, error } = await sb.rpc("quitar_de_mi_lista", { p_id: id, p_quitar: !poner });

@@ -809,6 +809,10 @@ details.pet-item > summary:focus-visible { outline: 3px solid var(--rojo-ic, var
 .pet-quitar .ayuda { font-size: .9rem; margin: 0; }
 .pet-quitar .msg { flex-basis: 100%; }
 .pet-quitar .msg:empty { display: none; }
+.pet-quitar .pet-confirma { flex-basis: 100%; }
+.pet-quitar .pet-confirma .ayuda { font-size: .95rem; }
+.pet-eliminar { color: var(--rojo); }
+.pet-quitar [hidden] { display: none; }
 /* v134: peticiones agrupadas (Te toca a ti / En marcha / Hechas / Pasadas a Lorena / Quitadas) y estado en color */
 .pet-grupo { display: grid; gap: 0; margin-bottom: 14px; }
 .pet-grupo[hidden] { display: none; }
