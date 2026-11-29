@@ -77,6 +77,10 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 239: lo de la nómina, aparte en azul en «Mis incentivos»
+
+Lo pidió Lorena. Lo que se cobra con la nómina de fin de mes (salario, nocturnidad, ADR fijo) ya no se suma a los totales de Día, Semana y Mes, ni a «Sin kilómetros» ni a «Total con kilómetros», ni a la tira de arriba (Hoy, Semana, Mes), ni a la lista «Por semanas», el resumen de Ajustes o el PDF. Sale aparte en azul: «En la nómina de fin de mes». Los kilómetros siguen igual. No cambia nada de lo guardado en el móvil.
+
 ## Versión 238: contar bien los móviles con las dos direcciones
 Lo pidió Lorena. Ahora hay dos direcciones (github.io y derechoenruta.app) y un móvil que usa las dos contaba doble. La base de datos apunta además por separado lo que entra por cada una (tabla nueva `contador_sitio`; la dirección sale de la cabecera «Origin» del navegador, sin IP ni nada que identifique). Las funciones de contar de siempre siguen con los mismos parámetros, así la web vieja sigue funcionando. Nueva función pública `contar_mudanza` (con tope al día): cuenta quién se lleva los datos y quién los trae. El archivo de «Llevarme mis datos» lleva solo las fechas en que ya se contó ese móvil (día, semana y mes); al traerlo, si coinciden, el total no lo suma dos veces. En el panel, en «Visitas a la web», sale «Por dirección» (GitHub / Nueva / Total) y «Cómo va la mudanza». Migración en `herramientas/sql/v238-contar-por-direccion.sql` (no destructiva, con copia antes).
 

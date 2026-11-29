@@ -201,7 +201,7 @@
     const h = hoy(), l = lunesDe(h), m = h.slice(0, 7), w = semDe(h), rs = resumen(c, diasDe(l)), k = cuentasMes(c, m), TAB = DATOS.tab || "dia";
     const antes = antesDe("#gan-tira b");
     const celda = (tab, et, v, extra) => `<button type="button" data-tira="${tab}" class="${TAB === tab ? "activa" : ""}" aria-current="${TAB === tab ? "true" : "false"}"><span>${esc(et)}</span><b>${esc(eur(v))}</b>${extra ? `<small>${esc(extra)}</small>` : ""}</button>`;
-    caja.innerHTML = celda("dia", T("Hoy"), c[h]?.total || 0, fDia(h)) + celda("semana", T("Semana {n}", { n: w.n }), rs.total, T("incentivos")) + celda("mes", fMes(m).replace(/ de \d{4}$| \d{4}$/, ""), k.total, T("con el salario"));
+    caja.innerHTML = celda("dia", T("Hoy"), c[h]?.semanal || 0, fDia(h)) + celda("semana", T("Semana {n}", { n: w.n }), rs.semanal, T("incentivos")) + celda("mes", fMes(m).replace(/ de \d{4}$| \d{4}$/, ""), k.semanal, T("incentivos"));
     pulsa("#gan-tira b", antes);
     caja.querySelectorAll("[data-tira]").forEach(b => b.onclick = () => { DATOS.tab = b.dataset.tira; DATOS.dia = h; DATOS.semana = ""; DATOS.mes = ""; guarda(); pinta(); });
   }
@@ -248,7 +248,7 @@
     return `<details class="gan-horarios" id="gan-horarios"${horAbierto ? " open" : ""}><summary>${icono("reloj", "p")}<span>${esc(T("Cuándo se cobra cada parte de la dieta internacional"))}</span>${icono("der", "p")}</summary>${tabla}</details>`;
   }
   function pintaDia(c) {
-    const f = DATOS.dia || hoy(), dia = DATOS.dias[f] || {}, r = c[f] || { total: 0, lineas: [] };
+    const f = DATOS.dia || hoy(), dia = DATOS.dias[f] || {}, r = c[f] || { total: 0, semanal: 0, mensual: 0, lineas: [] };
     const lista = variables().filter(t => !DATOS.oculto[t.id] && !esKm(t));
     const grupos = []; lista.forEach(t => { let g = grupos.find(x => x.n === t.grupo); if (!g) grupos.push(g = { n: t.grupo, ts: [] }); g.ts.push(t); });
     const linea = (t) => r.lineas.find(l => l.t.id === t.id);
@@ -275,7 +275,7 @@
     $("gan-dia").innerHTML = `<div class="gan-nav"><button type="button" class="btn-ic" data-dia="-1" aria-label="${esc(T("Día anterior"))}">${icono("izq")}</button>
         <label class="gan-fecha"><span>${esc(fDia(f, true))}${f === hoy() ? ` · ${esc(T("hoy"))}` : ""}</span><small class="gan-sem-n">${esc(semTxt(f))}</small><input type="date" id="gan-fecha" value="${f}" aria-label="${esc(T("Elegir día"))}"></label>
         <button type="button" class="btn-ic" data-dia="1" aria-label="${esc(T("Día siguiente"))}">${icono("der")}</button></div>
-      ${totalYKm(T("Este día"), r.total, [f])}
+      ${/* v239 (lo pidió Lorena, 29/11/2026): lo de la nómina no se suma al día: sale aparte en azul */""}${totalYKm(T("Este día"), r.semanal, [f])}${nominaAparte(r)}
       ${kmEnlace(f)}
       ${(() => { const k = cuentasMes(c, f.slice(0, 7)); return `<button type="button" class="gan-mini-mes" data-ir-mes><span>${esc(T("Nómina de {mes}", { mes: fMes(f.slice(0, 7)) }))} <b>${esc(eur(k.nomina))}</b></span> <span>${esc(T("Cobro semanal del mes"))} <b>${esc(eur(k.semanal))}</b></span>${icono("der", "p")}</button>`; })()}
       ${DATOS.libres[f] ? `<div class="gan-libre-aviso">${icono("check", "p")}<span>${esc(T("Día libre: este día no has trabajado."))}</span><button type="button" class="btn sec" id="gan-libre">${esc(T("Quitar «libre»"))}</button></div>`
@@ -598,16 +598,16 @@ if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(t
     $("gan-mes").innerHTML = `<div class="gan-nav"><button type="button" class="btn-ic" data-mes="-1" aria-label="${esc(T("Mes anterior"))}">${icono("izq")}</button>
         <b class="gan-fecha"><span>${esc(fMes(m))}</span></b>
         <button type="button" class="btn-ic" data-mes="1" aria-label="${esc(T("Mes siguiente"))}">${icono("der")}</button></div>
-      ${totalYKm(T("Total del mes (bruto)"), k.total, Array.from({ length: new Date(a, mm, 0).getDate() }, (_, i) => `${m}-${String(i + 1).padStart(2, "0")}`))}
+      ${/* v239: el mes sin lo de la nómina (salario, nocturnidad, ADR fijo): sale aparte en azul */""}${totalYKm(T("Cobro semanal del mes"), k.semanal, Array.from({ length: new Date(a, mm, 0).getDate() }, (_, i) => `${m}-${String(i + 1).padStart(2, "0")}`))}
       <div class="desc-cifras gan-cifras">
         ${/* v234 (lo pidió Lorena con su padre, 28/11/2026): los km, lo primero, justo debajo del total y su franja */""}
         ${kmCaja(Array.from({ length: new Date(a, mm, 0).getDate() }, (_, i) => `${m}-${String(i + 1).padStart(2, "0")}`), T("Kilómetros del mes: la suma de todas las semanas"), T("Km en total del mes"))}
-        <div><b>${esc(eur(k.nomina))}</b><span>${esc(T("En la nómina de fin de mes: salario y lo que se paga con la nómina (nocturnidad, ADR fijo)"))}</span></div>
+        <div class="gan-cifra-nomina"><b>${esc(eur(k.nomina))}</b><span>${esc(T("En la nómina de fin de mes: salario y lo que se paga con la nómina (nocturnidad, ADR fijo)"))}</span></div>
         <div><b>${esc(eur(k.semanal))}</b><span>${esc(T("Cobro semanal: dietas, suplementos, cargas, festivos, ADR por minuto y horas sindicales de {n} días apuntados (te los pagan por semanas)", { n: r.apuntados }))}</span></div>
       </div>
       ${(() => { const ult = `${m}-${String(new Date(a, mm, 0).getDate()).padStart(2, "0")}`, sems = []; for (let l = lunesDe(m + "-01"); l <= ult; l = suma(l, 7)) sems.push(l);
         const filas = sems.map(l => { const todos = diasDe(l), ds = todos.filter(f => f.slice(0, 7) === m), x = resumen(c, ds), w = semDe(l); return { l, ds, x, w, km: kmDe(ds), cat: kmDe(ds, "cat"), parte: ds.length < 7 }; }).filter(f => f.x.apuntados);
-        return filas.length ? `<h3 class="gan-sub">${esc(T("Por semanas"))}</h3><ul class="gan-dias gan-semanas">${filas.map(f => `<li><button type="button" data-ir-sem="${f.l}"><span>${esc(T("Semana {n}", { n: f.w.n }))}<small>${esc(T("Del {a} al {b}", { a: fDia(f.ds[0]), b: fDia(f.ds[f.ds.length - 1]) }))}${f.parte ? " · " + esc(T("solo los días de este mes")) : ""}</small>${f.km ? `<small class="gan-km">${esc(kmTxt(f.km))}${f.cat ? ` <span class="gan-km-cat-txt">${esc(T("({c} a 0 €)", { c: kmTxt(f.cat) }))}</span>` : ""}</small>` : ""}</span><b>${esc(eur(f.x.total))}</b>${icono("der", "p")}</button></li>`).join("")}</ul>` : ""; })()}
+        return filas.length ? `<h3 class="gan-sub">${esc(T("Por semanas"))}</h3><ul class="gan-dias gan-semanas">${filas.map(f => `<li><button type="button" data-ir-sem="${f.l}"><span>${esc(T("Semana {n}", { n: f.w.n }))}<small>${esc(T("Del {a} al {b}", { a: fDia(f.ds[0]), b: fDia(f.ds[f.ds.length - 1]) }))}${f.parte ? " · " + esc(T("solo los días de este mes")) : ""}</small>${f.km ? `<small class="gan-km">${esc(kmTxt(f.km))}${f.cat ? ` <span class="gan-km-cat-txt">${esc(T("({c} a 0 €)", { c: kmTxt(f.cat) }))}</span>` : ""}</small>` : ""}</span><b>${esc(eur(f.x.semanal))}</b>${icono("der", "p")}</button></li>`).join("")}</ul>` : ""; })()}
       <h3 class="gan-sub">${esc(T("En la nómina"))}</h3>
       <ul class="gan-desglose">${k.fijos.map(x => `<li><span>${esc(TD(x.t.concepto))}${esPropio(x.t) ? ` <small>${esc(T("el tuyo, de «Ajustes»"))}</small>` : ""}</span><b>${esc(eur(x.imp))}</b></li>`).join("")}</ul>
       ${desglose({ por: enNomina })}
@@ -627,7 +627,7 @@ if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(t
   function pintaResumenAj() {
     const caja = $("gan-aj-resumen"); if (!caja) return;
     const m = hoy().slice(0, 7), k = cuentasMes(calcula(), m);
-    caja.innerHTML = `<b>${esc(T("Así queda {mes}", { mes: fMes(m) }))}</b><span>${esc(T("En la nómina"))}: <b>${esc(eur(k.nomina))}</b></span><span>${esc(T("Cobro semanal"))}: <b>${esc(eur(k.semanal))}</b></span><span>${esc(T("Total"))}: <b>${esc(eur(k.total))}</b></span>`;
+    caja.innerHTML = `<b>${esc(T("Así queda {mes}", { mes: fMes(m) }))}</b><span>${esc(T("En la nómina"))}: <b>${esc(eur(k.nomina))}</b></span><span>${esc(T("Cobro semanal"))}: <b>${esc(eur(k.semanal))}</b></span>`;
   }
   function pintaAjustes() {
     const fm = fijosMes(), vs = variables(), sal = fm[0];
@@ -726,11 +726,11 @@ if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(t
         // Cada semana con su banda oscura (lo pidió Lorena: que la semana se vea bien, es lo que busca la gente)
         L.push({ banda: "Semana " + semDe(l).n + " de " + semDe(l).a + " · del " + fDia(l, true) + " al " + fDia(suma(l, 6), true), color: [0.082, 0.098, 0.118], tam: 12 }, ["", 3]);
         // v130 (petición n.º 4): el total de cada día en verde (C_TOT), como el de la semana
-        ds.forEach(f => { const x = c[f]; L.push([fDia(f, true) + ": " + eur(x.total), 10, true, 6, C_TOT]); L.push([x.lineas.map(li => nombreC(li.t) + (cantidadTxt(li.t, li.n) ? " " + cantidadTxt(li.t, li.n) : "") + " " + eur(li.imp)).join(" · "), 9, false, 14]); });
+        ds.forEach(f => { const x = c[f]; L.push([fDia(f, true) + ": " + eur(x.semanal), 10, true, 6, C_TOT]); L.push([x.lineas.map(li => nombreC(li.t) + (cantidadTxt(li.t, li.n) ? " " + cantidadTxt(li.t, li.n) : "") + " " + eur(li.imp)).join(" · "), 9, false, 14]); });
         { const lib = diasDe(l).filter(f => DATOS.libres[f] && (!elegidos || elegidos.includes(f)) && !(c[f] && c[f].lineas.length)); if (lib.length) L.push(["Días libres: " + lib.map(f => fDia(f)).join(", "), 10, false, 6, GRIS]); }
         // Resumen por conceptos de la semana (v88): para comparar con lo que paga la empresa
         if (r.por.length) { L.push(["Por conceptos:", 10, true, 6, GRIS]); r.por.forEach(p => L.push([nombreC(p.t) + (p.n && cantidadTxt(p.t, p.n) ? " " + cantidadTxt(p.t, p.n) : "") + ": " + eur(p.imp) + (p.tope ? (p.n ? " (con tope al mes)" : " (no suma: ya estaba el máximo del mes)") : ""), 9, false, 14, p.t.pago === "Mensual" ? C_NOM : C_SEM])); }
-        L.push(["Cobro semanal: " + eur(r.semanal), 11, true, 6, C_SEM], ["En la nómina: " + eur(r.mensual), 11, true, 6, C_NOM], ["Total de la semana: " + eur(r.total), 13, true, 6, C_TOT], [""]);
+        L.push(["Cobro semanal: " + eur(r.semanal), 11, true, 6, C_SEM], ["En la nómina: " + eur(r.mensual), 11, true, 6, C_NOM], [""]);
       });
       if (op.mes) { // v88: el mes entero con la nómina (salario y fijos) y lo semanal
         const k = cuentasMes(c, op.mes);
@@ -738,9 +738,9 @@ if (!cat) return `<div class="gan-km-mes"><b>${esc(kmTxt(tot))}</b><span>${esc(t
         { const dm = Object.keys(DATOS.dias).filter(f => f.slice(0, 7) === op.mes), kmM = kmDe(dm), kmC = kmDe(dm, "cat"), k1 = (n) => n.toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " km";
           if (kmM) L.push(["Kilómetros del mes: " + k1(kmM) + (kmC ? " (" + k1(kmDe(dm, "pag")) + " pagados y " + k1(kmC) + " de " + ((TARIFAS.find(kmCat) || {}).concepto || "Km Catalunya") + " a 0 €)" : ""), 11, true, 6]); }
         k.fijos.forEach(x => L.push([x.t.concepto + ": " + eur(x.imp), 9, false, 14, C_NOM]));
-        L.push(["Lo que va con la nómina de estos días (nocturnidad, ADR fijo…): " + eur(k.r.mensual), 9, false, 14, C_NOM], ["En la nómina de fin de mes: " + eur(k.nomina), 11, true, 6, C_NOM], ["Total del mes (bruto): " + eur(k.total), 15, true, 6, C_TOT], [""]);
+        L.push(["Lo que va con la nómina de estos días (nocturnidad, ADR fijo…): " + eur(k.r.mensual), 9, false, 14, C_NOM], ["En la nómina de fin de mes: " + eur(k.nomina), 11, true, 6, C_NOM], [""]);
       }
-      if (semanas.length > 1 && !op.mes) { const r = resumen(c, dias); L.push(["Cobro semanal de estos días: " + eur(r.semanal), 11, true, 0, C_SEM], ["En la nómina: " + eur(r.mensual), 11, true, 0, C_NOM], ["Total de estos días: " + eur(r.total), 15, true, 0, C_TOT], [""]); }
+      if (semanas.length > 1 && !op.mes) { const r = resumen(c, dias); L.push(["Cobro semanal de estos días: " + eur(r.semanal), 11, true, 0, C_SEM], ["En la nómina: " + eur(r.mensual), 11, true, 0, C_NOM], [""]); }
       if (op.fotos && op.fotos.length) L.push(["Detrás va la hoja de trabajo de la semana (" + op.fotos.length + (op.fotos.length === 1 ? " página)." : " páginas)."), 10, true], [""]);
       L.push([(op.mes ? "" : "Sin el salario ni los fijos del mes. ") + "Orientativo y en bruto (antes de impuestos y descuentos): manda tu nómina.", 8], ["Para volver a cargar estos días en la app: Zona Conductores > Mis incentivos > Ajustes > Recuperar una copia, y elige este PDF.", 8]);
       const datos = { app: "ccoo-ganancias", dias: Object.fromEntries((elegidos ? dias : Object.keys(DATOS.dias)).map(f => [f, DATOS.dias[f]])), libres: Object.fromEntries(Object.keys(DATOS.libres).filter(f => !elegidos || elegidos.includes(f)).map(f => [f, true])), salario: DATOS.salario, precio: DATOS.precio, oculto: DATOS.oculto, fijo: DATOS.fijo };

@@ -3664,3 +3664,6 @@ html.con-cab-app #cab-instalar { display: none !important; }
 #banda-dominio .btn:not(.sec) { background: var(--amarillo-aviso); border-color: var(--amarillo-aviso); color: #15191e; }
 #banda-dominio .btn:not(.sec):hover { filter: brightness(1.06); }
 #banda-dominio .btn.sec { border-color: var(--amarillo-aviso); }
+/* v239: lo de la nómina, aparte en azul (no se suma a los totales) */
+.desc-cifras > div.gan-cifra-nomina { background: var(--azul-suave); box-shadow: inset 4px 0 0 var(--azul); padding-left: 16px; }
+.desc-cifras > div.gan-cifra-nomina b, .desc-cifras > div.gan-cifra-nomina span { color: var(--azul); }
