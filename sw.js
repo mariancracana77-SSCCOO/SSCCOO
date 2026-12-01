@@ -1,6 +1,6 @@
 // Service worker: permite instalar la web como app, abrirla sin conexión
 // y recibir notificaciones aunque la app esté cerrada.
-const VERSION = "248"; // súbelo en cada actualización
+const VERSION = "249"; // súbelo en cada actualización
 const CACHE = "ccoo-v" + VERSION;
 // v248 (urgente, lo pidió Lorena: en los móviles no iba sin internet). Antes se guardaba todo de golpe (unos 5,5 MB) y, si
 // la primera visita era corta o con poca cobertura, no se guardaba nada y en la siguiente visita se empezaba otra vez de cero.
@@ -83,7 +83,15 @@ self.addEventListener("fetch", e => {
       .then(r => r || caches.match(e.request, { ignoreSearch: true }))
       .then(r => r || (portada ? caches.match("index.html") : panel ? caches.match("admin.html", { ignoreSearch: true }).then(x => x || caches.match("admin", { ignoreSearch: true })) : r))
     : caches.match(e.request)).then(r => r && limpia(r));
-  if (e.request.mode !== "navigate") { e.respondWith(red.catch(copia)); return; }
+  // v249: con cobertura que se queda colgada (el móvil cree que hay red pero no contesta nada), las letras, el logo y los
+  // iconos esperaban para siempre aunque estuvieran guardados. Si en 3 segundos no llega, se usa lo guardado (si lo hay)
+  // y la descarga sigue por detrás para dejar la copia al día.
+  if (e.request.mode !== "navigate") {
+    e.waitUntil(red.catch(() => {}));
+    const tope3 = new Promise((_, no) => setTimeout(() => no(new Error("tarda")), 3000));
+    e.respondWith(Promise.race([red, tope3]).catch(() => copia().then(r => r || red)));
+    return;
+  }
   // Al abrir la web con poca cobertura, internet puede tardar mucho en contestar: si en 4 segundos no llega, se enseña
   // lo guardado (si lo hay) y la descarga sigue por detrás para dejar la copia al día
   e.waitUntil(red.catch(() => {}));

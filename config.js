@@ -3,7 +3,7 @@
 window.SUPABASE_URL = "https://kdfedwcskymaitvpryvg.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_RLt0HuAMskXkKl2hxhUF2w_sCexGznp";
 window.sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
-window.VERSION_WEB = "248"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
+window.VERSION_WEB = "249"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
 window.WEB_URL = "https://mariancracana77-ssccoo.github.io/SSCCOO/";
 // Clave pública de las notificaciones (la privada solo está en el servidor)
 window.VAPID_PUBLICA = "BMMdZjehtNipsScHJ__kzOIn9XCgIpya3UDDRlexxOAWJU-J6ZICDlf72ItPOebzl-SfzoU234pd82Chp87Vm1w";
@@ -192,18 +192,24 @@ window.aplicarLectura = () => {
 // Lo contesta el service worker (mensaje «estado»): «lista» = está todo lo necesario para abrirla; «faltan» = extras.
 function pintaOffline(p) {
   if (!p) return;
+  // v249 (Lorena: «que sea apto para los dos»): en iPhone, Safari borra lo guardado de una web que no se abre en unos días,
+  // y la app de la pantalla de inicio guarda aparte de la pestaña de Safari. Se explica aquí mismo.
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const enInicio = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const iphone = () => !ios ? "" : enInicio ? " En iPhone, ábrela con internet de vez en cuando (al menos una vez por semana): si pasa mucho tiempo sin usarla, el iPhone puede borrar lo guardado y habría que abrirla otra vez con internet."
+    : " En iPhone, para usarla sin internet añádela a la pantalla de inicio (botón Compartir, «Añadir a pantalla de inicio») y ábrela desde ese icono una vez con internet: lo que se guarda en Safari no sirve para el icono.";
   const pon = (t) => { p.textContent = t; }, noAun = "Lista para usar sin conexión: todavía no (abre la app con internet un momento).";
   if (!("serviceWorker" in navigator)) return pon("Este navegador no permite usar la app sin conexión.");
   navigator.serviceWorker.getRegistration().then(r => {
     const sw = r && r.active;
-    if (!sw) return pon(noAun);
-    const espera = setTimeout(() => { navigator.serviceWorker.removeEventListener("message", oye); pon(noAun); }, 4000);
+    if (!sw) return pon(noAun + iphone());
+    const espera = setTimeout(() => { navigator.serviceWorker.removeEventListener("message", oye); pon(noAun + iphone()); }, 4000);
     function oye(e) {
       if (!e.data || e.data.tipo !== "estado") return;
       clearTimeout(espera); navigator.serviceWorker.removeEventListener("message", oye);
       const x = e.data, ver = " Versión " + String(x.version).replace(/[^0-9]/g, "") + ".";
-      pon(x.lista ? "Lista para usar sin conexión: sí." + ver + (x.faltan ? " Algunos extras (3D, lector de PDF, mapas) se terminan de guardar solos la próxima vez que la abras con internet." : "")
-        : noAun + ver);
+      pon((x.lista ? "Lista para usar sin conexión: sí." + ver + (x.faltan ? " Algunos extras (3D, lector de PDF, mapas) se terminan de guardar solos la próxima vez que la abras con internet." : "")
+        : noAun + ver) + iphone());
     }
     navigator.serviceWorker.addEventListener("message", oye);
     sw.postMessage({ tipo: "estado" });

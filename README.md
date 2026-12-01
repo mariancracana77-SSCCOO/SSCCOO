@@ -77,6 +77,11 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 249: sin internet también con la cobertura colgada, y aviso para iPhone
+Lo pidió Lorena: probar «sin conexión» y «modo avión» solo en la descarga de la página. Probado en tres formas (modo avión; wifi sin internet, todo falla al momento; cobertura colgada, nada contesta), en la copia de git y en derechoenruta.app. Con la cobertura colgada, la portada salía a los 4,6 s pero las letras, el logo y los iconos se quedaban esperando para siempre aunque estuvieran guardados.
+- `sw.js`: lo que no es una página ni lleva `?v=` (letras, logo, iconos) espera a internet como mucho 3 s y después sale lo guardado; la descarga sigue por detrás.
+- `config.js`: en «Aa», en iPhone, se explica que hay que añadirla a la pantalla de inicio y abrirla una vez con internet desde el icono, y abrirla con internet de vez en cuando (Safari borra lo guardado tras días sin uso).
+
 ## Versión 248: la app vuelve a abrirse sin internet en los móviles
 Urgente, lo pidió Lorena (en derechoenruta.app, sin internet no abría en los móviles del padre ni de los compañeros). Causa: el service worker se registraba al final de `app.js` y guardaba los 75 archivos (unos 5,5 MB) de golpe; con poca cobertura o una visita corta no terminaba y en la siguiente visita empezaba otra vez de cero, así que nunca quedaba guardada. En un PC con buena red tardaba 2 s y por eso las pruebas daban bien.
 - `sw.js`: tres listas. `ESQUELETO` (la portada, estilos, los scripts que carga, letras principales, iconos) se instala primero, de 6 en 6 y en orden, y se reanuda: lo ya guardado no se vuelve a bajar. Toma lo que el navegador ya bajó al pintar la página (los `?v=N` sin preguntar al servidor). `RESTO` y `FIJOS` (3D, PDF, mapas, más letras) se bajan por detrás al activarse y cada vez que se abre con internet (mensaje `completa`). Mensaje `estado` para «Aa». Sin internet y sin copia de la portada, aviso claro en vez del error del navegador.
