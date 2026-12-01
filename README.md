@@ -77,6 +77,14 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 248: la app vuelve a abrirse sin internet en los móviles
+Urgente, lo pidió Lorena (en derechoenruta.app, sin internet no abría en los móviles del padre ni de los compañeros). Causa: el service worker se registraba al final de `app.js` y guardaba los 75 archivos (unos 5,5 MB) de golpe; con poca cobertura o una visita corta no terminaba y en la siguiente visita empezaba otra vez de cero, así que nunca quedaba guardada. En un PC con buena red tardaba 2 s y por eso las pruebas daban bien.
+- `sw.js`: tres listas. `ESQUELETO` (la portada, estilos, los scripts que carga, letras principales, iconos) se instala primero, de 6 en 6 y en orden, y se reanuda: lo ya guardado no se vuelve a bajar. Toma lo que el navegador ya bajó al pintar la página (los `?v=N` sin preguntar al servidor). `RESTO` y `FIJOS` (3D, PDF, mapas, más letras) se bajan por detrás al activarse y cada vez que se abre con internet (mensaje `completa`). Mensaje `estado` para «Aa». Sin internet y sin copia de la portada, aviso claro en vez del error del navegador.
+- `lectura.js`: registra el service worker lo primero (estaba al final de `app.js`), le pide `completa` en cada visita y, en la app instalada, `navigator.storage.persist()` (para que Safari y Chrome no borren lo guardado).
+- `config.js`: en «Aa», «Sin internet: Lista para usar sin conexión: sí / todavía no (abre la app con internet un momento)» con la versión guardada.
+- `pruebas/estatica.cjs`: mira las tres listas y avisa si `index.html` carga algo que no está en `ESQUELETO`.
+- Probado con un Android emulado (Pixel 7, perfil que se conserva, red lenta como 3G con compresión y redirecciones como Cloudflare, cerrando el navegador entre visitas): la v247 no abría sin internet en ningún caso; la v248 sí tras 2 visitas de 5 s con 4G, 2 de 15 s con 3G lento y, desde la app vieja (v241), en una sola visita de 20 s.
+
 ## Versión 247: «Plaça» en rumano, «Loc de parcare»
 Lo eligió Lorena. En rumano, la traducción automática ponía «Piață» (plaza de pueblo, mercado), pero la Plaça de la tabla se pinta como una plaza de aparcamiento. Ahora sale «Loc de parcare» en la web y en el PDF en rumano (`FIJAS` en `ganancias.js`: traducciones fijas que mandan sobre la automática).
 

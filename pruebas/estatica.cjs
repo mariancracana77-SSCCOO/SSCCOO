@@ -5,9 +5,16 @@ const R = process.argv[2] || path.join(__dirname, ".."), ex = (f) => fs.existsSy
 const leer = (f) => fs.readFileSync(path.join(R, f), "utf8"), fallos = [];
 // 1. sw.js: lista de precache
 const sw = leer("sw.js"), V = sw.match(/const VERSION = "(\d+)"/)[1];
-const base = sw.match(/const BASE = \[(.*)\];/)[1];
-[...base.matchAll(/"([^"]+)"/g)].map(m => m[1]).filter(x => !x.startsWith("?")).forEach(f => { if (f !== "./" && !ex(f)) fallos.push("sw.js precache no existe: " + f); });
-[...base.matchAll(/\[(.*?)\]\.map/g)][0][1].match(/"[^"]+"/g).map(s => s.slice(1, -1)).forEach(f => { if (!ex(f)) fallos.push("sw.js precache (?v) no existe: " + f); });
+// v248: el precache va en tres listas (ESQUELETO, RESTO, FIJOS); se mira que existan y que el esqueleto lleve todo lo que
+// carga la portada (si se añade un script a index.html y no al esqueleto, sin internet la app se abriría a medias)
+const lista = (n) => { const m = sw.match(new RegExp("const " + n + " = \\[([\\s\\S]*?)\\];")); if (!m) { fallos.push("sw.js sin lista " + n); return []; }
+  const sueltos = [...m[1].replace(/\.\.\.\[.*?\]\.map\([^)]*\)\)?/g, "").matchAll(/"([^"]+)"/g)].map(x => x[1]);
+  const conV = [...m[1].matchAll(/\.\.\.\[(.*?)\]\.map\(f => (.*?)\)/g)].flatMap(x => x[1].match(/"[^"]+"/g).map(s => s.slice(1, -1)).map(f => x[2].includes('"fuentes/"') ? "fuentes/" + f + "-normal.woff2" : f));
+  return sueltos.concat(conV); };
+const ESQ = lista("ESQUELETO"), RES = lista("RESTO"), FIJ = lista("FIJOS");
+for (const f of ESQ.concat(RES, FIJ)) if (f !== "./" && !ex(f)) fallos.push("sw.js precache no existe: " + f);
+const portada = leer("index.html");
+for (const m of portada.matchAll(/<(?:script src|link rel="stylesheet" href)="([^"?]+)/g)) if (!ESQ.includes(m[1])) fallos.push("index.html carga " + m[1] + " y no está en ESQUELETO de sw.js");
 // 2. versión igual en todos sitios
 const cfg = leer("config.js").match(/VERSION_WEB = "(\d+)"/)[1]; if (cfg !== V) fallos.push(`config.js ${cfg} != sw.js ${V}`);
 for (const h of ["index.html", "admin.html", "cartel.html"]) {
