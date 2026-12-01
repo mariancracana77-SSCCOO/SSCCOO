@@ -315,6 +315,24 @@ SECCIONES.compas = {
   extracto: (x) => x.nota, chips: (x) => [(ESTADO_APC.find(e => e[0] === x.estado) || [, ""])[1].split(":")[0], Number(x.plazas) > 0 ? x.plazas + " plazas" : null, x.vigilado ? "Vigilado" : null, x.duchas ? "Duchas" : null, x.aseos ? "Aseos" : null], fechas: (x) => [x.dia, x.actualizado],
 };
 
+// v251 (petición n.º 76 del padre): anuncios del «Mercadillo de compañeros». Los ponen los conductores desde la web (RPC mercadillo_publicar).
+// Aquí el padre solo los quita o los vuelve a enseñar. El teléfono no se enseña nunca en el panel.
+const ESTADO_MER = [["activo", "Se ve en la web"], ["oculto", "Oculto por la sección (no se ve)"], ["cerrado", "Quitado por quien lo puso"], ["caducado", "Pasaron 30 días"], ["borrado", "Borrado"]];
+const TIPO_MER = [["vendo", "Vendo"], ["regalo", "Regalo"], ["cambio", "Cambio"], ["busco", "Busco"]];
+SECCIONES.mercadillo = {
+  nombre: "Mercadillo de compañeros", icono: "euro", tabla: "mercadillo_anuncios", columnas: "id, tipo, titulo, texto, precio, lugar, fotos, estado, denuncias, motivos, creado, caduca, actualizado", orden: ["id", false], uno: "anuncio", nuevo: "Añadir anuncio", lista: "aviso", campoColor: "_", oculta: true, volver: "social",
+  intro: "", tituloDe: (x) => x.titulo,
+  campos: [
+    { k: "estado", l: "¿Se ve en la web?", t: "select", ops: ESTADO_MER, def: "activo", ayuda: "Si un anuncio no está bien (engaño, cosas prohibidas, insultos o datos de otras personas), ponlo en «Oculto por la sección». Con 3 denuncias se oculta solo hasta que lo mires." },
+    { k: "tipo", l: "Tipo", t: "select", ops: TIPO_MER, def: "vendo" },
+    { k: "titulo", l: "Título", t: "text", req: true },
+    { k: "texto", l: "Explicación", t: "textarea", opc: true, corto: true },
+    { fila: [{ k: "precio", l: "Precio (euros)", t: "number", dec: true }, { k: "lugar", l: "Dónde está", t: "text", opc: true }] },
+  ],
+  previa: (x) => `<div class="panel calc"><div class="resultado-calc"><span class="rc-tit">${esc(x.titulo || "Anuncio")}</span><span class="rc-num">${x.precio != null && x.precio !== "" ? esc(String(x.precio)) + " <small>euros</small>" : "<small>" + esc((TIPO_MER.find(t => t[0] === x.tipo) || [, ""])[1]) + "</small>"}</span>${x.texto ? `<span class="rc-sub">${esc(x.texto)}</span>` : ""}${Number(x.denuncias) > 0 ? `<span class="rc-sub">Denuncias: ${esc(String(x.denuncias))}${x.motivos ? " (" + esc(String(x.motivos)) + ")" : ""}</span>` : ""}</div></div>`,
+  extracto: (x) => x.texto, chips: (x) => [(ESTADO_MER.find(e => e[0] === x.estado) || [, ""])[1].split(" (")[0], (TIPO_MER.find(t => t[0] === x.tipo) || [, ""])[1], Number(x.denuncias) > 0 ? x.denuncias + (x.denuncias == 1 ? " denuncia" : " denuncias") : null, (x.fotos || []).length ? (x.fotos || []).length + " fotos" : null], fechas: (x) => [x.creado, x.actualizado],
+};
+
 // v108: avisos de los conductores de que un aparcamiento está mal. «Aplicado» se cumple en todos los móviles:
 // «ya no existe» y «no se puede con camión» lo quitan, «otras plazas» cambia las plazas y «otra cosa» enseña la nota como aviso de la sección.
 const TIPO_MAL = [["no_existe", "Ya no existe o está cerrado para siempre"], ["no_camiones", "No se puede aparcar con camión"], ["plazas", "Tiene otras plazas"], ["otro", "Otra cosa"]];
@@ -450,8 +468,8 @@ async function cargarApartados() {
 let PAGINAS = {};
 // Menú agrupado igual que las pestañas de la web (v52): cada apartado principal con lo que va dentro, un poco metido.
 // «cab» pone un título encima; «sub» lo mete dentro del de arriba. Si falta el apartado de arriba, va suelto.
-const DENTRO_PANEL = { actas: "comite", convenio: "convenio-y-leyes", calculadoras: "convenio-y-leyes", camiones: "zona-conductores", ganancias: "zona-conductores", peajes: "zona-conductores", propuestas: "zona-conductores", prohibiciones: "zona-conductores", multas: "zona-conductores" };
-const PAG_FIJAS = { peticiones: { nombre: "Pedir un cambio a Claude", icono: "magia" }, calculadoras: { nombre: "Calculadoras", icono: "reloj" }, camiones: { nombre: "Restricciones camiones", icono: "lugar" }, ganancias: { nombre: "Importes conductores", icono: "euro" }, peajes: { nombre: "Peajes camión", icono: "euro" }, propuestas: { nombre: "Aparcamientos de los conductores", icono: "lugar" }, prohibiciones: { nombre: "Prohibiciones de circular", icono: "alerta" }, multas: { nombre: "Multas en Europa", icono: "alerta" },
+const DENTRO_PANEL = { actas: "comite", convenio: "convenio-y-leyes", calculadoras: "convenio-y-leyes", camiones: "zona-conductores", ganancias: "zona-conductores", peajes: "zona-conductores", propuestas: "zona-conductores", prohibiciones: "zona-conductores", multas: "zona-conductores", social: "zona-conductores" };
+const PAG_FIJAS = { peticiones: { nombre: "Pedir un cambio a Claude", icono: "magia" }, calculadoras: { nombre: "Calculadoras", icono: "reloj" }, camiones: { nombre: "Restricciones camiones", icono: "lugar" }, ganancias: { nombre: "Importes conductores", icono: "euro" }, peajes: { nombre: "Peajes camión", icono: "euro" }, propuestas: { nombre: "Aparcamientos de los conductores", icono: "lugar" }, social: { nombre: "Compañeros y mercadillo", icono: "grupo" }, prohibiciones: { nombre: "Prohibiciones de circular", icono: "alerta" }, multas: { nombre: "Multas en Europa", icono: "alerta" },
   buzon: { nombre: "Buzón anónimo", icono: "correo" }, ortografia: { nombre: "Revisar ortografía", icono: "check" }, historial: { nombre: "Historial", icono: "reloj" }, textos: { nombre: "Textos", icono: "texto" }, ajustes: { nombre: "Ajustes", icono: "ajustes" } };
 const padreDe = (a) => a.padre_id ? APARTADOS.find(p => p.id === a.padre_id && !p.padre_id) : null;
 function construirPaginas() {

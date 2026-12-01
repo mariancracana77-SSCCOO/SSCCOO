@@ -5,7 +5,7 @@
 // ---------- Listas ----------
 async function cargarDatos(k) {
   const s = SECCIONES[k];
-  let q = sb.from(s.tabla).select("*");
+  let q = sb.from(s.tabla).select(s.columnas || "*"); // v251: «columnas» para no traer al panel lo que no debe ver (teléfono del mercadillo)
   Object.entries(s.filtro || {}).forEach(([c, v]) => { q = q.eq(c, v); });
   const { data, error } = await q.order(s.orden[0], { ascending: s.orden[1] }).order("id", { ascending: false });
   if (error) throw error;
@@ -167,7 +167,7 @@ async function pintaSeccion(k) {
   if (k === "calendario" && VISTA_CAL.modo === "mes") return pintaCalAdm();
   $("zona").innerHTML = `<div class="sec-cab">
       <div><h1>${esc(s.nombre)}</h1><p id="cuenta">${esc(s.intro)}</p></div>
-      <div class="botones" style="margin:0">${k === "avisos" ? `<button class="btn sec" id="b-recurrentes">${icono("reloj2", "p")}Avisos que se repiten</button>` : ""}${k === "documentos" ? `<button class="btn sec" id="b-archivos">${icono("imagen", "p")}Todos los archivos y fotos</button>` : ""}${s.slug === "zona-conductores" ? `<button class="btn sec" id="b-camiones">${icono("lugar", "p")}Restricciones para camiones</button><button class="btn sec" id="b-importes">${icono("euro", "p")}Importes de «Mis incentivos»</button><button class="btn sec" id="b-peajes">${icono("euro", "p")}Peajes camión</button><button class="btn sec" id="b-propuestas">${icono("lugar", "p")}Aparcamientos de los conductores</button><button class="btn sec" id="b-prohibiciones">${icono("alerta", "p")}Prohibiciones de circular</button><button class="btn sec" id="b-multas">${icono("alerta", "p")}Multas en Europa</button>` : ""}<button class="btn btn-nuevo" id="b-nuevo">${icono("mas", "p")}${s.nuevo}</button></div>
+      <div class="botones" style="margin:0">${k === "avisos" ? `<button class="btn sec" id="b-recurrentes">${icono("reloj2", "p")}Avisos que se repiten</button>` : ""}${k === "documentos" ? `<button class="btn sec" id="b-archivos">${icono("imagen", "p")}Todos los archivos y fotos</button>` : ""}${s.slug === "zona-conductores" ? `<button class="btn sec" id="b-camiones">${icono("lugar", "p")}Restricciones para camiones</button><button class="btn sec" id="b-importes">${icono("euro", "p")}Importes de «Mis incentivos»</button><button class="btn sec" id="b-peajes">${icono("euro", "p")}Peajes camión</button><button class="btn sec" id="b-propuestas">${icono("lugar", "p")}Aparcamientos de los conductores</button><button class="btn sec" id="b-prohibiciones">${icono("alerta", "p")}Prohibiciones de circular</button><button class="btn sec" id="b-multas">${icono("alerta", "p")}Multas en Europa</button><button class="btn sec" id="b-social">${icono("grupo", "p")}Compañeros y mercadillo</button>` : ""}<button class="btn btn-nuevo" id="b-nuevo">${icono("mas", "p")}${s.nuevo}</button></div>
     </div>
     ${k === "calendario" ? cambioVistaCal() : ""}
     <div class="herramientas"><div class="buscador">${icono("buscar", "p")}<input id="buscar" type="search" placeholder="Buscar en ${s.nombre.toLowerCase()} (también fechas: 12/10, octubre…)" aria-label="Buscar"></div></div>
@@ -180,6 +180,7 @@ async function pintaSeccion(k) {
   if ($("b-importes")) $("b-importes").onclick = () => abrir("ganancias");
   if ($("b-peajes")) $("b-peajes").onclick = () => abrir("peajes");
   if ($("b-propuestas")) $("b-propuestas").onclick = () => abrir("propuestas");
+  if ($("b-social")) $("b-social").onclick = () => abrir("social");
   if ($("b-prohibiciones")) $("b-prohibiciones").onclick = () => abrir("prohibiciones");
   if ($("b-multas")) $("b-multas").onclick = () => abrir("multas");
   if ($("b-archivos")) $("b-archivos").onclick = () => abrir("archivos");

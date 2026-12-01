@@ -77,6 +77,13 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 251: «Compañeros cerca» y «Mercadillo de compañeros» (peticiones n.º 75 y 76 del padre)
+Módulo aparte dentro de Zona Conductores (`companeros.js`, `mercadillo.js`, `social.css`; base de datos en `herramientas/sql/companeros-mercadillo.sql`), para poder separarlo algún día.
+- **Compañeros cerca** (en «Utilidades en ruta»): apagado hasta que el conductor lo enciende y acepta. Pone apodo (nunca el nombre), país y marca del camión si quiere, y el código del grupo que da la sección. El servidor redondea la posición a una zona de unos 5 km, guarda solo la última (sin recorrido) y la borra a los 5 minutos sin actualizar o al apagar. Solo se ven entre ellos los que tienen la luz encendida y el mismo código. Mapa nocturno con luces y aviso dentro de la página cuando aparece alguien. «Retirar mi permiso y borrar todo lo mío».
+- **Mercadillo de compañeros**: vendo, regalo, cambio o busco, con hasta 3 fotos (se reducen en el móvil y se les quita la ubicación) y WhatsApp. El teléfono no se ve: solo lo da el servidor al pulsar «Contactar». Sin teléfonos ni correos en el texto, 3 anuncios al día por móvil, caducan a los 30 días, «Denunciar anuncio» (con 3 se oculta solo). Solo quien lo puso lo quita o lo borra (clave guardada en su móvil).
+- Panel: «Compañeros y mercadillo» en Zona Conductores (si funciona, código del grupo, horario y los anuncios para ocultarlos).
+- 10 idiomas, claro y oscuro, letra muy grande. Todo pasa por funciones del servidor que comprueban largos, tipos y topes; las tablas no se leen desde fuera.
+
 ## Versión 250: los enlaces que se comparten llevan a derechoenruta.app
 Lo pidió Lorena (por el Coordinador, con una captura de WhatsApp): al compartir un evento salía «Más información: https://mariancracana77-ssccoo.github.io/SSCCOO/#calendario» y la vista previa también era de github.io.
 - `config.js`: `WEB_URL` (la única constante con la dirección para compartir) pasa a `https://derechoenruta.app/`. Cambian a la vez los botones WhatsApp y Compartir de avisos, eventos, actas, documentos y publicaciones, «Compartir la encuesta», el texto para WhatsApp del panel y el QR del cartel, aunque se comparta desde github.io.

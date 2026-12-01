@@ -26,10 +26,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="fuentes.css?v=250">
-<script src="lectura.js?v=250"></script>
-<link rel="stylesheet" href="styles.css?v=250">
-<link rel="stylesheet" href="web-pc.css?v=250" media="(min-width: 1000px) and (display-mode: browser)">
+<link rel="stylesheet" href="fuentes.css?v=251">
+<script src="lectura.js?v=251"></script>
+<link rel="stylesheet" href="styles.css?v=251">
+<link rel="stylesheet" href="social.css?v=251">
+<link rel="stylesheet" href="web-pc.css?v=251" media="(min-width: 1000px) and (display-mode: browser)">
 </head>
 <body class="publica">
 
@@ -996,6 +997,72 @@
     </div>
     <p class="aviso-oficial"><svg class="icono p" aria-hidden="true"><use href="#i-alerta"/></svg><span>Los resultados se redondean a dos decimales. Para la presión de los neumáticos, manda lo que diga el fabricante.</span></p>
   </section>
+  <!-- COMPAÑEROS CERCA (Zona Conductores, petición 75 del panel, v250; permiso de Lorena 1/12/2026). Módulo separable: companeros.js + social.css + funciones companeros_* de Supabase. Apagado por defecto, apodo, zona de unos 5 km, solo con el código del grupo, se apaga a los 5 min -->
+  <section class="vista zc-herr soc-herr" id="v-companeros">
+    <h1 class="titulo-vista">Compañeros cerca</h1>
+    <p class="intro-vista">Enciende tu luz en el mapa y mira qué compañeros tienes a menos de 100 km. Solo te ven los que también tienen su luz encendida.</p>
+    <div class="zc-aviso"><b>Nunca se ve dónde estás exactamente:</b> solo una zona de unos 5 km. Se ve tu apodo, nunca tu nombre. Tu luz desaparece cuando la apagas o a los 5 minutos sin actualizarse, y no se guarda por dónde has pasado.</div>
+    <div class="panel zc-caja cmp-caja">
+      <label for="cmp-apodo">Tu apodo (no pongas tu nombre y apellidos)</label>
+      <input id="cmp-apodo" type="text" maxlength="20" autocomplete="off" placeholder="Ej: Lobo">
+      <label for="cmp-pais">País (si quieres)</label>
+      <select id="cmp-pais"></select>
+      <label for="cmp-marca">Marca de tu camión (si quieres, sin matrícula)</label>
+      <input id="cmp-marca" type="text" maxlength="20" autocomplete="off" placeholder="Ej: DAF">
+      <label for="cmp-codigo">Código del grupo</label>
+      <input id="cmp-codigo" type="text" maxlength="40" autocomplete="off">
+      <p class="zc-pista">Te lo da la sección sindical. Así solo te ven los compañeros.</p>
+      <div id="cmp-acepto-caja">
+        <label class="check consentimiento"><input type="checkbox" id="cmp-acepto"><span>He leído la <a href="#privacidad">política de privacidad</a> y acepto que, mientras mi luz esté encendida, los compañeros que también la tengan encendida vean mi apodo, el país y la marca que he puesto y una zona de unos 5 km donde estoy. Lo puedo retirar cuando quiera.</span></label>
+      </div>
+      <button type="button" class="btn zc-btn cmp-boton" id="cmp-boton">Encender mi luz</button>
+      <p class="cmp-estado" id="cmp-estado" role="status"></p>
+    </div>
+    <div id="cmp-msg" class="zc-ok" role="status" hidden></div>
+    <div id="cmp-aviso" class="cmp-aviso" role="status" aria-live="polite" hidden></div>
+    <p class="zc-pista" id="cmp-mapa-msg" hidden></p>
+    <div class="cmp-mapa" id="cmp-mapa" hidden></div>
+    <div id="cmp-lista" class="cmp-lista"></div>
+    <button type="button" class="btn sec cmp-retirar" id="cmp-retirar" hidden>Retirar mi permiso y borrar todo lo mío</button>
+    <div class="panel cmp-confirma" id="cmp-confirma" hidden>
+      <p>Se apaga tu luz, se borra en el servidor y se olvida en este móvil tu apodo, país, marca y código. ¿Seguro?</p>
+      <div class="mer-preg-bot"><button type="button" class="btn" id="cmp-confirma-si">Sí, borrar todo</button><button type="button" class="btn sec" id="cmp-confirma-no">Cancelar</button></div>
+    </div>
+  </section>
+  <!-- MERCADILLO DE COMPAÑEROS (Zona Conductores, petición 76 del panel, v250; permiso de Lorena 1/12/2026). Módulo separable: mercadillo.js + social.css + funciones mercadillo_* y bucket «mercadillo». El WhatsApp no se enseña: se pide al pulsar -->
+  <section class="vista zc-herr soc-herr" id="v-mercadillo">
+    <h1 class="titulo-vista">Mercadillo de compañeros</h1>
+    <p class="intro-vista">Vende, regala, cambia o busca cosas entre compañeros. Se habla por WhatsApp.</p>
+    <div class="zc-aviso"><b>Lo ponen los compañeros, no la sección sindical.</b> Quedad en un sitio seguro y no paguéis nada por adelantado. Los anuncios se quitan solos a los 30 días.</div>
+    <div id="mer-msg" class="zc-ok" role="status" hidden></div>
+    <button type="button" class="btn zc-btn" id="mer-nuevo"><svg class="icono p" aria-hidden="true"><use href="#i-mas"/></svg>Poner un anuncio</button>
+    <form class="panel zc-caja mer-form" id="mer-form" hidden novalidate>
+      <h2>Poner un anuncio</h2>
+      <label for="mer-tipo">Qué quieres hacer</label>
+      <select id="mer-tipo"></select>
+      <label for="mer-titulo">Título</label>
+      <input id="mer-titulo" type="text" maxlength="80" required autocomplete="off" placeholder="Ej: Nevera de 12 V para cabina">
+      <label for="mer-texto">Explicación (si quieres)</label>
+      <textarea id="mer-texto" maxlength="600" rows="3"></textarea>
+      <div id="mer-precio-caja"><label for="mer-precio">Precio en euros (0 si es gratis)</label>
+      <input id="mer-precio" type="text" inputmode="decimal" maxlength="12" autocomplete="off" placeholder="Ej: 40"></div>
+      <label for="mer-lugar">Dónde está (pueblo o zona, si quieres)</label>
+      <input id="mer-lugar" type="text" maxlength="60" autocomplete="off" placeholder="Ej: Girona">
+      <label for="mer-tel">Tu WhatsApp, con el prefijo del país</label>
+      <input id="mer-tel" type="tel" maxlength="20" autocomplete="tel" placeholder="+34 600 000 000">
+      <p class="zc-pista">No se enseña en el anuncio: solo se abre WhatsApp cuando un compañero pulsa «Contactar por WhatsApp».</p>
+      <p class="mer-fotos-tit">Fotos (hasta 3)</p>
+      <div class="mer-fotos-ver" id="mer-fotos-ver"></div>
+      <label class="btn sec mer-foto-btn" id="mer-foto-btn"><svg class="icono p" aria-hidden="true"><use href="#i-camara"/></svg>Añadir fotos<input id="mer-foto-in" type="file" accept="image/*" multiple hidden></label>
+      <p class="zc-pista">Las fotos se hacen más pequeñas en tu móvil y se les quita la ubicación y la fecha antes de subirlas.</p>
+      <label class="check consentimiento"><input type="checkbox" id="mer-acepto"><span>He leído la <a href="#privacidad">política de privacidad</a> y acepto que mi anuncio y sus fotos los vean todos durante 30 días y que mi WhatsApp se le dé al compañero que pulse «Contactar». No pongo datos de otras personas.</span></label>
+      <div class="mer-preg-bot"><button type="submit" class="btn zc-btn" id="mer-publica">Publicar el anuncio</button><button type="button" class="btn sec" id="mer-cancela">Cancelar</button></div>
+    </form>
+    <div class="zc-chips" id="mer-chips" role="group" aria-label="Qué anuncios ver"></div>
+    <label class="sr-only" for="mer-busca">Buscar en el mercadillo</label>
+    <input id="mer-busca" class="mer-busca" type="search" autocomplete="off" placeholder="Buscar: nevera, cadenas, GPS…">
+    <div id="mer-lista"></div>
+  </section>
   <!-- ACCESOS Y MUELLES (Zona Conductores > Utilidades en ruta, petición n.º 58, v190): idea del archivo del padre hecha libreta personal; guarda las fichas solo en el móvil, «ccoo-muelles» (muelles.js) -->
   <section class="vista zc-herr" id="v-muelles">
     <h1 class="titulo-vista">Accesos y muelles</h1>
@@ -1340,38 +1407,40 @@
 <div class="barra-acciones" id="barra-acciones"></div>
 <button class="arriba-btn" id="arriba" type="button" aria-label="Volver arriba" title="Volver arriba"><svg class="arriba-aro" viewBox="0 0 52 52" aria-hidden="true"><circle class="aro-fondo" cx="26" cy="26" r="23"/><circle class="aro-prog" cx="26" cy="26" r="23" pathLength="100"/></svg><span data-i="arriba"></span></button>
 
-<script src="lib/supabase.js?v=250"></script>
-<script src="iconos.js?v=250"></script>
-<script src="config.js?v=250"></script>
-<script src="render.js?v=250"></script>
-<script src="app.js?v=250"></script>
-<script src="descansos.js?v=250"></script>
-<script src="ganancias.js?v=250"></script>
-<script src="ciudades.js?v=250"></script>
-<script src="aparcar.js?v=250"></script>
-<script src="zona-idioma.js?v=250"></script>
-<script src="convenio-girona.js?v=250"></script>
-<script src="finiquito.js?v=250"></script>
-<script src="adr.js?v=250"></script>
-<script src="hora.js?v=250"></script>
-<script src="nomina-lector.js?v=250"></script>
-<script src="jubilacion.js?v=250"></script>
-<script src="baja.js?v=250"></script>
-<script src="nomina.js?v=250"></script>
-<script src="tapar.js?v=250"></script>
-<script src="diccionario.js?v=250"></script>
-<script src="carga.js?v=250"></script>
-<script src="ejes.js?v=250"></script>
-<script src="multas.js?v=250"></script>
-<script src="sobresale.js?v=250"></script>
-<script src="conversor.js?v=250"></script>
-<script src="muelles.js?v=250"></script>
-<script src="ferry.js?v=250"></script>
-<script src="testigos-iconos.js?v=250"></script>
-<script src="testigos.js?v=250"></script>
-<script src="galibos-datos.js?v=250"></script>
-<script src="galibos.js?v=250"></script>
-<script src="mudanza.js?v=250"></script>
-<script src="web-pc.js?v=250"></script>
+<script src="lib/supabase.js?v=251"></script>
+<script src="iconos.js?v=251"></script>
+<script src="config.js?v=251"></script>
+<script src="render.js?v=251"></script>
+<script src="app.js?v=251"></script>
+<script src="descansos.js?v=251"></script>
+<script src="ganancias.js?v=251"></script>
+<script src="ciudades.js?v=251"></script>
+<script src="aparcar.js?v=251"></script>
+<script src="zona-idioma.js?v=251"></script>
+<script src="convenio-girona.js?v=251"></script>
+<script src="finiquito.js?v=251"></script>
+<script src="adr.js?v=251"></script>
+<script src="hora.js?v=251"></script>
+<script src="nomina-lector.js?v=251"></script>
+<script src="jubilacion.js?v=251"></script>
+<script src="baja.js?v=251"></script>
+<script src="nomina.js?v=251"></script>
+<script src="tapar.js?v=251"></script>
+<script src="diccionario.js?v=251"></script>
+<script src="carga.js?v=251"></script>
+<script src="ejes.js?v=251"></script>
+<script src="multas.js?v=251"></script>
+<script src="sobresale.js?v=251"></script>
+<script src="conversor.js?v=251"></script>
+<script src="muelles.js?v=251"></script>
+<script src="ferry.js?v=251"></script>
+<script src="testigos-iconos.js?v=251"></script>
+<script src="testigos.js?v=251"></script>
+<script src="galibos-datos.js?v=251"></script>
+<script src="galibos.js?v=251"></script>
+<script src="companeros.js?v=251"></script>
+<script src="mercadillo.js?v=251"></script>
+<script src="mudanza.js?v=251"></script>
+<script src="web-pc.js?v=251"></script>
 </body>
 </html>

@@ -17,6 +17,7 @@
 // v220 (permiso de Lorena 26/11, paso 1 del plan de la nómina): grupo «tapar» (Tapar datos privados).
 // v219 (petición n.º 74 del padre, permiso de Lorena 26/11): grupo «nomina» (Comparadora de nóminas). Además: se quitan las negritas que
 // Gemini pone de más (sobre todo en los huecos {n}) y una traducción a medias ya no se guarda (sale con «parcial»). Copia de antes: este archivo en git (commit 9504053).
+// v251 (peticiones n.º 75 y 76 del padre): grupos «companeros» (Compañeros cerca) y «mercadillo» (Mercadillo de compañeros). Copia de antes en privado.respaldo_funciones (nombre traducir-antes-v251).
 // v186 (petición n.º 55 del padre): grupos «sobresale» (Cargas que sobresalen) y «conversor» (Conversor rápido). Copia de la v182 en privado.respaldo_funciones (nombre traducir-v182).
 // Además de T("...") sacan las cadenas de entre /* textos */ y /* fin textos */ de sus .js y el texto que se ve en su
 // sección de index.html («textosVista»: misma forma de partirlo que zona-idioma.js en la web). Copia de antes en privado.respaldo_funciones (id 14).
@@ -57,6 +58,9 @@ const GRUPOS: Record<string, { archivo: string; tema: string; mas?: string[]; vi
   conversor: { archivo: "conversor.js", vista: "v-conversor", tema: "un conversor de unidades para conductores de camión (presión de neumáticos en bar y PSI, kilómetros y millas, km/h y mph, kilos y libras, litros y galones del Reino Unido y de Estados Unidos, grados Celsius y Fahrenheit, metros y pies, centímetros y pulgadas). Deja igual los símbolos de las unidades (bar, PSI, km/h, mph, °C, °F)" },
   muelles: { archivo: "muelles.js", vista: "v-muelles", tema: "una libreta personal para conductores de camión con los clientes y muelles de descarga difíciles: nivel de dificultad, cómo entrar y maniobrar (de mano, a contramano o lado ciego, marcha atrás), si se puede dormir, baños y duchas, espera para descargar, EPIs (equipos de protección individual) y dibujos de la maniobra. EPIs y GPS se dejan como siglas" },
   testigos: { archivo: "testigos.js", vista: "v-testigos", tema: "una guía para conductores de camión con los testigos del cuadro de instrumentos y los avisos de la pantalla de los camiones DAF (XF, XG, XG+ y CF), copiados del manual del conductor de DAF: qué dice cada testigo y qué hacer. Usa los términos técnicos habituales de los manuales de camiones en cada idioma. Siglas como ABS, EBS, VSC, ASR, AEBS, LDWS, ACC, TDF, DPF, SCR, MIL, ETA, HEST, EAS, SAC y AdBlue se dejan igual" },
+  // v251 (peticiones n.º 75 y 76 del padre)
+  companeros: { archivo: "companeros.js", vista: "v-companeros", tema: "una herramienta para conductores de camión del mismo grupo: cada uno enciende su «luz» y ve en un mapa nocturno qué compañeros están cerca (solo una zona aproximada de unos 5 km, con apodo, país y marca del camión; nunca el sitio exacto ni el nombre). Usa la palabra «luz» para la señal que enciende cada conductor" },
+  mercadillo: { archivo: "mercadillo.js", vista: "v-mercadillo", tema: "un mercadillo de anuncios entre conductores de camión (vendo, regalo, cambio, busco), con fotos, precio en euros y un botón para contactar por WhatsApp; el teléfono no se enseña" },
 };
 const CORS = {
   "Access-Control-Allow-Origin": "*",

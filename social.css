@@ -1,0 +1,79 @@
+/* «Compañeros cerca» y «Mercadillo de compañeros» (v251, peticiones 75 y 76). Módulo separable: solo estilos de
+   #v-companeros y #v-mercadillo, con los colores de Zona Conductores (styles.css: --cond-azul, --tarjeta, --linea…). */
+:root { --soc-luz: #ffc531; --soc-luz-yo: #5fd3ff; --soc-mapa: #0b1220; --soc-regalo: #1f8a4c; --soc-cambio: #b45309; --soc-busco: #6b3fa0; --soc-vendo: #2a3f9e; }
+
+.soc-herr [hidden] { display: none !important; }
+
+/* ---------- Compañeros cerca ---------- */
+.cmp-caja { display: grid; gap: 6px; }
+.cmp-caja label:not(.check) { font-weight: 700; margin-top: 6px; }
+.cmp-caja input[type=text], .cmp-caja select { width: 100%; min-width: 0; }
+.cmp-boton { margin-top: 12px; width: 100%; justify-content: center; }
+.cmp-boton.apagar { background: var(--tinta); border-color: var(--tinta); color: var(--tarjeta); }
+.cmp-estado { margin: 6px 0 0; color: var(--suave); }
+.cmp-on .cmp-estado { color: var(--verde); font-weight: 700; }
+.cmp-aviso { background: var(--soc-mapa); color: #fff; border-left: 6px solid var(--soc-luz); border-radius: 12px; padding: 12px 14px; margin: 0 0 14px; font-weight: 700; }
+/* Mapa oscuro «de noche» con luces: los mismos mapas de OpenStreetMap, oscurecidos con un filtro (sin dominios nuevos) */
+.cmp-mapa { height: 380px; max-height: 60vh; border-radius: 12px; border: 1px solid var(--linea); background: var(--soc-mapa); margin: 0 0 14px; overflow: hidden; }
+.cmp-mapa .leaflet-tile-pane { filter: invert(1) hue-rotate(200deg) brightness(.75) contrast(.9) saturate(.5); }
+.cmp-mapa.leaflet-container, .cmp-mapa .leaflet-container { background: var(--soc-mapa); }
+.cmp-pin-w { background: none; border: 0; }
+.cmp-pin { display: block; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, var(--soc-luz) 40%, rgba(255, 197, 49, 0) 72%); box-shadow: 0 0 18px 6px rgba(255, 197, 49, .55); }
+.cmp-pin.yo { background: radial-gradient(circle, #fff 0 18%, var(--soc-luz-yo) 40%, rgba(95, 211, 255, 0) 72%); box-shadow: 0 0 18px 6px rgba(95, 211, 255, .55); }
+.cmp-zona { fill: var(--soc-luz); fill-opacity: .12; stroke: var(--soc-luz); stroke-opacity: .5; stroke-width: 1; }
+.cmp-zona.yo { fill: var(--soc-luz-yo); stroke: var(--soc-luz-yo); }
+@media (prefers-reduced-motion: no-preference) {
+  .cmp-pin { animation: cmp-brilla 2.4s ease-in-out infinite; }
+  @keyframes cmp-brilla { 50% { box-shadow: 0 0 26px 10px rgba(255, 197, 49, .35); } }
+}
+.cmp-lista h2 { font-size: 1.1rem; margin: 0 0 8px; }
+.cmp-ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.cmp-ul li { display: flex; gap: 12px; align-items: center; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.cmp-ul li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.cmp-ul small { display: block; color: var(--suave); }
+.cmp-luz { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--soc-luz); box-shadow: 0 0 10px 3px rgba(255, 197, 49, .6); }
+.cmp-pais, .cmp-marca { display: inline-block; font-size: .85em; font-weight: 700; border: 1px solid var(--linea); border-radius: 6px; padding: 0 6px; }
+.cmp-retirar { margin: 8px 0 14px; }
+.cmp-confirma p { margin: 0 0 10px; font-weight: 700; }
+
+/* ---------- Mercadillo ---------- */
+#v-mercadillo #mer-nuevo { margin: 0 0 14px; }
+.mer-form { display: grid; gap: 6px; margin-bottom: 14px; }
+.mer-form label:not(.check):not(.btn), .mer-fotos-tit { font-weight: 700; margin: 6px 0 0; }
+.mer-form input:not([type=checkbox]), .mer-form select, .mer-form textarea { width: 100%; min-width: 0; }
+.mer-fotos-ver { display: flex; flex-wrap: wrap; gap: 8px; }
+.mer-mini { position: relative; width: 84px; height: 84px; border-radius: 10px; overflow: hidden; border: 1px solid var(--linea); }
+.mer-mini img { width: 100%; height: 100%; object-fit: cover; }
+.mer-mini button { position: absolute; top: 2px; right: 2px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .65); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.mer-foto-btn { justify-self: start; cursor: pointer; }
+.mer-preg-bot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.mer-busca { width: 100%; min-width: 0; margin: 10px 0 14px; }
+.mer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.mer-item { padding: 0; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.mer-foto { position: relative; height: 180px; background: var(--azul-suave); color: var(--cond-azul); display: grid; place-items: center; }
+.mer-foto img { width: 100%; height: 100%; object-fit: cover; }
+.mer-foto .icono { width: 44px; height: 44px; opacity: .6; }
+.mer-nfotos { position: absolute; right: 8px; bottom: 8px; background: rgba(0, 0, 0, .7); color: #fff; border-radius: 999px; padding: 0 10px; font-weight: 700; }
+.mer-cuerpo { padding: 12px 14px 14px; display: grid; gap: 6px; min-width: 0; }
+.mer-cuerpo h3 { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.mer-tipo { justify-self: start; font-size: .85rem; font-weight: 700; border: 2px solid currentColor; border-radius: 999px; padding: 0 10px; color: var(--soc-vendo); }
+.mer-tipo.regalo { color: var(--soc-regalo); }
+.mer-tipo.cambio { color: var(--soc-cambio); }
+.mer-tipo.busco { color: var(--soc-busco); }
+.mer-precio { margin: 0; font-size: 1.3rem; font-weight: 800; }
+.mer-texto { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.mer-donde { margin: 0; color: var(--suave); font-size: .9rem; overflow-wrap: anywhere; }
+.mer-mas-fotos { display: flex; gap: 6px; }
+.mer-mas-fotos img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+.mer-botones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+.mer-wa { flex: 1 1 auto; justify-content: center; }
+.mer-denuncia { background: none; border: 0; color: var(--suave); text-decoration: underline; font: inherit; font-size: .9rem; cursor: pointer; min-height: 44px; padding: 0 4px; }
+.mer-pregunta { display: grid; gap: 6px; border-top: 1px solid var(--linea); padding-top: 10px; }
+.mer-pregunta select { width: 100%; min-width: 0; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --soc-regalo: #4cc38a; --soc-cambio: #ffb454; --soc-busco: #c4a3f5; --soc-vendo: #a9b6ff; }
+}
+:root[data-theme="dark"] { --soc-regalo: #4cc38a; --soc-cambio: #ffb454; --soc-busco: #c4a3f5; --soc-vendo: #a9b6ff; }
+.cmp-mapa .leaflet-bar a { background: #fff; color: #1b1b1b; }
+#v-mercadillo .btn, #v-companeros .btn { gap: 8px; }

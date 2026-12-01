@@ -394,6 +394,55 @@ async function pintaPropuestas() {
   enlazarItems(z);
 }
 
+// ---------- v251 (peticiones n.º 75 y 76 del padre): «Compañeros cerca» y «Mercadillo de compañeros» ----------
+// Ajustes de Compañeros en la tabla companeros_ajustes (una fila, id 1, solo admins). El código del grupo lo da la sección:
+// sin él nadie ve a nadie. Las luces no se ven aquí (solo cuántas hay encendidas, con la RPC companeros_cuantas).
+async function pintaSocial() {
+  $("zona").innerHTML = `<div class="sec-cab"><div><h1>Compañeros y mercadillo</h1><p>Dos herramientas de Zona Conductores que usan los compañeros entre ellos. Aquí decides si funcionan, el código del grupo y quitas los anuncios que no estén bien.</p></div></div>
+    <h2 class="titulo-bloque">Compañeros cerca</h2>
+    <form class="panel" id="f-social" novalidate>
+      <label class="check"><input type="checkbox" id="soc-activo"> Funciona (si lo quitas, se apagan todas las luces)</label>
+      <label for="soc-codigo">Código del grupo</label>
+      <input type="text" id="soc-codigo" maxlength="20" autocomplete="off" placeholder="Ej: CAMION26">
+      <p class="fecha-txt">Dáselo a los compañeros (en la asamblea o en el grupo). Solo se ven entre ellos los que lo pongan. Si lo cambias, todos tienen que poner el nuevo. De 4 a 20 letras o números.</p>
+      <label for="soc-horario">Cuándo funciona</label>
+      <select id="soc-horario"><option value="siempre">Siempre</option><option value="noche">Solo de 18:00 a 6:00 (hora de España)</option></select>
+      <p class="fecha-txt" id="soc-cuantas"></p>
+      <div class="botones"><button class="btn" id="soc-guardar" type="submit">${icono("check", "p")}Guardar</button></div>
+      <p class="msg" id="m-social"></p>
+    </form>
+    <h2 class="titulo-bloque" style="margin-top:28px">Mercadillo de compañeros</h2>
+    <p class="fecha-txt">Los anuncios los ponen los conductores y se quitan solos a los 30 días. El teléfono no se ve ni aquí ni en la web: solo se abre WhatsApp si alguien pulsa «Contactar». Con 3 denuncias un anuncio se oculta solo hasta que lo mires.</p>
+    <div id="lista-mercadillo"><p class="fecha-txt">Cargando…</p></div>`;
+  const f = $("f-social");
+  try {
+    const { data, error } = await sb.from("companeros_ajustes").select("codigo, horario, activo").eq("id", 1).maybeSingle();
+    if (error) throw error;
+    $("soc-activo").checked = data ? data.activo !== false : true; $("soc-codigo").value = data?.codigo || ""; $("soc-horario").value = data?.horario || "siempre";
+    const { data: n } = await sb.rpc("companeros_cuantas");
+    $("soc-cuantas").textContent = Number.isFinite(+n) ? (+n === 1 ? "Ahora hay 1 luz encendida." : `Ahora hay ${+n} luces encendidas.`) : "";
+  } catch (e) { msg("m-social", "No se ha podido cargar: " + errTxt(e)); }
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const codigo = $("soc-codigo").value.trim().toUpperCase();
+    if (codigo && !/^[A-Z0-9]{4,20}$/.test(codigo)) return msg("m-social", "El código tiene que tener de 4 a 20 letras o números, sin espacios.");
+    const b = $("soc-guardar"); b.disabled = true;
+    try {
+      const { data, error } = await sb.from("companeros_ajustes").update({ codigo, horario: $("soc-horario").value, activo: $("soc-activo").checked }).eq("id", 1).select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("No se ha guardado. Vuelve a entrar al panel.");
+      $("soc-codigo").value = codigo; msg("m-social", "Guardado.", true);
+    } catch (er) { msg("m-social", errTxt(er)); }
+    b.disabled = false;
+  };
+  const z = $("lista-mercadillo");
+  try { await cargarDatos("mercadillo"); } catch (e) { z.innerHTML = `<p class="msg err">No se ha podido cargar: ${esc(e.message)}</p>`; return; }
+  const l = datos.mercadillo, grupo = (est, tit) => { const g = l.filter(x => est.includes(x.estado)); return g.length ? `<h3 class="titulo-bloque">${esc(tit)} (${g.length})</h3><div class="lista-adm">${g.map(x => itemHTML("mercadillo", x)).join("")}</div>` : ""; };
+  z.innerHTML = l.length ? grupo(["oculto"], "Ocultos: míralos") + grupo(["activo"], "Se ven en la web") + grupo(["cerrado", "caducado", "borrado"], "Ya no se ven")
+    : `<div class="panel vacio">${icono("euro")}Todavía nadie ha puesto ningún anuncio.</div>`;
+  enlazarItems(z);
+}
+
 // ---------- Buzón anónimo ----------
 let BUZON_SIN_LEER = 0, BUZON_A_PREGUNTA = null, VISTA_BUZON = "nuevos";
 async function contarBuzon() {

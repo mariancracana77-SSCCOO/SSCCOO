@@ -1,0 +1,202 @@
+// Mercadillo de compañeros (Zona Conductores, petición 76 del panel / ficha 88, v251; permiso de Lorena del 1/12/2026).
+// Módulo separable: este archivo, su sección #v-mercadillo de index.html, social.css, las funciones mercadillo_* y el
+// bucket «mercadillo» de Supabase (herramientas/sql/companeros-mercadillo.sql). Traducción: ZonaIdioma, grupo «mercadillo».
+// Privacidad y permisos (lo pidió Lorena): el teléfono NO se enseña; el botón «Contactar por WhatsApp» lo pide al
+// servidor solo al pulsarlo y abre WhatsApp. Consentimiento al publicar. Fotos reducidas en el móvil a 1280 px en JPEG
+// con un lienzo (así se quitan los datos EXIF, también la ubicación). Solo el móvil que publica puede cerrar o borrar lo
+// suyo (token en «ccoo-mercadillo», sin cuentas). Caduca a los 30 días. Tope de 3 anuncios por móvil y día.
+// «Denunciar anuncio»: con 3 denuncias se oculta solo; el padre modera en el panel («Mercadillo de compañeros»).
+(function () {
+  const $ = (i) => document.getElementById(i);
+  /* textos */
+  const TIPOS = [["vendo", "Vendo"], ["regalo", "Regalo"], ["cambio", "Cambio"], ["busco", "Busco"]];
+  const MOTIVOS = [["engaño", "Parece un engaño"], ["prohibido", "Es algo prohibido o peligroso"], ["ofensivo", "Es ofensivo"], ["datos", "Tiene datos de otra persona"], ["otro", "Otra cosa"]];
+  const ERRORES = {
+    titulo: "El título tiene que tener entre 3 y 80 letras.",
+    texto: "La explicación puede tener como mucho 600 letras.",
+    lugar: "El sitio puede tener como mucho 60 letras.",
+    datos: "No pongas teléfonos ni correos en el texto: el WhatsApp va en su casilla y no se enseña.",
+    telefono: "Escribe tu número de WhatsApp con el prefijo del país, por ejemplo +34 600 000 000.",
+    precio: "El precio no es correcto.",
+    fotos: "Las fotos no se han podido subir. Prueba otra vez.",
+    tope_movil: "Desde este móvil ya has puesto 3 anuncios hoy. Mañana puedes poner más.",
+    tope_activos: "Ya tienes 10 anuncios puestos. Cierra alguno para poner otro.",
+    tope: "Hoy hay demasiados anuncios. Prueba mañana.",
+    no_hay: "Este anuncio ya no está.",
+    no_es_tuyo: "Este anuncio no es de este móvil.",
+    red: "No hay conexión. Prueba otra vez.",
+  };
+  /* fin textos */
+  if (!$("v-mercadillo")) { window.MercadilloCuentas = { TIPOS, MOTIVOS, ERRORES }; return; }
+  const Z = typeof ZonaIdioma === "function" ? ZonaIdioma("mercadillo", "v-mercadillo", () => pinta()) : { T: (x) => x };
+  const T = Z.T, KEY = "ccoo-mercadillo";
+  let g = {};
+  try { g = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { g = {}; }
+  const guarda = () => { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) { /* sin almacenamiento */ } };
+  const token = () => {
+    if (!/^[a-f0-9]{48}$/.test(g.token || "")) { const b = new Uint8Array(24); crypto.getRandomValues(b); g.token = [...b].map(x => x.toString(16).padStart(2, "0")).join(""); guarda(); }
+    return g.token;
+  };
+  const hex = (n) => { const b = new Uint8Array(n); crypto.getRandomValues(b); return [...b].map(x => x.toString(16).padStart(2, "0")).join(""); };
+  const urlFoto = (r) => sb.storage.from("mercadillo").getPublicUrl(r).data.publicUrl;
+  const precioTxt = (p) => Number(p) === 0 ? T("Gratis") : Number(p).toLocaleString("es-ES", { maximumFractionDigits: 2 }) + " €";
+  const hace = (f) => { const d = Math.floor((Date.now() - new Date(f)) / 864e5); return d < 1 ? T("hoy") : d === 1 ? T("ayer") : T("hace {n} días", { n: d }); };
+
+  let anuncios = [], mios = new Map(), filtro = "", busca = "", cargando = true, fallo = false, fotos = [];
+
+  function msg(t, mal) { const m = $("mer-msg"); m.textContent = t || ""; m.hidden = !t; m.className = mal ? "zc-error" : "zc-ok"; if (t) m.scrollIntoView({ block: "nearest" }); }
+
+  async function carga() {
+    cargando = true; fallo = false; pinta();
+    try {
+      const [a, b] = await Promise.all([sb.rpc("mercadillo_lista"), g.token ? sb.rpc("mercadillo_mios", { p_token: g.token }) : Promise.resolve({ data: [] })]);
+      if (a.error) throw a.error;
+      anuncios = Array.isArray(a.data) ? a.data : [];
+      mios = new Map((Array.isArray(b.data) ? b.data : []).map(x => [x.id, x.estado]));
+    } catch (e) { fallo = true; }
+    cargando = false; pinta();
+  }
+
+  function tarjeta(x) {
+    const tipo = (TIPOS.find(t => t[0] === x.tipo) || [, ""])[1], mio = mios.has(x.id);
+    const f = (x.fotos || [])[0];
+    return `<article class="panel mer-item" data-id="${+x.id}">
+      <div class="mer-foto">${f ? `<img src="${esc(urlFoto(f))}" alt="${esc(x.titulo)}" loading="lazy">` : `<svg class="icono" aria-hidden="true"><use href="#i-imagen"/></svg>`}${(x.fotos || []).length > 1 ? `<span class="mer-nfotos">${(x.fotos || []).length}</span>` : ""}</div>
+      <div class="mer-cuerpo">
+        <span class="mer-tipo ${esc(x.tipo)}">${esc(T(tipo))}</span>
+        <h3 translate="no">${esc(x.titulo)}</h3>
+        ${x.tipo === "vendo" && x.precio != null ? `<p class="mer-precio">${esc(precioTxt(x.precio))}</p>` : ""}
+        ${x.texto ? `<p class="mer-texto" translate="no">${esc(x.texto)}</p>` : ""}
+        <p class="mer-donde">${x.lugar ? `<span translate="no">${esc(x.lugar)}</span> · ` : ""}${esc(hace(x.creado))}</p>
+        ${(x.fotos || []).length > 1 ? `<div class="mer-mas-fotos">${x.fotos.slice(1).map(r => `<img src="${esc(urlFoto(r))}" alt="" loading="lazy">`).join("")}</div>` : ""}
+        <div class="mer-botones">
+          ${x.whatsapp ? `<button type="button" class="btn zc-btn mer-wa" data-wa="${+x.id}"><svg class="icono p" aria-hidden="true"><use href="#i-whatsapp"/></svg>${esc(T("Contactar por WhatsApp"))}</button>` : ""}
+          ${mio ? `<button type="button" class="btn sec" data-cerrar="${+x.id}">${esc(T(x.tipo === "vendo" ? "Ya está vendido" : "Ya no lo necesito"))}</button><button type="button" class="btn sec" data-borrar="${+x.id}">${esc(T("Borrar mi anuncio"))}</button>` : `<button type="button" class="mer-denuncia" data-denuncia="${+x.id}">${esc(T("Denunciar anuncio"))}</button>`}
+        </div>
+        <div class="mer-pregunta" data-preg="${+x.id}" hidden></div>
+      </div>
+    </article>`;
+  }
+
+  function pinta() {
+    $("mer-chips").innerHTML = [["", "Todo"], ...TIPOS].map(([k, n]) => `<button type="button" class="zc-chip${filtro === k ? " activa" : ""}" data-f="${k}" aria-pressed="${filtro === k}">${esc(T(n))}</button>`).join("");
+    if (cargando) { $("mer-lista").innerHTML = `<p class="zc-pista">${esc(T("Cargando anuncios…"))}</p>`; return; }
+    if (fallo) { $("mer-lista").innerHTML = `<p class="zc-error">${esc(T("No se han podido cargar los anuncios. Comprueba que tienes internet."))}</p><button type="button" class="btn sec" id="mer-reintenta">${esc(T("Reintentar"))}</button>`; return; }
+    const q = busca.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    const l = anuncios.filter(x => (!filtro || x.tipo === filtro) && (!q || (x.titulo + " " + (x.texto || "") + " " + (x.lugar || "")).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q)));
+    $("mer-lista").innerHTML = l.length ? `<div class="mer-grid">${l.map(tarjeta).join("")}</div>`
+      : `<p class="zc-pista">${esc(anuncios.length ? T("No hay anuncios con eso.") : T("Todavía no hay ningún anuncio. Pon tú el primero."))}</p>`;
+  }
+
+  // ---------- Poner un anuncio ----------
+  function abreForm(si) {
+    $("mer-form").hidden = !si; $("mer-nuevo").hidden = si;
+    if (si) { $("mer-precio-caja").hidden = $("mer-tipo").value !== "vendo"; $("mer-titulo").focus(); }
+  }
+  // Foto a JPEG de 1280 px como mucho: el lienzo no copia los datos EXIF (fecha, móvil, ubicación)
+  function reduce(file) {
+    return new Promise((ok, mal) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight));
+        const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        let q = 0.82; const sale = () => c.toBlob((b) => { if (!b) { mal(new Error("foto")); return; } if (b.size > 950000 && q > 0.45) { q -= 0.12; sale(); } else ok(b); }, "image/jpeg", q);
+        sale();
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); mal(new Error("foto")); };
+      im.src = url;
+    });
+  }
+  function pintaFotos() {
+    $("mer-fotos-ver").innerHTML = fotos.map((f, i) => `<span class="mer-mini"><img src="${esc(f.url)}" alt=""><button type="button" data-quita="${i}" aria-label="${esc(T("Quitar esta foto"))}"><svg class="icono p" aria-hidden="true"><use href="#i-cerrar"/></svg></button></span>`).join("");
+    $("mer-foto-btn").hidden = fotos.length >= 3;
+  }
+  $("mer-foto-in").addEventListener("change", async (e) => {
+    for (const file of [...e.target.files].slice(0, 3 - fotos.length)) {
+      try { const b = await reduce(file); fotos.push({ blob: b, url: URL.createObjectURL(b) }); } catch (er) { msg(T("Esa foto no se puede usar. Prueba con otra."), true); }
+    }
+    e.target.value = ""; pintaFotos();
+  });
+  $("mer-fotos-ver").addEventListener("click", (e) => { const b = e.target.closest("[data-quita]"); if (!b) return; const i = +b.dataset.quita; URL.revokeObjectURL(fotos[i].url); fotos.splice(i, 1); pintaFotos(); });
+  $("mer-tipo").addEventListener("change", () => { $("mer-precio-caja").hidden = $("mer-tipo").value !== "vendo"; });
+  $("mer-nuevo").addEventListener("click", () => abreForm(true));
+  $("mer-cancela").addEventListener("click", () => abreForm(false));
+  $("mer-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const b = $("mer-publica");
+    if (!$("mer-acepto").checked) { msg(T("Para publicar tienes que marcar que lo has leído y aceptas."), true); $("mer-acepto").focus(); return; }
+    const tel = $("mer-tel").value.replace(/[\s().-]/g, "");
+    if (!/^\+?[0-9]{8,15}$/.test(tel)) { msg(T(ERRORES.telefono), true); $("mer-tel").focus(); return; }
+    const pr = $("mer-precio").value.trim().replace(/\./g, "").replace(",", ".");
+    b.disabled = true; msg(T("Publicando…"));
+    try {
+      const rutas = [];
+      for (const f of fotos) {
+        const r = "a/" + hex(16) + ".jpg";
+        const { error } = await sb.storage.from("mercadillo").upload(r, f.blob, { contentType: "image/jpeg", upsert: false });
+        if (error) { msg(T(ERRORES.fotos), true); b.disabled = false; return; }
+        rutas.push(r);
+      }
+      const { data, error } = await sb.rpc("mercadillo_publicar", { p_token: token(), p_tipo: $("mer-tipo").value, p_titulo: $("mer-titulo").value, p_texto: $("mer-texto").value, p_precio: pr === "" ? null : Number(pr), p_lugar: $("mer-lugar").value, p_telefono: tel, p_fotos: rutas });
+      if (error) throw error;
+      if (data?.error) { msg(T(ERRORES[data.error] || "No se ha podido publicar."), true); b.disabled = false; return; }
+      $("mer-form").reset(); fotos.forEach(f => URL.revokeObjectURL(f.url)); fotos = []; pintaFotos(); abreForm(false);
+      msg(T("Anuncio publicado. Se quita solo a los 30 días."));
+      await carga();
+    } catch (er) { msg(T(ERRORES.red), true); }
+    b.disabled = false;
+  });
+
+  // ---------- Botones de cada anuncio ----------
+  function pregunta(id, html) { const p = document.querySelector(`[data-preg="${id}"]`); if (!p) return; p.innerHTML = html; p.hidden = !html; if (html) p.querySelector("button, select")?.focus(); }
+  $("mer-lista").addEventListener("click", async (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.id === "mer-reintenta") { carga(); return; }
+    if (t.dataset.wa) {
+      t.disabled = true;
+      try {
+        const { data, error } = await sb.rpc("mercadillo_contacto", { p_id: +t.dataset.wa });
+        if (error) throw error;
+        if (data?.error) msg(T(ERRORES[data.error] || ERRORES.red), true);
+        else location.href = "https://wa.me/" + String(data.telefono).replace(/\D/g, "") + "?text=" + encodeURIComponent(T("Hola, te escribo por tu anuncio del mercadillo de compañeros."));
+      } catch (er) { msg(T(ERRORES.red), true); }
+      t.disabled = false; return;
+    }
+    if (t.dataset.denuncia) {
+      const id = +t.dataset.denuncia;
+      pregunta(id, `<label for="mer-mot-${id}">${esc(T("¿Qué le pasa a este anuncio?"))}</label><select id="mer-mot-${id}">${MOTIVOS.map(([k, n]) => `<option value="${esc(k)}">${esc(T(n))}</option>`).join("")}</select><div class="mer-preg-bot"><button type="button" class="btn" data-denuncia-si="${id}">${esc(T("Enviar la denuncia"))}</button><button type="button" class="btn sec" data-no="${id}">${esc(T("Cancelar"))}</button></div>`);
+      return;
+    }
+    if (t.dataset.denunciaSi) {
+      const id = +t.dataset.denunciaSi, m = $("mer-mot-" + id).value;
+      try { await sb.rpc("mercadillo_denunciar", { p_id: id, p_motivo: m, p_token: token() }); } catch (er) { /* */ }
+      pregunta(id, ""); msg(T("Gracias. La sección sindical lo revisará."));
+      return;
+    }
+    if (t.dataset.cerrar || t.dataset.borrar) {
+      const id = +(t.dataset.cerrar || t.dataset.borrar), borrar = !!t.dataset.borrar;
+      pregunta(id, `<p>${esc(T(borrar ? "¿Seguro que quieres borrar tu anuncio? No se puede deshacer." : "¿Quitar el anuncio? Ya no lo verá nadie."))}</p><div class="mer-preg-bot"><button type="button" class="btn" data-si="${id}" data-modo="${borrar ? "b" : "c"}">${esc(T(borrar ? "Sí, borrarlo" : "Sí, quitarlo"))}</button><button type="button" class="btn sec" data-no="${id}">${esc(T("Cancelar"))}</button></div>`);
+      return;
+    }
+    if (t.dataset.no) { pregunta(+t.dataset.no, ""); return; }
+    if (t.dataset.si) {
+      const id = +t.dataset.si;
+      try {
+        const { data, error } = await sb.rpc("mercadillo_cerrar", { p_id: id, p_token: token(), p_borrar: t.dataset.modo === "b" });
+        if (error) throw error;
+        if (data?.error) { msg(T(ERRORES[data.error] || ERRORES.red), true); return; }
+        msg(T(t.dataset.modo === "b" ? "Anuncio borrado." : "Anuncio quitado."));
+        await carga();
+      } catch (er) { msg(T(ERRORES.red), true); }
+    }
+  });
+  $("mer-chips").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; filtro = b.dataset.f; pinta(); });
+  $("mer-busca").addEventListener("input", (e) => { busca = e.target.value.trim(); pinta(); });
+  let cargado = false;
+  const mira = () => { if (location.hash === "#mercadillo" && !cargado) { cargado = true; carga(); } };
+  addEventListener("hashchange", mira);
+  $("mer-tipo").innerHTML = TIPOS.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("");
+  pinta(); mira();
+  if (location.hash !== "#mercadillo") { cargando = false; }
+})();

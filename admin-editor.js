@@ -433,7 +433,7 @@ $("ed-guardar").onclick = async () => {
 // Con dos administradores (o el panel abierto en dos sitios), comprueba que nadie ha cambiado esto mientras se editaba
 const NO_CUENTA = ["notificado", "actualizado", "ultima_publicacion", "orden", "destacado_avisado"];
 async function sinCambiosDeOtro(s) {
-  const { data: ahora, error } = await sb.from(s.tabla).select("*").eq("id", ED.orig.id).maybeSingle();
+  const { data: ahora, error } = await sb.from(s.tabla).select(s.columnas || "*").eq("id", ED.orig.id).maybeSingle();
   if (error) return true; // si no se puede comprobar, se guarda como siempre
   if (!ahora) { msg("ed-msg", "Mientras lo editabas, otra persona lo ha borrado. Puedes recuperarlo en «Historial»."); return false; }
   const otro = Object.keys(ahora).some(k => !NO_CUENTA.includes(k) && k in ED.orig && JSON.stringify(ahora[k]) !== JSON.stringify(ED.orig[k]));
