@@ -77,6 +77,12 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 250: los enlaces que se comparten llevan a derechoenruta.app
+Lo pidió Lorena (por el Coordinador, con una captura de WhatsApp): al compartir un evento salía «Más información: https://mariancracana77-ssccoo.github.io/SSCCOO/#calendario» y la vista previa también era de github.io.
+- `config.js`: `WEB_URL` (la única constante con la dirección para compartir) pasa a `https://derechoenruta.app/`. Cambian a la vez los botones WhatsApp y Compartir de avisos, eventos, actas, documentos y publicaciones, «Compartir la encuesta», el texto para WhatsApp del panel y el QR del cartel, aunque se comparta desde github.io.
+- `index.html`: `og:url` y `og:image` en derechoenruta.app, y `link rel="canonical"` a derechoenruta.app.
+- Sin tocar (protegido, espera el permiso de Lorena): `config_privada.web_url` (avisos al móvil, Telegram, «Mis descansos», traductor) y la dirección escrita en la función `calendario` (.ics).
+
 ## Versión 249: sin internet también con la cobertura colgada, y aviso para iPhone
 Lo pidió Lorena: probar «sin conexión» y «modo avión» solo en la descarga de la página. Probado en tres formas (modo avión; wifi sin internet, todo falla al momento; cobertura colgada, nada contesta), en la copia de git y en derechoenruta.app. Con la cobertura colgada, la portada salía a los 4,6 s pero las letras, el logo y los iconos se quedaban esperando para siempre aunque estuvieran guardados.
 - `sw.js`: lo que no es una página ni lleva `?v=` (letras, logo, iconos) espera a internet como mucho 3 s y después sale lo guardado; la descarga sigue por detrás.
