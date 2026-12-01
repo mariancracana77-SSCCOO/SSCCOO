@@ -6,8 +6,10 @@
 // nunca nombre; país y marca del camión opcionales; la posición la redondea el SERVIDOR a una casilla de unos 5 km
 // (aquí tampoco se enseña la exacta); solo la ven quienes también comparten y tienen el código del grupo que pone el
 // padre en el panel; sin historial: solo la última luz, que desaparece a los 5 minutos sin actualizar y al apagar.
+// v252 (petición 78): se puede elegir un tiempo (15/30/60/120 min) en el que la luz sigue aunque se cierre la página;
+// lo fija el servidor al encender (columna hasta) y no se alarga. Sin tiempo, como antes.
 // El aviso «X ha encendido su luz» sale en esta página (sin coordenadas), no como notificación al móvil.
-// En el móvil solo se guarda «ccoo-companeros» {token, apodo, pais, marca, codigo, acepto}.
+// En el móvil solo se guarda «ccoo-companeros» {token, apodo, pais, marca, codigo, acepto, tiempo, hasta}.
 (function () {
   const $ = (i) => document.getElementById(i);
   /* textos */
@@ -22,7 +24,11 @@
     datos: "No pongas teléfonos ni correos en el apodo ni en la marca.",
     posicion: "No se ha podido saber dónde estás.",
     tope: "Hoy hay demasiado uso. Prueba más tarde.",
+    bloqueado: "Has puesto mal el código demasiadas veces. Prueba mañana.",
+    cerrado_hoy: "Hoy está cerrado por seguridad: alguien ha probado muchos códigos. Prueba mañana.",
+    salto: "Tu posición ha cambiado de golpe y la luz se ha apagado. Vuelve a encenderla.",
     apagada: "Tu luz se ha apagado. Vuelve a encenderla.",
+    tiempo: "Elige uno de los tiempos de la lista.",
     red: "No hay conexión. Lo intento otra vez en un minuto.",
   };
   /* fin textos */
@@ -38,6 +44,8 @@
   };
   const nomPais = (c) => T((PAISES.find(p => p[0] === c) || [, ""])[1]);
 
+  const conTiempo = () => !!g.hasta && g.hasta > Date.now();
+  const hora = (ms) => new Date(ms).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
   let encendida = false, reloj = null, vistos = null, LEAF = null, MAPA = null, ultimos = [];
 
   function msg(t, mal) { const m = $("cmp-msg"); m.textContent = t || ""; m.hidden = !t; m.className = mal ? "zc-error" : "zc-ok"; }
@@ -52,7 +60,10 @@
     $("cmp-retirar").hidden = !g.acepto;
     $("cmp-boton").textContent = encendida ? T("Apagar mi luz") : T("Encender mi luz");
     $("cmp-boton").classList.toggle("apagar", encendida);
-    $("cmp-estado").textContent = encendida ? T("Tu luz está encendida. Se apaga sola si cierras la página o pasan 5 minutos sin actualizarse.") : T("Tu luz está apagada. Nadie te ve.");
+    $("cmp-estado").textContent = !encendida ? T("Tu luz está apagada. Nadie te ve.")
+      : conTiempo() ? T("Tu luz está encendida hasta las {h}, aunque cierres la página. Luego se apaga sola.", { h: hora(g.hasta) })
+      : T("Tu luz está encendida. Se apaga sola si cierras la página o pasan 5 minutos sin actualizarse.");
+    $("cmp-tiempo").disabled = encendida;
     $("v-companeros").classList.toggle("cmp-on", encendida);
     lista();
   }
@@ -107,14 +118,16 @@
 
   async function ronda() {
     if (!encendida) return;
-    let c; try { c = await posicion(); } catch (e) { msg(T("No se ha podido saber dónde estás. Dale permiso de ubicación a esta web en el móvil."), true); apaga(false); return; }
+    if (g.hasta && g.hasta <= Date.now()) { apaga(true); msg(T("Se ha acabado el tiempo que elegiste: tu luz se ha apagado.")); return; }
+    let c; try { c = await posicion(); } catch (e) { msg(T("No se ha podido saber dónde estás. Dale permiso de ubicación a esta web en el móvil."), true); if (!conTiempo()) apaga(false); return; }
     try {
-      const { data: r1, error: e1 } = await sb.rpc("companeros_poner", { p_token: token(), p_codigo: g.codigo || "", p_apodo: g.apodo || "", p_pais: g.pais || "", p_marca: g.marca || "", p_lat: c.latitude, p_lon: c.longitude });
+      const { data: r1, error: e1 } = await sb.rpc("companeros_poner", { p_token: token(), p_codigo: g.codigo || "", p_apodo: g.apodo || "", p_pais: g.pais || "", p_marca: g.marca || "", p_lat: c.latitude, p_lon: c.longitude, ...(g.tiempo ? { p_minutos: +g.tiempo } : {}) });
       if (e1) throw e1;
-      if (r1?.error) { msg(T(ERRORES[r1.error] || "No se ha podido encender."), true); apaga(false); return; }
+      if (r1?.hasta && g.tiempo) { const h = Date.parse(r1.hasta); if (h && h !== g.hasta) { g.hasta = h; guarda(); pinta(); } }
+      if (r1?.error) { msg(T(ERRORES[r1.error] || "No se ha podido encender."), true); apaga(r1.error === "salto"); return; } // v252: con un salto se borra la luz del servidor
       const { data: r2, error: e2 } = await sb.rpc("companeros_ver", { p_token: token(), p_codigo: g.codigo || "" });
       if (e2) throw e2;
-      if (r2?.error) { msg(T(ERRORES[r2.error] || "No se ha podido encender."), true); apaga(false); return; }
+      if (r2?.error) { msg(T(ERRORES[r2.error] || "No se ha podido encender."), true); apaga(r2.error === "apagada" ? null : false); return; }
       ultimos = r2.otros || [];
       // Aviso dentro de la página cuando aparece alguien nuevo (no la primera vez)
       const ids = new Set(ultimos.map(o => o.id));
@@ -131,6 +144,7 @@
     if (ap.length < 2 || ap.length > 20) { msg(T(ERRORES.apodo), true); $("cmp-apodo").focus(); return; }
     if (!g.acepto && !$("cmp-acepto").checked) { msg(T("Para encender tu luz tienes que marcar que lo has leído y aceptas."), true); $("cmp-acepto").focus(); return; }
     if (!$("cmp-codigo").value.trim()) { msg(T("Escribe el código del grupo."), true); $("cmp-codigo").focus(); return; }
+    g.tiempo = $("cmp-tiempo").value; g.hasta = g.tiempo ? Date.now() + g.tiempo * 60000 : null;
     g.apodo = ap; g.pais = $("cmp-pais").value; g.marca = $("cmp-marca").value.trim().slice(0, 20); g.codigo = $("cmp-codigo").value.trim(); g.acepto = true; guarda();
     encendida = true; vistos = null; pinta();
     msg(T("Buscando dónde estás…"));
@@ -139,12 +153,14 @@
   }
   async function apaga(quitar) {
     encendida = false; clearInterval(reloj); reloj = null; ultimos = []; vistos = null;
+    if (quitar !== false && g.hasta) { g.hasta = null; guarda(); }
     if (MAPA) { MAPA.capa.clearLayers(); }
     $("cmp-mapa").hidden = true;
     pinta();
     if (quitar !== false && g.token) { try { await sb.rpc("companeros_quitar", { p_token: g.token }); } catch (e) { /* caduca sola a los 5 min */ } }
   }
 
+  $("cmp-tiempo").value = g.tiempo || "";
   $("cmp-apodo").value = g.apodo || ""; $("cmp-marca").value = g.marca || ""; $("cmp-codigo").value = g.codigo || "";
   $("cmp-boton").addEventListener("click", () => { if (encendida) { apaga(true); msg(T("Luz apagada. Ya no te ve nadie.")); } else enciende(); });
   // Retirar el permiso: apaga, borra lo del servidor y lo guardado en el móvil (confirmación en la página)
@@ -157,8 +173,20 @@
     $("cmp-apodo").value = ""; $("cmp-marca").value = ""; $("cmp-codigo").value = ""; $("cmp-acepto").checked = false;
     pinta(); msg(T("Hecho: se ha borrado todo lo tuyo, aquí y en el servidor."));
   });
-  // Al salir de la página o de la herramienta, la luz se apaga
-  addEventListener("pagehide", () => { if (encendida && g.token) sb.rpc("companeros_quitar", { p_token: g.token }).then(() => {}, () => {}); });
-  addEventListener("hashchange", () => { if (encendida && location.hash !== "#companeros") apaga(true); });
+  // Al salir de la página o de la herramienta, la luz se apaga (si eligió un tiempo, sigue hasta que se acabe)
+  addEventListener("pagehide", () => { if (encendida && g.token && !conTiempo()) sb.rpc("companeros_quitar", { p_token: g.token }).then(() => {}, () => {}); });
+  addEventListener("hashchange", () => {
+    if (!encendida) return;
+    if (location.hash === "#companeros") return;
+    if (conTiempo()) { clearInterval(reloj); reloj = null; } else apaga(true);
+  });
+  // Al volver con la luz aún encendida por tiempo, se sigue actualizando
+  function sigue() {
+    if (!conTiempo() || !g.token || location.hash !== "#companeros") return;
+    if (!encendida) { encendida = true; vistos = null; pinta(); }
+    if (!reloj) { ronda(); reloj = setInterval(ronda, 60000); }
+  }
+  addEventListener("hashchange", sigue);
   pinta();
+  sigue();
 })();

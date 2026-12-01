@@ -77,6 +77,16 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 252: menos riesgos en «Compañeros cerca» y el «Mercadillo de compañeros», tiempo de la luz y carro de la compra
+Lo pidió Lorena («Soluciona el tema de los riesgos»). Base de datos en `herramientas/sql/social-riesgos-v252.sql` (solo añade o cambia funciones de este módulo).
+- **Adivinar el código del grupo**: 5 fallos por móvil al día; con más de 100 fallos en un día, solo siguen los que ya tenían la luz encendida. El panel avisa si hoy hay 20 fallos o más («cámbialo»).
+- **Posiciones falsas**: si la luz salta más de lo que puede ir un camión, se apaga; como mucho 30 luces nuevas al día por móvil y 300 en total.
+- **Fotos sueltas**: tope de 150 fotos al día; al abrir «Compañeros y mercadillo» en el panel se quitan las fotos de hace más de 2 horas que no son de ningún anuncio activo, cerrado u oculto.
+- **Denuncias con móviles inventados**: para ocultar un anuncio solo cuentan las de móviles que la web conoce desde hace más de 2 días; como mucho 10 anuncios ocultos solos al día. Las demás denuncias se ven en el panel.
+- Privacidad: una frase sobre la clave al azar del móvil (se borra a los 6 meses sin uso).
+- **Tiempo de la luz** (lo pidió el padre por Lorena): al encender «Compañeros cerca» se elige «Solo con la página abierta» (como antes) o 15 min, 30 min, 1 h o 2 h. Con tiempo, la luz sigue aunque se cierre la página (se ve la última zona, con «hace N min») y se apaga sola al acabar; el tiempo no se alarga. Base de datos en `herramientas/sql/companeros-tiempo-v252.sql` (columna `hasta`). Privacidad: una frase más.
+- **Carro de la compra** (petición n.º 77 del padre): el «Mercadillo de compañeros» lleva un carro en vez del «€» (icono `carro`).
+
 ## Versión 251: «Compañeros cerca» y «Mercadillo de compañeros» (peticiones n.º 75 y 76 del padre)
 Módulo aparte dentro de Zona Conductores (`companeros.js`, `mercadillo.js`, `social.css`; base de datos en `herramientas/sql/companeros-mercadillo.sql`), para poder separarlo algún día.
 - **Compañeros cerca** (en «Utilidades en ruta»): apagado hasta que el conductor lo enciende y acepta. Pone apodo (nunca el nombre), país y marca del camión si quiere, y el código del grupo que da la sección. El servidor redondea la posición a una zona de unos 5 km, guarda solo la última (sin recorrido) y la borra a los 5 minutos sin actualizar o al apagar. Solo se ven entre ellos los que tienen la luz encendida y el mismo código. Mapa nocturno con luces y aviso dentro de la página cuando aparece alguien. «Retirar mi permiso y borrar todo lo mío».

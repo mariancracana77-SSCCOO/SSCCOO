@@ -412,7 +412,7 @@ async function pintaSocial() {
       <p class="msg" id="m-social"></p>
     </form>
     <h2 class="titulo-bloque" style="margin-top:28px">Mercadillo de compañeros</h2>
-    <p class="fecha-txt">Los anuncios los ponen los conductores y se quitan solos a los 30 días. El teléfono no se ve ni aquí ni en la web: solo se abre WhatsApp si alguien pulsa «Contactar». Con 3 denuncias un anuncio se oculta solo hasta que lo mires.</p>
+    <p class="fecha-txt">Los anuncios los ponen los conductores y se quitan solos a los 30 días. El teléfono no se ve ni aquí ni en la web: solo se abre WhatsApp si alguien pulsa «Contactar». Con 3 denuncias de móviles que ya conocía la web un anuncio se oculta solo hasta que lo mires (las de móviles nuevos se ven aquí, pero no lo ocultan).</p>
     <div id="lista-mercadillo"><p class="fecha-txt">Cargando…</p></div>`;
   const f = $("f-social");
   try {
@@ -421,6 +421,9 @@ async function pintaSocial() {
     $("soc-activo").checked = data ? data.activo !== false : true; $("soc-codigo").value = data?.codigo || ""; $("soc-horario").value = data?.horario || "siempre";
     const { data: n } = await sb.rpc("companeros_cuantas");
     $("soc-cuantas").textContent = Number.isFinite(+n) ? (+n === 1 ? "Ahora hay 1 luz encendida." : `Ahora hay ${+n} luces encendidas.`) : "";
+    // v252: si hoy alguien ha probado muchos códigos, que lo cambie (con 100 fallos se cierra el día para los que no tenían la luz encendida)
+    const { data: fa } = await sb.rpc("companeros_fallos");
+    if (+fa >= 20) $("soc-cuantas").textContent += ` Cuidado: hoy se ha puesto mal el código ${+fa} veces. Cámbialo y dáselo otra vez a los compañeros.`;
   } catch (e) { msg("m-social", "No se ha podido cargar: " + errTxt(e)); }
   f.onsubmit = async (e) => {
     e.preventDefault();
@@ -439,8 +442,34 @@ async function pintaSocial() {
   try { await cargarDatos("mercadillo"); } catch (e) { z.innerHTML = `<p class="msg err">No se ha podido cargar: ${esc(e.message)}</p>`; return; }
   const l = datos.mercadillo, grupo = (est, tit) => { const g = l.filter(x => est.includes(x.estado)); return g.length ? `<h3 class="titulo-bloque">${esc(tit)} (${g.length})</h3><div class="lista-adm">${g.map(x => itemHTML("mercadillo", x)).join("")}</div>` : ""; };
   z.innerHTML = l.length ? grupo(["oculto"], "Ocultos: míralos") + grupo(["activo"], "Se ven en la web") + grupo(["cerrado", "caducado", "borrado"], "Ya no se ven")
-    : `<div class="panel vacio">${icono("euro")}Todavía nadie ha puesto ningún anuncio.</div>`;
+    : `<div class="panel vacio">${icono("carro")}Todavía nadie ha puesto ningún anuncio.</div>`;
   enlazarItems(z);
+  limpiaFotosMercadillo();
+}
+
+// v252: fotos del mercadillo que ya no son de ningún anuncio que se pueda ver o volver a enseñar (subidas sin publicar,
+// o de anuncios borrados o caducados). Supabase no deja borrar archivos desde la base de datos, así que se quitan aquí,
+// al abrir la página, con el permiso de borrar del panel. Solo las de hace más de 2 horas (alguien puede estar publicando).
+async function limpiaFotosMercadillo() {
+  try {
+    // Las fotos en uso se leen aparte y por páginas (la lista del panel puede venir cortada a 1000)
+    const usadas = new Set();
+    for (let desde = 0; ; desde += 1000) {
+      const { data, error } = await sb.from("mercadillo_anuncios").select("id, fotos").in("estado", ["activo", "cerrado", "oculto"]).order("id").range(desde, desde + 999);
+      if (error) return; // si no se puede saber qué fotos se usan, no se quita nada
+      for (const a of data || []) for (const f of (Array.isArray(a.fotos) ? a.fotos : [])) usadas.add(f);
+      if (!data || data.length < 1000) break;
+    }
+    const viejas = Date.now() - 2 * 3600 * 1000, sobran = [];
+    for (let desde = 0; desde < 5000; desde += 1000) {
+      const { data, error } = await sb.storage.from("mercadillo").list("a", { limit: 1000, offset: desde });
+      if (error || !data?.length) break;
+      for (const o of data) { const r = "a/" + o.name; if (!usadas.has(r) && Date.parse(o.created_at || 0) < viejas) sobran.push(r); }
+      if (data.length < 1000) break;
+    }
+    for (let i = 0; i < sobran.length; i += 100) { const { error } = await sb.storage.from("mercadillo").remove(sobran.slice(i, i + 100)); if (error) return; }
+    if (sobran.length && $("lista-mercadillo")) $("lista-mercadillo").insertAdjacentHTML("afterbegin", `<p class="fecha-txt">Se han quitado ${sobran.length} ${sobran.length === 1 ? "foto que ya no se usaba" : "fotos que ya no se usaban"}.</p>`);
+  } catch (e) { /* se intenta otra vez la próxima vez */ }
 }
 
 // ---------- Buzón anónimo ----------

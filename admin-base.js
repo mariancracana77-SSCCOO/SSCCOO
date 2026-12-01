@@ -320,7 +320,7 @@ SECCIONES.compas = {
 const ESTADO_MER = [["activo", "Se ve en la web"], ["oculto", "Oculto por la sección (no se ve)"], ["cerrado", "Quitado por quien lo puso"], ["caducado", "Pasaron 30 días"], ["borrado", "Borrado"]];
 const TIPO_MER = [["vendo", "Vendo"], ["regalo", "Regalo"], ["cambio", "Cambio"], ["busco", "Busco"]];
 SECCIONES.mercadillo = {
-  nombre: "Mercadillo de compañeros", icono: "euro", tabla: "mercadillo_anuncios", columnas: "id, tipo, titulo, texto, precio, lugar, fotos, estado, denuncias, motivos, creado, caduca, actualizado", orden: ["id", false], uno: "anuncio", nuevo: "Añadir anuncio", lista: "aviso", campoColor: "_", oculta: true, volver: "social",
+  nombre: "Mercadillo de compañeros", icono: "carro", tabla: "mercadillo_anuncios", columnas: "id, tipo, titulo, texto, precio, lugar, fotos, estado, denuncias, motivos, creado, caduca, actualizado", orden: ["id", false], uno: "anuncio", nuevo: "Añadir anuncio", lista: "aviso", campoColor: "_", oculta: true, volver: "social",
   intro: "", tituloDe: (x) => x.titulo,
   campos: [
     { k: "estado", l: "¿Se ve en la web?", t: "select", ops: ESTADO_MER, def: "activo", ayuda: "Si un anuncio no está bien (engaño, cosas prohibidas, insultos o datos de otras personas), ponlo en «Oculto por la sección». Con 3 denuncias se oculta solo hasta que lo mires." },

@@ -160,16 +160,21 @@
       if (!SOC.ajustes.activo) return ok({ error: "apagado" });
       if (String(p.p_codigo || "").toUpperCase() !== SOC.ajustes.codigo) return ok({ error: "codigo" });
       const r = (x) => Math.round(x / 0.045) * 0.045;
-      SOC.luces[p.p_token] = { apodo: p.p_apodo, pais: p.p_pais, marca: p.p_marca, lat: r(p.p_lat), lon: r(p.p_lon), t: Date.now() };
-      return ok({ ok: true });
+      if (p.p_minutos != null && ![15, 30, 60, 120].includes(p.p_minutos)) return ok({ error: "tiempo" });
+      const antes = SOC.luces[p.p_token];
+      const viva = antes && (antes.hasta || antes.t + 5 * 60000) > Date.now();
+      const hasta = viva ? antes.hasta : (p.p_minutos ? Date.now() + p.p_minutos * 60000 : null);
+      SOC.luces[p.p_token] = { apodo: p.p_apodo, pais: p.p_pais, marca: p.p_marca, lat: r(p.p_lat), lon: r(p.p_lon), t: Date.now(), hasta };
+      return ok({ ok: true, hasta: hasta ? new Date(hasta).toISOString() : null });
     }
     if (n === "companeros_ver") {
       const yo = SOC.luces[p.p_token];
-      if (!yo || Date.now() - yo.t > 5 * 60000) return ok({ error: "apagada" });
+      if (!yo || (yo.hasta || yo.t + 5 * 60000) <= Date.now()) return ok({ error: "apagada" });
       const otros = [{ id: "a1", apodo: "Lobo", pais: "RO", marca: "DAF", lat: yo.lat + 0.09, lon: yo.lon + 0.045, km: 11, min: 1 }, { id: "a2", apodo: "Paco", pais: "ES", marca: "", lat: yo.lat - 0.045, lon: yo.lon, km: 5, min: 3 }];
       return ok({ ok: true, yo: { lat: yo.lat, lon: yo.lon }, otros: window.__SOC_SOLO ? [] : otros });
     }
     if (n === "companeros_cuantas") return ok(Object.keys(SOC.luces).length);
+    if (n === "companeros_fallos") return ok(window.__SOC_FALLOS || 0);
     if (n === "companeros_quitar") { delete SOC.luces[p.p_token]; return ok({ ok: true }); }
     if (n === "mercadillo_lista") return ok(SOC.anuncios.filter(a => !a.estado || a.estado === "activo").map(({ tel, huella, estado, ...a }) => a));
     if (n === "mercadillo_mios") return ok(SOC.anuncios.filter(a => a.huella === p.p_token && (!a.estado || a.estado === "activo")).map(a => ({ id: a.id, estado: "activo" })));
