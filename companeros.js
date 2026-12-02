@@ -11,7 +11,7 @@
 // v253 (lo pidió Lorena con su padre): al encender, el mapa se abre a pantalla completa (requestFullscreen si hay; si no,
 // .completa ocupa toda la ventana) con «Salir» siempre a la vista; Atrás (una entrada en el historial) y Esc salen. El
 // permiso de ubicación se explica en la página antes de que lo pida el navegador, y si se deniega se dice cómo activarlo.
-// Sin límite de distancia: se ven todas las luces del mismo código (el servidor da como mucho 500, por distancia).
+// Sin límite de distancia: se ven todas las luces del mismo código, ordenadas por distancia (sin tope desde el 2/12/2026, Lorena: km ilimitados). El aviso de luz nueva sale a cualquier distancia.
 // El aviso «X ha encendido su luz» sale en esta página (sin coordenadas), no como notificación al móvil.
 // En el móvil solo se guarda «ccoo-companeros» {token, apodo, pais, marca, codigo, acepto, tiempo, hasta}.
 (function () {
@@ -155,7 +155,7 @@
       ultimos = r2.otros || [];
       // Aviso dentro de la página cuando aparece alguien nuevo (no la primera vez)
       const ids = new Set(ultimos.map(o => o.id));
-      if (vistos) for (const o of ultimos) if (!vistos.has(o.id) && o.km <= 100) aviso(T("{a} ha encendido su luz cerca de ti", { a: o.apodo }));
+      if (vistos) for (const o of ultimos) if (!vistos.has(o.id)) aviso(T("{a} ha encendido su luz cerca de ti", { a: o.apodo }));
       vistos = ids; datos = true;
       msg("");
       lista();
