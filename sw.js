@@ -1,6 +1,6 @@
 // Service worker: permite instalar la web como app, abrirla sin conexión
 // y recibir notificaciones aunque la app esté cerrada.
-const VERSION = "258"; // súbelo en cada actualización
+const VERSION = "259"; // súbelo en cada actualización
 const CACHE = "ccoo-v" + VERSION;
 // v248 (urgente, lo pidió Lorena: en los móviles no iba sin internet). Antes se guardaba todo de golpe (unos 5,5 MB) y, si
 // la primera visita era corta o con poca cobertura, no se guardaba nada y en la siguiente visita se empezaba otra vez de cero.
@@ -55,6 +55,9 @@ self.addEventListener("message", e => {
   const d = e.data || {};
   if (d.tipo === "completa") e.waitUntil(completa().catch(() => {}));
   if (d.tipo === "estado") e.waitUntil(estado().then(x => e.source && e.source.postMessage({ tipo: "estado", ...x })).catch(() => {}));
+  // v259: cuánto lleva bajado el arranque de esta versión (la página lo enseña mientras se instala una versión nueva)
+  if (d.tipo === "progreso") e.waitUntil(caches.open(CACHE).then(c => Promise.all(ESQUELETO.map(u => c.match(u))))
+    .then(l => e.source && e.source.postMessage({ tipo: "progreso", version: VERSION, hay: l.filter(Boolean).length, total: ESQUELETO.length })).catch(() => {}));
 });
 // Solo se borran las cachés viejas de ESTA web (ccoo-v…): la web del Comité está en la misma dirección
 // (mariancracana77-ssccoo.github.io) y sus cachés (comite-v…) son suyas

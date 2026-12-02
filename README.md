@@ -77,6 +77,12 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 259: la app avisa mientras baja una versión nueva
+Lo pidió Lorena (2/12/2026): el móvil del padre se quedaba en la versión vieja sin avisar.
+- Mientras el móvil baja la versión nueva sale abajo «Bajando la versión nueva (N de 49)… No cierres la app». Al acabar, «Hay una versión nueva · Actualizar».
+- Si la página que se abre es más vieja que la que tiene guardada el móvil, sale también «Actualizar».
+- En «Aa», apartado «Versión»: la versión de la página y el botón «Buscar versión nueva».
+
 ## Versión 258: compartir un anuncio del Mercadillo por WhatsApp
 Lo pidió el padre, por Lorena (2/12/2026).
 - Al abrir un anuncio sale «Compartir por WhatsApp»: manda el título, si vende, regala, cambia o busca, el precio, el sitio y un enlace que abre ese mismo anuncio en derechoenruta.app. Nunca va el teléfono de quien lo puso.

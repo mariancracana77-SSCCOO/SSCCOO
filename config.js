@@ -3,7 +3,7 @@
 window.SUPABASE_URL = "https://kdfedwcskymaitvpryvg.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_RLt0HuAMskXkKl2hxhUF2w_sCexGznp";
 window.sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
-window.VERSION_WEB = "258"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
+window.VERSION_WEB = "259"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
 // v250 (lo pidió Lorena): los enlaces que se comparten (WhatsApp, copiar, encuestas, cartel) van siempre a la dirección
 // nueva, aunque se comparta desde github.io. El aviso «Pasar mis datos» de github.io sigue igual (mudanza.js).
 window.WEB_URL = "https://derechoenruta.app/";
@@ -233,9 +233,21 @@ window.abrirLectura = () => {
       ${op("tema", "auto", "Automático")}${op("tema", "light", "Claro")}${op("tema", "dark", "Oscuro")}</div>
     ${/* v230: «Pasar mis datos» (mudanza.js; solo en la web pública, el panel no lo carga) */ ""}${window.Mudanza ? `<h3>Tus datos</h3><button type="button" class="btn sec lectura-mudanza" data-mudanza>Pasar mis datos a la dirección nueva o a otro móvil</button>` : ""}
     <h3>Sin internet</h3><p class="fecha-txt lectura-offline" aria-live="polite">Comprobando si está guardada en este móvil…</p>
+    ${"serviceWorker" in navigator ? `<h3>Versión</h3><p class="fecha-txt lectura-version" aria-live="polite">Esta página: versión ${esc(String(window.VERSION_WEB))}.</p><button type="button" class="btn sec" data-buscar-version>Buscar versión nueva</button>` : ""}
     <div class="botones"><button class="btn" data-cerrar>Listo</button></div></div>`;
   pintaOffline(v.querySelector(".lectura-offline"));
   v.onclick = (e) => {
+    // v259: «Buscar versión nueva»
+    const bv = e.target.closest("[data-buscar-version]");
+    if (bv && window.buscarVersion) {
+      const t = v.querySelector(".lectura-version"); bv.disabled = true; t.textContent = "Buscando versión nueva…";
+      window.buscarVersion().then(r => new Promise(ok => setTimeout(() => ok(r), 1200))).then(r => {
+        if (r && r.installing) t.textContent = "Hay una versión nueva y se está bajando. No cierres la app: cuando acabe, abajo sale «Actualizar».";
+        else if (document.querySelector("#banda-version[data-lista]")) t.textContent = "Hay una versión nueva: pulsa «Actualizar» abajo.";
+        else t.textContent = `Ya tienes la última versión (${String(window.VERSION_WEB)}).`;
+      }).catch(() => { t.textContent = "No se ha podido comprobar. Mira que tengas internet."; }).finally(() => { bv.disabled = false; });
+      return;
+    }
     const b = e.target.closest("[data-g]");
     if (b) { L[b.dataset.g] = b.dataset.v; try { localStorage.setItem("ccoo-lectura", JSON.stringify(L)); } catch (_) {}
       // Al cambiar los colores, el nuevo se extiende en círculo desde el botón (si el navegador lo permite y no se ha pedido reducir movimiento)
@@ -469,18 +481,57 @@ window.coincide = (texto, q) => {
 // Versión nueva: cuando el service worker nuevo toma el control (se publicó otra versión), se avisa con una banda
 // «Actualizar». Sin esto, la app instalada que se reanuda (Android la deja abierta en segundo plano) seguía enseñando
 // la versión vieja. Al volver a la app se pregunta si hay versión nueva.
+// v259 (lo pidió Lorena: el móvil del padre se quedaba en la versión vieja sin avisar): mientras se baja la versión nueva
+// sale «Bajando la versión nueva… no cierres la app» con cuántos archivos lleva; si la página va por detrás del
+// service worker (se abrió una copia vieja), sale «Actualizar» aunque el cambio fuera antes; y en «Aa», «Buscar versión nueva».
 (function () {
   if (!("serviceWorker" in navigator)) return;
-  const habia = !!navigator.serviceWorker.controller; // la primera vez que se instala no hay que avisar de nada
-  const comprobar = () => navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+  const SW = navigator.serviceWorker, num = (v) => +String(v || "").replace(/[^0-9]/g, "") || 0;
+  const habia = !!SW.controller; // la primera vez que se instala no hay que avisar de nada
+  function banda(texto, actualizar) {
+    let b = document.getElementById("banda-version");
+    if (!b) { b = document.createElement("div"); b.id = "banda-version"; b.className = "banda-version"; b.setAttribute("role", "status"); document.body.appendChild(b); }
+    if (b.dataset.lista && !actualizar) return; // si ya pide «Actualizar», no se vuelve a «Bajando…»
+    b.innerHTML = `<span></span>${actualizar ? `<button type="button" class="btn">Actualizar</button>` : ""}`;
+    b.querySelector("span").textContent = texto;
+    if (actualizar) { b.dataset.lista = "1"; b.querySelector("button").addEventListener("click", () => location.reload()); }
+  }
+  const listo = () => banda("Hay una versión nueva.", true);
+  // Mientras se instala: pregunta al service worker nuevo cuánto lleva
+  let siguiendo = null;
+  function sigue(r) {
+    if (siguiendo || !habia) return;
+    const paso = () => {
+      const w = r.installing;
+      if (!w) { clearInterval(siguiendo); siguiendo = null; return; }
+      w.postMessage({ tipo: "progreso" });
+    };
+    banda("Bajando la versión nueva… No cierres la app.");
+    siguiendo = setInterval(paso, 1500); paso();
+  }
+  SW.addEventListener("message", (e) => {
+    const d = e.data || {};
+    if (d.tipo === "progreso" && d.total && !document.querySelector("#banda-version[data-lista]")) banda(`Bajando la versión nueva (${+d.hay} de ${+d.total})… No cierres la app.`);
+  });
+  // La página va por detrás del service worker activo: se abrió una copia vieja
+  function porDetras(r) {
+    const a = r && r.active; if (!a || !habia) return;
+    const oye = (e) => { if (!e.data || e.data.tipo !== "estado") return; SW.removeEventListener("message", oye); if (num(e.data.version) > num(window.VERSION_WEB)) listo(); };
+    SW.addEventListener("message", oye); setTimeout(() => SW.removeEventListener("message", oye), 5000);
+    a.postMessage({ tipo: "estado" });
+  }
+  const comprobar = () => SW.getRegistration().then(r => {
+    if (!r) return null;
+    if (r.installing) sigue(r);
+    return r.update().then(() => { if (r.installing) sigue(r); porDetras(r); return r; }).catch(() => { porDetras(r); return r; });
+  }).catch(() => null);
+  window.buscarVersion = comprobar;
+  SW.getRegistration().then(r => { if (r) r.addEventListener("updatefound", () => sigue(r)); }).catch(() => {});
   document.addEventListener("visibilitychange", () => { if (!document.hidden) comprobar(); });
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!habia || document.getElementById("banda-version")) return;
-    const b = document.createElement("div");
-    b.id = "banda-version"; b.className = "banda-version"; b.setAttribute("role", "status");
-    b.innerHTML = `<span>Hay una versión nueva.</span><button type="button" class="btn">Actualizar</button>`;
-    b.querySelector("button").addEventListener("click", () => location.reload());
-    document.body.appendChild(b);
+  SW.ready.then(r => porDetras(r)).catch(() => {});
+  SW.addEventListener("controllerchange", () => {
+    if (!habia) return;
+    clearInterval(siguiendo); siguiendo = null; listo();
   });
 })();
 
