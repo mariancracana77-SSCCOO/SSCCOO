@@ -42,9 +42,10 @@
   const precioTxt = (p) => Number(p) === 0 ? T("Gratis") : Number(p).toLocaleString("es-ES", { maximumFractionDigits: 2 }) + " €";
   const hace = (f) => { const d = Math.floor((Date.now() - new Date(f)) / 864e5); return d < 1 ? T("hoy") : d === 1 ? T("ayer") : T("hace {n} días", { n: d }); };
 
+  let abierto = null, vuelveA = null;
   let anuncios = [], mios = new Map(), filtro = "", busca = "", cargando = true, fallo = false, fotos = [];
 
-  function msg(t, mal) { const m = $("mer-msg"); m.textContent = t || ""; m.hidden = !t; m.className = mal ? "zc-error" : "zc-ok"; if (t) m.scrollIntoView({ block: "nearest" }); }
+  function msg(t, mal) { const m = (abierto && abierto.querySelector(".mer-ab-msg")) || $("mer-msg"); m.textContent = t || ""; m.hidden = !t; m.classList.toggle("zc-error", !!mal); m.classList.toggle("zc-ok", !mal); if (t) m.scrollIntoView({ block: "nearest" }); }
 
   async function carga() {
     cargando = true; fallo = false; pinta();
@@ -57,26 +58,66 @@
     cargando = false; pinta();
   }
 
-  function tarjeta(x) {
-    const tipo = (TIPOS.find(t => t[0] === x.tipo) || [, ""])[1], mio = mios.has(x.id);
-    const f = (x.fotos || [])[0];
-    return `<article class="panel mer-item" data-id="${+x.id}">
-      <div class="mer-foto">${f ? `<img src="${esc(urlFoto(f))}" alt="${esc(x.titulo)}" loading="lazy">` : `<svg class="icono" aria-hidden="true"><use href="#i-imagen"/></svg>`}${(x.fotos || []).length > 1 ? `<span class="mer-nfotos">${(x.fotos || []).length}</span>` : ""}</div>
-      <div class="mer-cuerpo">
-        <span class="mer-tipo ${esc(x.tipo)}">${esc(T(tipo))}</span>
-        <h3 translate="no">${esc(x.titulo)}</h3>
-        ${x.tipo === "vendo" && x.precio != null ? `<p class="mer-precio">${esc(precioTxt(x.precio))}</p>` : ""}
-        ${x.texto ? `<p class="mer-texto" translate="no">${esc(x.texto)}</p>` : ""}
-        <p class="mer-donde">${x.lugar ? `<span translate="no">${esc(x.lugar)}</span> · ` : ""}${esc(hace(x.creado))}</p>
-        ${(x.fotos || []).length > 1 ? `<div class="mer-mas-fotos">${x.fotos.slice(1).map(r => `<img src="${esc(urlFoto(r))}" alt="" loading="lazy">`).join("")}</div>` : ""}
-        <div class="mer-botones">
+  // v255 (lo pidió el padre, por Lorena): sin foto no se pone ningún dibujo, y cada anuncio se abre en grande
+  // (fotos enteras, que se pasan con el dedo, y todo el texto) al tocarlo.
+  function botones(x) {
+    const mio = mios.has(x.id);
+    return `<div class="mer-botones">
           ${x.whatsapp ? `<button type="button" class="btn zc-btn mer-wa" data-wa="${+x.id}"><svg class="icono p" aria-hidden="true"><use href="#i-whatsapp"/></svg>${esc(T("Contactar por WhatsApp"))}</button>` : ""}
           ${mio ? `<button type="button" class="btn sec" data-cerrar="${+x.id}">${esc(T(x.tipo === "vendo" ? "Ya está vendido" : "Ya no lo necesito"))}</button><button type="button" class="btn sec" data-borrar="${+x.id}">${esc(T("Borrar mi anuncio"))}</button>` : `<button type="button" class="mer-denuncia" data-denuncia="${+x.id}">${esc(T("Denunciar anuncio"))}</button>`}
         </div>
-        <div class="mer-pregunta" data-preg="${+x.id}" hidden></div>
+        <div class="mer-pregunta" data-preg="${+x.id}" hidden></div>`;
+  }
+  function datos(x, largo) {
+    const tipo = (TIPOS.find(t => t[0] === x.tipo) || [, ""])[1];
+    return `<span class="mer-tipo ${esc(x.tipo)}">${esc(T(tipo))}</span>
+        ${largo ? `<h2 id="mer-ab-tit" translate="no">${esc(x.titulo)}</h2>` : `<h3 translate="no"><button type="button" class="mer-abre" data-abre="${+x.id}">${esc(x.titulo)}</button></h3>`}
+        ${x.tipo === "vendo" && x.precio != null ? `<p class="mer-precio">${esc(precioTxt(x.precio))}</p>` : ""}
+        ${x.texto ? `<p class="mer-texto${largo ? "" : " corto"}" translate="no">${esc(x.texto)}</p>` : ""}
+        <p class="mer-donde">${x.lugar ? `<span translate="no">${esc(x.lugar)}</span> · ` : ""}${esc(hace(x.creado))}</p>`;
+  }
+  function tarjeta(x) {
+    const fs = x.fotos || [];
+    return `<article class="panel mer-item" data-id="${+x.id}">
+      ${fs.length ? `<button type="button" class="mer-foto" data-abre="${+x.id}" aria-label="${esc(T("Ver el anuncio entero"))}"><img src="${esc(urlFoto(fs[0]))}" alt="" loading="lazy">${fs.length > 1 ? `<span class="mer-nfotos">${esc(T("{n} fotos", { n: fs.length }))}</span>` : ""}</button>` : ""}
+      <div class="mer-cuerpo">
+        ${datos(x, false)}
+        <button type="button" class="mer-ver" data-abre="${+x.id}">${esc(T("Ver el anuncio entero"))}</button>
+        ${botones(x)}
       </div>
     </article>`;
   }
+
+  // ---------- Anuncio abierto en grande ----------
+  function abre(id) {
+    const x = anuncios.find(a => a.id === id); if (!x) return;
+    cierra(true);
+    const fs = x.fotos || [];
+    const c = document.createElement("div");
+    c.className = "mer-abierto"; c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true"); c.setAttribute("aria-labelledby", "mer-ab-tit");
+    c.innerHTML = `<div class="mer-ab-barra"><button type="button" class="btn sec mer-ab-cierra" data-cierra="1"><svg class="icono p" aria-hidden="true"><use href="#i-cerrar"/></svg>${esc(T("Cerrar"))}</button></div>
+      <div class="mer-ab-cont">
+        <div class="mer-ab-msg zc-ok" role="status" hidden></div>
+        ${fs.length ? `<div class="mer-ab-fotos" tabindex="0" aria-label="${esc(T("Fotos del anuncio"))}">${fs.map((r, i) => `<figure><img src="${esc(urlFoto(r))}" alt="${esc(T("Foto {n} de {t}", { n: i + 1, t: fs.length }))}">${fs.length > 1 ? `<figcaption>${esc(T("Foto {n} de {t}", { n: i + 1, t: fs.length }))}</figcaption>` : ""}</figure>`).join("")}</div>
+        ${fs.length > 1 ? `<div class="mer-ab-pasa"><button type="button" class="btn sec" data-foto="-1" aria-label="${esc(T("Foto anterior"))}"><svg class="icono p" aria-hidden="true"><use href="#i-izq"/></svg></button><p class="mer-ab-pista">${esc(T("Pasa el dedo de lado o usa las flechas para ver las otras fotos."))}</p><button type="button" class="btn sec" data-foto="1" aria-label="${esc(T("Foto siguiente"))}"><svg class="icono p" aria-hidden="true"><use href="#i-der"/></svg></button></div>` : ""}` : ""}
+        <div class="mer-cuerpo">${datos(x, true)}${botones(x)}</div>
+      </div>`;
+    c.addEventListener("click", acciones);
+    document.body.appendChild(c); document.body.classList.add("mer-abierto-on");
+    abierto = c; vuelveA = document.activeElement;
+    try { history.pushState({ merAbierto: id }, ""); } catch (e) { /* sin historial */ }
+    c.querySelector("[data-cierra]").focus();
+  }
+  function cierra(sinVolver) {
+    if (!abierto) return;
+    abierto.remove(); abierto = null; document.body.classList.remove("mer-abierto-on");
+    if (!sinVolver && history.state && history.state.merAbierto) { try { history.back(); } catch (e) { /* */ } }
+    if (vuelveA && document.contains(vuelveA)) vuelveA.focus();
+    vuelveA = null;
+  }
+  addEventListener("popstate", () => { if (abierto) { abierto.remove(); abierto = null; document.body.classList.remove("mer-abierto-on"); } });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && abierto) cierra(); });
+  addEventListener("hashchange", () => { if (abierto && location.hash !== "#mercadillo") cierra(true); });
 
   function pinta() {
     $("mer-chips").innerHTML = [["", "Todo"], ...TIPOS].map(([k, n]) => `<button type="button" class="zc-chip${filtro === k ? " activa" : ""}" data-f="${k}" aria-pressed="${filtro === k}">${esc(T(n))}</button>`).join("");
@@ -149,9 +190,13 @@
   });
 
   // ---------- Botones de cada anuncio ----------
-  function pregunta(id, html) { const p = document.querySelector(`[data-preg="${id}"]`); if (!p) return; p.innerHTML = html; p.hidden = !html; if (html) p.querySelector("button, select")?.focus(); }
-  $("mer-lista").addEventListener("click", async (e) => {
-    const t = e.target.closest("button"); if (!t) return;
+  function pregunta(id, html) { const p = (abierto || $("mer-lista")).querySelector(`[data-preg="${id}"]`); if (!p) return; p.innerHTML = html; p.hidden = !html; if (html) p.querySelector("button, select")?.focus(); }
+  async function acciones(e) {
+    const t = e.target.closest("button");
+    if (!t) { const card = e.target.closest(".mer-item"); if (card && !e.target.closest("a, .mer-pregunta") && !getSelection().toString()) abre(+card.dataset.id); return; }
+    if (t.dataset.cierra) { cierra(); return; }
+    if (t.dataset.foto) { const f = abierto && abierto.querySelector(".mer-ab-fotos"); if (f) f.scrollBy({ left: +t.dataset.foto * f.clientWidth, behavior: "smooth" }); return; }
+    if (t.dataset.abre) { abre(+t.dataset.abre); return; }
     if (t.id === "mer-reintenta") { carga(); return; }
     if (t.dataset.wa) {
       t.disabled = true;
@@ -186,11 +231,13 @@
         const { data, error } = await sb.rpc("mercadillo_cerrar", { p_id: id, p_token: token(), p_borrar: t.dataset.modo === "b" });
         if (error) throw error;
         if (data?.error) { msg(T(ERRORES[data.error] || ERRORES.red), true); return; }
+        cierra();
         msg(T(t.dataset.modo === "b" ? "Anuncio borrado." : "Anuncio quitado."));
         await carga();
       } catch (er) { msg(T(ERRORES.red), true); }
     }
-  });
+  }
+  $("mer-lista").addEventListener("click", acciones);
   $("mer-chips").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; filtro = b.dataset.f; pinta(); });
   $("mer-busca").addEventListener("input", (e) => { busca = e.target.value.trim(); pinta(); });
   let cargado = false;

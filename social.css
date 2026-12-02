@@ -100,3 +100,29 @@ html.mapa-completo #cmp-aviso { position: fixed; z-index: 2001; left: 12px; righ
 .cmp-permiso h2 { font-size: 1.15rem; margin: 0 0 8px; }
 .cmp-permiso p { margin: 0 0 10px; }
 .cmp-permiso ul { margin: 0 0 12px; padding-left: 1.2em; display: grid; gap: 6px; }
+
+/* v255: anuncio del mercadillo abierto en grande; sin foto no hay hueco ni dibujo */
+button.mer-foto { width: 100%; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.mer-nfotos { padding: 2px 10px; }
+.mer-item { cursor: pointer; }
+.mer-abre { all: unset; cursor: pointer; overflow-wrap: anywhere; }
+.mer-abre:focus-visible, .mer-ver:focus-visible, button.mer-foto:focus-visible { outline: 3px solid var(--cond-azul-ic); outline-offset: 2px; }
+.mer-texto.corto { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mer-ver { justify-self: start; background: none; border: 0; padding: 0 2px; min-height: 44px; font: inherit; font-weight: 700; color: var(--cond-azul-ic); text-decoration: underline; cursor: pointer; }
+body.mer-abierto-on { overflow: hidden; }
+.mer-abierto { position: fixed; inset: 0; z-index: 2100; display: flex; flex-direction: column; background: var(--fondo); color: var(--tinta); }
+.mer-ab-barra { display: flex; justify-content: flex-end; padding: 10px 12px; border-bottom: 1px solid var(--linea); background: var(--tarjeta); }
+.mer-ab-cont { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 0 24px; }
+.mer-ab-msg { margin: 12px 14px 0; }
+.mer-ab-fotos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #101317; height: min(62vh, 560px); }
+.mer-ab-fotos figure { flex: 0 0 100%; margin: 0; scroll-snap-align: center; position: relative; height: 100%; }
+.mer-ab-fotos img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.mer-ab-fotos figcaption { position: absolute; right: 8px; bottom: 8px; color: #fff; background: rgba(0, 0, 0, .7); border-radius: 999px; font-size: .9rem; font-weight: 700; padding: 2px 10px; }
+.mer-ab-pasa { display: flex; align-items: center; gap: 10px; padding: 8px 14px 0; }
+.mer-ab-pasa .btn { flex: 0 0 auto; width: 48px; min-height: 48px; padding: 0; display: grid; place-items: center; }
+.mer-ab-pista { flex: 1; margin: 0; color: var(--suave); font-size: .9rem; text-align: center; }
+.mer-abierto .mer-cuerpo { padding: 14px 16px; }
+.mer-abierto h2 { margin: 0; font-size: 1.4rem; overflow-wrap: anywhere; }
+/* v255: la foto de la tarjeta no se sale de su hueco (antes tapaba el tipo, el título y el precio) */
+.mer-foto { overflow: hidden; }
+.mer-foto img { position: absolute; inset: 0; }

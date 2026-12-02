@@ -77,6 +77,12 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 256: el «Mercadillo de compañeros» se ve mejor y cada anuncio se abre
+Lo pidió el padre, por Lorena (2/12/2026).
+- La foto de cada tarjeta ya no tapa el tipo, el título ni el precio (se salía de su hueco).
+- Si un anuncio no tiene foto, ya no sale el dibujo gris de «imagen»: la tarjeta empieza por el texto.
+- Cada anuncio se abre en grande al tocarlo («Ver el anuncio entero»): fotos enteras, sin recortar, que se pasan con el dedo o con flechas, y todo el texto, precio, lugar y botones. Se cierra con «Cerrar», Atrás o Esc.
+
 ## Versión 255: «Compañeros cerca» con ubicación exacta opcional y sin límites
 - Petición 79 del padre (permiso de Lorena): casilla «Compartir mi ubicación exacta», apagada por defecto; quien la marca se ve como un punto exacto en vez de una zona de 5 km. El mapa acerca hasta las calles (zoom 18).
 - Sin límites (Lorena): ya no hay tope de veces al encender la luz, ni de 500 luces, y el aviso de luz nueva sale a cualquier distancia. Servidor: columna `precisa` en `companeros_luces` y `companeros_poner` con `p_precisa` (copias en `privado.respaldo_funciones`).
