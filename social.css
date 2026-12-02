@@ -77,3 +77,26 @@
 :root[data-theme="dark"] { --soc-regalo: #4cc38a; --soc-cambio: #ffb454; --soc-busco: #c4a3f5; --soc-vendo: #a9b6ff; }
 .cmp-mapa .leaflet-bar a { background: #fff; color: #1b1b1b; }
 #v-mercadillo .btn, #v-companeros .btn { gap: 8px; }
+
+/* v253: mapa de «Compañeros cerca» a pantalla completa (.completa ocupa toda la ventana y tapa la barra de la web;
+   si el navegador deja, además pantalla completa de verdad), con «Salir» grande siempre a la vista. */
+.cmp-grande-btn { width: 100%; justify-content: center; margin: 0 0 10px; }
+.cmp-zona-mapa { margin: 0 0 6px; }
+.cmp-barra-g, .cmp-lista-g { display: none; }
+.cmp-zona-mapa.completa { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; background: var(--soc-mapa); margin: 0;
+  height: 100vh; height: 100dvh; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.cmp-zona-mapa.completa .cmp-mapa { flex: 1 1 auto; height: auto; max-height: none; min-height: 0; margin: 0; border: 0; border-radius: 0; }
+.cmp-zona-mapa.completa .cmp-barra-g { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: var(--soc-mapa); color: #fff; }
+.cmp-salir { min-height: 52px; font-size: 1.15rem; padding: 8px 22px; background: #AB1012; border-color: #fff; color: #fff; }
+.cmp-cuenta-g { flex: 1 1 8em; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.cmp-apaga-g { min-height: 48px; background: #fff; color: #1b1b1b; border-color: #fff; }
+.cmp-zona-mapa.completa .cmp-lista-g { display: block; max-height: 45vh; max-height: 45dvh; overflow: auto; background: var(--fondo); color: var(--tinta); border-top: 3px solid var(--soc-luz); }
+.cmp-lista-g summary { cursor: pointer; font-weight: 700; padding: 12px 14px; min-height: 48px; box-sizing: border-box; }
+.cmp-lista-g > div { padding: 0 12px 12px; }
+html.mapa-completo #cmp-aviso { position: fixed; z-index: 2001; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 76px); margin: 0; }
+.cmp-zona-mapa:fullscreen { width: 100%; height: 100%; }
+/* Permiso de ubicación explicado */
+.cmp-permiso { border-left: 6px solid var(--soc-luz-yo); margin: 0 0 14px; }
+.cmp-permiso h2 { font-size: 1.15rem; margin: 0 0 8px; }
+.cmp-permiso p { margin: 0 0 10px; }
+.cmp-permiso ul { margin: 0 0 12px; padding-left: 1.2em; display: grid; gap: 6px; }

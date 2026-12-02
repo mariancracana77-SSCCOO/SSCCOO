@@ -170,7 +170,7 @@
     if (n === "companeros_ver") {
       const yo = SOC.luces[p.p_token];
       if (!yo || (yo.hasta || yo.t + 5 * 60000) <= Date.now()) return ok({ error: "apagada" });
-      const otros = [{ id: "a1", apodo: "Lobo", pais: "RO", marca: "DAF", lat: yo.lat + 0.09, lon: yo.lon + 0.045, km: 11, min: 1 }, { id: "a2", apodo: "Paco", pais: "ES", marca: "", lat: yo.lat - 0.045, lon: yo.lon, km: 5, min: 3 }];
+      const otros = [{ id: "a1", apodo: "Lobo", pais: "RO", marca: "DAF", lat: yo.lat + 0.09, lon: yo.lon + 0.045, km: 11, min: 1 }, { id: "a2", apodo: "Paco", pais: "ES", marca: "", lat: yo.lat - 0.045, lon: yo.lon, km: 5, min: 3 }, { id: "a3", apodo: "Hans", pais: "DE", marca: "MAN", lat: yo.lat + 6.3, lon: yo.lon + 6.8, km: 905, min: 2 }];
       return ok({ ok: true, yo: { lat: yo.lat, lon: yo.lon }, otros: window.__SOC_SOLO ? [] : otros });
     }
     if (n === "companeros_cuantas") return ok(Object.keys(SOC.luces).length);

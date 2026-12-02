@@ -8,6 +8,10 @@
 // padre en el panel; sin historial: solo la última luz, que desaparece a los 5 minutos sin actualizar y al apagar.
 // v252 (petición 78): se puede elegir un tiempo (15/30/60/120 min) en el que la luz sigue aunque se cierre la página;
 // lo fija el servidor al encender (columna hasta) y no se alarga. Sin tiempo, como antes.
+// v253 (lo pidió Lorena con su padre): al encender, el mapa se abre a pantalla completa (requestFullscreen si hay; si no,
+// .completa ocupa toda la ventana) con «Salir» siempre a la vista; Atrás (una entrada en el historial) y Esc salen. El
+// permiso de ubicación se explica en la página antes de que lo pida el navegador, y si se deniega se dice cómo activarlo.
+// Sin límite de distancia: se ven todas las luces del mismo código (el servidor da como mucho 500, por distancia).
 // El aviso «X ha encendido su luz» sale en esta página (sin coordenadas), no como notificación al móvil.
 // En el móvil solo se guarda «ccoo-companeros» {token, apodo, pais, marca, codigo, acepto, tiempo, hasta}.
 (function () {
@@ -46,7 +50,7 @@
 
   const conTiempo = () => !!g.hasta && g.hasta > Date.now();
   const hora = (ms) => new Date(ms).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
-  let encendida = false, reloj = null, vistos = null, LEAF = null, MAPA = null, ultimos = [];
+  let encendida = false, reloj = null, vistos = null, LEAF = null, MAPA = null, ultimos = [], datos = false, grande = false;
 
   function msg(t, mal) { const m = $("cmp-msg"); m.textContent = t || ""; m.hidden = !t; m.className = mal ? "zc-error" : "zc-ok"; }
   function aviso(t) {
@@ -64,16 +68,26 @@
       : conTiempo() ? T("Tu luz está encendida hasta las {h}, aunque cierres la página. Luego se apaga sola.", { h: hora(g.hasta) })
       : T("Tu luz está encendida. Se apaga sola si cierras la página o pasan 5 minutos sin actualizarse.");
     $("cmp-tiempo").disabled = encendida;
+    $("cmp-grande").hidden = !encendida || grande;
+    $("cmp-solo-abierta").hidden = !encendida;
+    $("cmp-zona-mapa").hidden = !encendida;
     $("v-companeros").classList.toggle("cmp-on", encendida);
     lista();
   }
 
+  function cuenta() {
+    if (!datos) return T("Buscando dónde estás…");
+    if (!ultimos.length) return T("Ningún compañero con la luz encendida");
+    return T(ultimos.length === 1 ? "1 compañero con la luz encendida" : "{n} compañeros con la luz encendida", { n: ultimos.length });
+  }
   function lista() {
-    const l = $("cmp-lista");
-    if (!encendida) { l.innerHTML = ""; return; }
-    l.innerHTML = ultimos.length
-      ? `<h2>${esc(T(ultimos.length === 1 ? "1 compañero a menos de 100 km" : "{n} compañeros a menos de 100 km", { n: ultimos.length }))}</h2><ul class="cmp-ul">` + ultimos.map(o => `<li><span class="cmp-luz" aria-hidden="true"></span><span><b translate="no">${esc(o.apodo)}</b>${o.pais ? ` <span class="cmp-pais" translate="no">${esc(o.pais)}</span>` : ""}${o.marca ? ` <span class="cmp-marca" translate="no">${esc(o.marca)}</span>` : ""}<small>${esc(T("a unos {km} km", { km: Math.max(5, o.km) }))} · ${esc(o.min < 1 ? T("ahora") : T("hace {n} min", { n: o.min }))}</small></span></li>`).join("") + "</ul>"
-      : `<p class="zc-pista">${esc(T("Ahora no hay ningún compañero con la luz encendida a menos de 100 km."))}</p>`;
+    const l = $("cmp-lista"), lg = $("cmp-lista-g");
+    $("cmp-cuenta-g").textContent = encendida ? cuenta() : "";
+    if (!encendida) { l.innerHTML = ""; lg.innerHTML = ""; return; }
+    const html = !datos ? "" : ultimos.length
+      ? `<h2>${esc(cuenta())}</h2><ul class="cmp-ul">` + ultimos.map(o => `<li><span class="cmp-luz" aria-hidden="true"></span><span><b translate="no">${esc(o.apodo)}</b>${o.pais ? ` <span class="cmp-pais" translate="no">${esc(o.pais)}</span>` : ""}${o.marca ? ` <span class="cmp-marca" translate="no">${esc(o.marca)}</span>` : ""}<small>${esc(T("a unos {km} km", { km: Math.max(5, o.km) }))} · ${esc(o.min < 1 ? T("ahora") : T("hace {n} min", { n: o.min }))}</small></span></li>`).join("") + "</ul>"
+      : `<p class="zc-pista">${esc(T("Ahora no hay ningún compañero con la luz encendida."))}</p>`;
+    l.innerHTML = html; lg.innerHTML = html;
   }
 
   function cargaLeaflet() {
@@ -89,14 +103,18 @@
   }
   async function mapa(yo) {
     let L; try { L = await cargaLeaflet(); } catch (e) { $("cmp-mapa-msg").textContent = T("No se ha podido cargar el mapa. La lista de abajo sí funciona."); $("cmp-mapa-msg").hidden = false; return; }
-    $("cmp-mapa").hidden = false;
     if (!MAPA) {
       const tactil = L.Browser.mobile || "ontouchstart" in window;
-      const m = L.map($("cmp-mapa"), { zoomControl: true, dragging: !tactil, tap: true, maxZoom: 11, minZoom: 4 });
+      const m = L.map($("cmp-mapa"), { zoomControl: true, dragging: !tactil || grande, tap: true, maxZoom: 11, minZoom: 3 });
       m.attributionControl.setPrefix(false);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 11, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(m);
-      MAPA = { m, capa: L.layerGroup().addTo(m) };
+      MAPA = { m, capa: L.layerGroup().addTo(m), tactil, centrado: false };
       m.setView([yo.lat, yo.lon], 8);
+    }
+    // La primera vez, que se vean todas las luces (sin alejarse más de lo necesario)
+    if (!MAPA.centrado) {
+      MAPA.centrado = true;
+      if (ultimos.length) MAPA.m.fitBounds([[yo.lat, yo.lon], ...ultimos.map(o => [o.lat, o.lon])], { padding: [40, 40], maxZoom: 9 });
     }
     const luz = (cls, titulo) => L.divIcon({ className: "cmp-pin-w", html: `<span class="cmp-pin ${cls}" title="${esc(titulo)}"></span>`, iconSize: [22, 22], iconAnchor: [11, 11] });
     MAPA.capa.clearLayers();
@@ -113,13 +131,19 @@
 
   const posicion = () => new Promise((ok, mal) => {
     if (!navigator.geolocation) { mal(new Error("posicion")); return; }
-    navigator.geolocation.getCurrentPosition((p) => ok(p.coords), () => mal(new Error("posicion")), { enableHighAccuracy: false, maximumAge: 120000, timeout: 20000 });
+    navigator.geolocation.getCurrentPosition((p) => ok(p.coords), (e) => { const x = new Error("posicion"); x.code = e && e.code; mal(x); }, { enableHighAccuracy: false, maximumAge: 120000, timeout: 20000 });
   });
 
   async function ronda() {
     if (!encendida) return;
     if (g.hasta && g.hasta <= Date.now()) { apaga(true); msg(T("Se ha acabado el tiempo que elegiste: tu luz se ha apagado.")); return; }
-    let c; try { c = await posicion(); } catch (e) { msg(T("No se ha podido saber dónde estás. Dale permiso de ubicación a esta web en el móvil."), true); if (!conTiempo()) apaga(false); return; }
+    let c; try { c = await posicion(); } catch (e) {
+      if (e.code === 1) { apaga(true); $("cmp-denegado").hidden = false; $("cmp-denegado").scrollIntoView({ block: "center" }); msg(T("Esta web no tiene permiso para saber dónde estás. Mira cómo activarlo aquí abajo."), true); return; }
+      // GPS apagado (2) o tarda (3): se dice claro y se vuelve a intentar en la siguiente vuelta (cada minuto)
+      msg(T(e.code === 3 ? "Está tardando en encontrar dónde estás. Mira que la ubicación (GPS) del móvil esté encendida; lo vuelvo a intentar en un minuto." : "No se encuentra tu posición: mira que la ubicación (GPS) del móvil esté encendida. Lo vuelvo a intentar en un minuto."), true);
+      if (!datos) $("cmp-cuenta-g").textContent = T("Sin ubicación: mira que el GPS esté encendido");
+      return;
+    }
     try {
       const { data: r1, error: e1 } = await sb.rpc("companeros_poner", { p_token: token(), p_codigo: g.codigo || "", p_apodo: g.apodo || "", p_pais: g.pais || "", p_marca: g.marca || "", p_lat: c.latitude, p_lon: c.longitude, ...(g.tiempo ? { p_minutos: +g.tiempo } : {}) });
       if (e1) throw e1;
@@ -131,8 +155,8 @@
       ultimos = r2.otros || [];
       // Aviso dentro de la página cuando aparece alguien nuevo (no la primera vez)
       const ids = new Set(ultimos.map(o => o.id));
-      if (vistos) for (const o of ultimos) if (!vistos.has(o.id)) aviso(T("{a} ha encendido su luz cerca de ti", { a: o.apodo }));
-      vistos = ids;
+      if (vistos) for (const o of ultimos) if (!vistos.has(o.id) && o.km <= 100) aviso(T("{a} ha encendido su luz cerca de ti", { a: o.apodo }));
+      vistos = ids; datos = true;
       msg("");
       lista();
       mapa(r2.yo);
@@ -144,18 +168,56 @@
     if (ap.length < 2 || ap.length > 20) { msg(T(ERRORES.apodo), true); $("cmp-apodo").focus(); return; }
     if (!g.acepto && !$("cmp-acepto").checked) { msg(T("Para encender tu luz tienes que marcar que lo has leído y aceptas."), true); $("cmp-acepto").focus(); return; }
     if (!$("cmp-codigo").value.trim()) { msg(T("Escribe el código del grupo."), true); $("cmp-codigo").focus(); return; }
-    g.tiempo = $("cmp-tiempo").value; g.hasta = g.tiempo ? Date.now() + g.tiempo * 60000 : null;
     g.apodo = ap; g.pais = $("cmp-pais").value; g.marca = $("cmp-marca").value.trim().slice(0, 20); g.codigo = $("cmp-codigo").value.trim(); g.acepto = true; guarda();
-    encendida = true; vistos = null; pinta();
+    if (!navigator.geolocation) { msg(T("Este móvil o navegador no deja saber dónde estás."), true); return; }
+    $("cmp-denegado").hidden = true;
+    // Antes de que el navegador pregunte, se explica en la página (si ya tiene permiso, se enciende sin más)
+    const pregunta = () => { $("cmp-permiso").hidden = false; $("cmp-permiso").scrollIntoView({ block: "center" }); $("cmp-permitir").focus(); };
+    if (!navigator.permissions?.query) { pregunta(); return; }
+    navigator.permissions.query({ name: "geolocation" }).then((r) => {
+      if (r.state === "granted") arranca();
+      else if (r.state === "denied") { $("cmp-denegado").hidden = false; $("cmp-denegado").scrollIntoView({ block: "center" }); }
+      else pregunta();
+    }, pregunta);
+  }
+  function arranca() {
+    $("cmp-permiso").hidden = true; $("cmp-denegado").hidden = true;
+    g.tiempo = $("cmp-tiempo").value; g.hasta = g.tiempo ? Date.now() + g.tiempo * 60000 : null; guarda();
+    encendida = true; vistos = null; datos = false; ultimos = []; pinta();
     msg(T("Buscando dónde estás…"));
+    abreGrande();
     ronda();
     clearInterval(reloj); reloj = setInterval(ronda, 60000);
   }
+
+  // Pantalla completa: la caja del mapa pasa a .completa (toda la ventana, por encima de todo) y, si el navegador
+  // deja, además a pantalla completa de verdad. Una entrada en el historial para que Atrás salga del mapa y no de la página.
+  function ajusta() { if (MAPA) setTimeout(() => MAPA.m.invalidateSize(), 120); }
+  function abreGrande() {
+    if (grande) return;
+    const z = $("cmp-zona-mapa"); z.hidden = false;
+    grande = true; z.classList.add("completa"); document.documentElement.classList.add("mapa-completo");
+    if (MAPA && MAPA.tactil) MAPA.m.dragging.enable();
+    try { history.pushState({ cmpGrande: true }, ""); } catch (e) { /* sin historial */ }
+    // Si mientras el navegador se pone a pantalla completa ya se ha cerrado el mapa (p. ej. código malo), se sale enseguida
+    if (z.requestFullscreen && document.fullscreenEnabled) z.requestFullscreen({ navigationUI: "hide" }).then(() => { if (!grande && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }, () => { /* se queda a toda la ventana */ });
+    pinta(); ajusta(); $("cmp-salir").focus();
+  }
+  function cierraGrande(desdeAtras) {
+    if (!grande) return;
+    grande = false;
+    const z = $("cmp-zona-mapa"); z.classList.remove("completa"); document.documentElement.classList.remove("mapa-completo");
+    if (MAPA && MAPA.tactil) MAPA.m.dragging.disable();
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    if (!desdeAtras && history.state && history.state.cmpGrande) { try { history.back(); } catch (e) { /* */ } }
+    pinta(); ajusta();
+    if (encendida) $("cmp-grande").focus();
+  }
   async function apaga(quitar) {
-    encendida = false; clearInterval(reloj); reloj = null; ultimos = []; vistos = null;
+    if (grande) cierraGrande(false);
+    encendida = false; clearInterval(reloj); reloj = null; ultimos = []; vistos = null; datos = false;
     if (quitar !== false && g.hasta) { g.hasta = null; guarda(); }
     if (MAPA) { MAPA.capa.clearLayers(); }
-    $("cmp-mapa").hidden = true;
     pinta();
     if (quitar !== false && g.token) { try { await sb.rpc("companeros_quitar", { p_token: g.token }); } catch (e) { /* caduca sola a los 5 min */ } }
   }
@@ -163,6 +225,19 @@
   $("cmp-tiempo").value = g.tiempo || "";
   $("cmp-apodo").value = g.apodo || ""; $("cmp-marca").value = g.marca || ""; $("cmp-codigo").value = g.codigo || "";
   $("cmp-boton").addEventListener("click", () => { if (encendida) { apaga(true); msg(T("Luz apagada. Ya no te ve nadie.")); } else enciende(); });
+  $("cmp-permitir").addEventListener("click", arranca);
+  $("cmp-ahora-no").addEventListener("click", () => { $("cmp-permiso").hidden = true; msg(T("Tu luz sigue apagada. Nadie te ve.")); });
+  $("cmp-reintenta").addEventListener("click", arranca);
+  $("cmp-denegado-cierra").addEventListener("click", () => { $("cmp-denegado").hidden = true; });
+  $("cmp-grande").addEventListener("click", abreGrande);
+  $("cmp-salir").addEventListener("click", () => cierraGrande(false));
+  $("cmp-apaga-g").addEventListener("click", () => { apaga(true); msg(T("Luz apagada. Ya no te ve nadie.")); });
+  addEventListener("popstate", () => { if (grande) cierraGrande(true); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && grande) cierraGrande(false); });
+  // Si el móvil sale de la pantalla completa por su cuenta (gesto o botón Atrás del sistema), se sale también del mapa grande
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && grande) cierraGrande(false); });
+  addEventListener("resize", ajusta);
+  addEventListener("orientationchange", ajusta);
   // Retirar el permiso: apaga, borra lo del servidor y lo guardado en el móvil (confirmación en la página)
   $("cmp-retirar").addEventListener("click", () => { $("cmp-confirma").hidden = false; $("cmp-confirma-si").focus(); });
   $("cmp-confirma-no").addEventListener("click", () => { $("cmp-confirma").hidden = true; });
@@ -176,6 +251,7 @@
   // Al salir de la página o de la herramienta, la luz se apaga (si eligió un tiempo, sigue hasta que se acabe)
   addEventListener("pagehide", () => { if (encendida && g.token && !conTiempo()) sb.rpc("companeros_quitar", { p_token: g.token }).then(() => {}, () => {}); });
   addEventListener("hashchange", () => {
+    if (location.hash !== "#companeros" && grande) cierraGrande(true);
     if (!encendida) return;
     if (location.hash === "#companeros") return;
     if (conTiempo()) { clearInterval(reloj); reloj = null; } else apaga(true);

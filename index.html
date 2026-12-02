@@ -26,11 +26,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="fuentes.css?v=252">
-<script src="lectura.js?v=252"></script>
-<link rel="stylesheet" href="styles.css?v=252">
-<link rel="stylesheet" href="social.css?v=252">
-<link rel="stylesheet" href="web-pc.css?v=252" media="(min-width: 1000px) and (display-mode: browser)">
+<link rel="stylesheet" href="fuentes.css?v=253">
+<script src="lectura.js?v=253"></script>
+<link rel="stylesheet" href="styles.css?v=253">
+<link rel="stylesheet" href="social.css?v=253">
+<link rel="stylesheet" href="web-pc.css?v=253" media="(min-width: 1000px) and (display-mode: browser)">
 </head>
 <body class="publica">
 
@@ -997,10 +997,10 @@
     </div>
     <p class="aviso-oficial"><svg class="icono p" aria-hidden="true"><use href="#i-alerta"/></svg><span>Los resultados se redondean a dos decimales. Para la presión de los neumáticos, manda lo que diga el fabricante.</span></p>
   </section>
-  <!-- COMPAÑEROS CERCA (Zona Conductores, petición 75 del panel, v250; permiso de Lorena 1/12/2026). Módulo separable: companeros.js + social.css + funciones companeros_* de Supabase. Apagado por defecto, apodo, zona de unos 5 km, solo con el código del grupo, se apaga a los 5 min o, si se elige (v252), a los 15/30/60/120 min aunque se cierre -->
+  <!-- COMPAÑEROS CERCA (Zona Conductores, petición 75 del panel, v250; permiso de Lorena 1/12/2026). Módulo separable: companeros.js + social.css + funciones companeros_* de Supabase. Apagado por defecto, apodo, zona de unos 5 km, solo con el código del grupo, se apaga a los 5 min o, si se elige (v252), a los 15/30/60/120 min aunque se cierre. v253: mapa a pantalla completa, permiso explicado, todas las luces sin límite de distancia -->
   <section class="vista zc-herr soc-herr" id="v-companeros">
     <h1 class="titulo-vista">Compañeros cerca</h1>
-    <p class="intro-vista">Enciende tu luz en el mapa y mira qué compañeros tienes a menos de 100 km. Solo te ven los que también tienen su luz encendida.</p>
+    <p class="intro-vista">Enciende tu luz en el mapa y mira dónde están los compañeros que tienen su luz encendida, estén donde estén. Solo te ven los que también tienen su luz encendida.</p>
     <div class="zc-aviso"><b>Nunca se ve dónde estás exactamente:</b> solo una zona de unos 5 km. Se ve tu apodo, nunca tu nombre. Tu luz desaparece cuando la apagas, a los 5 minutos sin actualizarse o, si eliges un tiempo, cuando se acaba. No se guarda por dónde has pasado.</div>
     <div class="panel zc-caja cmp-caja">
       <label for="cmp-apodo">Tu apodo (no pongas tu nombre y apellidos)</label>
@@ -1027,10 +1027,38 @@
       <button type="button" class="btn zc-btn cmp-boton" id="cmp-boton">Encender mi luz</button>
       <p class="cmp-estado" id="cmp-estado" role="status"></p>
     </div>
+    <!-- v253: permiso de ubicación explicado antes de que lo pida el navegador, y qué hacer si se deniega -->
+    <div class="panel cmp-permiso" id="cmp-permiso" role="dialog" aria-labelledby="cmp-permiso-t" hidden>
+      <h2 id="cmp-permiso-t">Necesitamos tu ubicación</h2>
+      <p>Para encender tu luz, el móvil te va a preguntar si esta web puede saber dónde estás. Solo se usa una zona de unos 5 km, nunca tu posición exacta, y no se guarda por dónde has pasado.</p>
+      <p>Tu zona solo se actualiza mientras esta página está abierta.</p>
+      <div class="mer-preg-bot"><button type="button" class="btn" id="cmp-permitir">Permitir</button><button type="button" class="btn sec" id="cmp-ahora-no">Ahora no</button></div>
+    </div>
+    <div class="panel cmp-permiso" id="cmp-denegado" role="alert" hidden>
+      <h2>La ubicación está desactivada para esta web</h2>
+      <p>Para encender tu luz hay que permitirla:</p>
+      <ul>
+        <li><b>Android (Chrome):</b> toca el candado o el icono de ajustes que hay junto a la dirección de la web, entra en «Permisos» o «Configuración del sitio» y pon «Ubicación: Permitir». Si usas la app instalada: Ajustes del móvil, Aplicaciones, Chrome, Permisos, Ubicación.</li>
+        <li><b>iPhone:</b> Ajustes, Privacidad y seguridad, Localización: que esté activada y que Safari (o tu navegador) esté en «Mientras se usa». En Safari, también «aA», Ajustes del sitio web, Ubicación: Permitir.</li>
+        <li>Mira también que la ubicación (GPS) del móvil esté encendida.</li>
+      </ul>
+      <div class="mer-preg-bot"><button type="button" class="btn" id="cmp-reintenta">Volver a intentar</button><button type="button" class="btn sec" id="cmp-denegado-cierra">Cerrar</button></div>
+    </div>
     <div id="cmp-msg" class="zc-ok" role="status" hidden></div>
     <div id="cmp-aviso" class="cmp-aviso" role="status" aria-live="polite" hidden></div>
     <p class="zc-pista" id="cmp-mapa-msg" hidden></p>
-    <div class="cmp-mapa" id="cmp-mapa" hidden></div>
+    <!-- v253: mapa a pantalla completa (.completa), con «Salir» siempre a la vista; Atrás y Esc también salen -->
+    <button type="button" class="btn zc-btn cmp-grande-btn" id="cmp-grande" hidden>Ver a pantalla completa</button>
+    <div class="cmp-zona-mapa" id="cmp-zona-mapa" hidden>
+      <div class="cmp-barra-g">
+        <button type="button" class="btn cmp-salir" id="cmp-salir">Salir</button>
+        <span class="cmp-cuenta-g" id="cmp-cuenta-g" role="status"></span>
+        <button type="button" class="btn sec cmp-apaga-g" id="cmp-apaga-g">Apagar mi luz</button>
+      </div>
+      <div class="cmp-mapa" id="cmp-mapa"></div>
+      <details class="cmp-lista-g" id="cmp-lista-g-caja"><summary>Ver la lista</summary><div id="cmp-lista-g"></div></details>
+    </div>
+    <p class="zc-pista" id="cmp-solo-abierta" hidden>Tu zona solo se actualiza mientras esta página está abierta.</p>
     <div id="cmp-lista" class="cmp-lista"></div>
     <button type="button" class="btn sec cmp-retirar" id="cmp-retirar" hidden>Retirar mi permiso y borrar todo lo mío</button>
     <div class="panel cmp-confirma" id="cmp-confirma" hidden>
@@ -1416,40 +1444,40 @@
 <div class="barra-acciones" id="barra-acciones"></div>
 <button class="arriba-btn" id="arriba" type="button" aria-label="Volver arriba" title="Volver arriba"><svg class="arriba-aro" viewBox="0 0 52 52" aria-hidden="true"><circle class="aro-fondo" cx="26" cy="26" r="23"/><circle class="aro-prog" cx="26" cy="26" r="23" pathLength="100"/></svg><span data-i="arriba"></span></button>
 
-<script src="lib/supabase.js?v=252"></script>
-<script src="iconos.js?v=252"></script>
-<script src="config.js?v=252"></script>
-<script src="render.js?v=252"></script>
-<script src="app.js?v=252"></script>
-<script src="descansos.js?v=252"></script>
-<script src="ganancias.js?v=252"></script>
-<script src="ciudades.js?v=252"></script>
-<script src="aparcar.js?v=252"></script>
-<script src="zona-idioma.js?v=252"></script>
-<script src="convenio-girona.js?v=252"></script>
-<script src="finiquito.js?v=252"></script>
-<script src="adr.js?v=252"></script>
-<script src="hora.js?v=252"></script>
-<script src="nomina-lector.js?v=252"></script>
-<script src="jubilacion.js?v=252"></script>
-<script src="baja.js?v=252"></script>
-<script src="nomina.js?v=252"></script>
-<script src="tapar.js?v=252"></script>
-<script src="diccionario.js?v=252"></script>
-<script src="carga.js?v=252"></script>
-<script src="ejes.js?v=252"></script>
-<script src="multas.js?v=252"></script>
-<script src="sobresale.js?v=252"></script>
-<script src="conversor.js?v=252"></script>
-<script src="muelles.js?v=252"></script>
-<script src="ferry.js?v=252"></script>
-<script src="testigos-iconos.js?v=252"></script>
-<script src="testigos.js?v=252"></script>
-<script src="galibos-datos.js?v=252"></script>
-<script src="galibos.js?v=252"></script>
-<script src="companeros.js?v=252"></script>
-<script src="mercadillo.js?v=252"></script>
-<script src="mudanza.js?v=252"></script>
-<script src="web-pc.js?v=252"></script>
+<script src="lib/supabase.js?v=253"></script>
+<script src="iconos.js?v=253"></script>
+<script src="config.js?v=253"></script>
+<script src="render.js?v=253"></script>
+<script src="app.js?v=253"></script>
+<script src="descansos.js?v=253"></script>
+<script src="ganancias.js?v=253"></script>
+<script src="ciudades.js?v=253"></script>
+<script src="aparcar.js?v=253"></script>
+<script src="zona-idioma.js?v=253"></script>
+<script src="convenio-girona.js?v=253"></script>
+<script src="finiquito.js?v=253"></script>
+<script src="adr.js?v=253"></script>
+<script src="hora.js?v=253"></script>
+<script src="nomina-lector.js?v=253"></script>
+<script src="jubilacion.js?v=253"></script>
+<script src="baja.js?v=253"></script>
+<script src="nomina.js?v=253"></script>
+<script src="tapar.js?v=253"></script>
+<script src="diccionario.js?v=253"></script>
+<script src="carga.js?v=253"></script>
+<script src="ejes.js?v=253"></script>
+<script src="multas.js?v=253"></script>
+<script src="sobresale.js?v=253"></script>
+<script src="conversor.js?v=253"></script>
+<script src="muelles.js?v=253"></script>
+<script src="ferry.js?v=253"></script>
+<script src="testigos-iconos.js?v=253"></script>
+<script src="testigos.js?v=253"></script>
+<script src="galibos-datos.js?v=253"></script>
+<script src="galibos.js?v=253"></script>
+<script src="companeros.js?v=253"></script>
+<script src="mercadillo.js?v=253"></script>
+<script src="mudanza.js?v=253"></script>
+<script src="web-pc.js?v=253"></script>
 </body>
 </html>

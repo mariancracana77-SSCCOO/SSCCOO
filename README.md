@@ -77,6 +77,12 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 253: «Compañeros cerca» a pantalla completa, permiso explicado y todas las luces
+Lo pidió Lorena con su padre (1 y 2/12/2026).
+- **Pantalla completa**: al encender la luz, el mapa ocupa toda la pantalla (si el navegador deja, pantalla completa de verdad; si no, toda la ventana, tapando la barra de la web). Arriba, «Salir» grande, cuántos compañeros hay y «Apagar mi luz»; abajo, «Ver la lista». Atrás y Esc salen; se adapta al girar el móvil. «Ver a pantalla completa» lo vuelve a abrir.
+- **Permiso de ubicación**: antes de que pregunte el navegador se explica en la página («Permitir» / «Ahora no»); si está denegado, cómo activarlo en Android e iPhone y «Volver a intentar»; si el GPS está apagado o tarda, se dice claro. Aviso de que la zona solo se actualiza con la página abierta.
+- **Todas las luces**: sin límite de 100 km; se ven todas las del mismo código (como mucho 500), por distancia. El aviso «X ha encendido su luz» solo para los de menos de 100 km. Base de datos en `herramientas/sql/companeros-todas-v253.sql`.
+
 ## Versión 252: menos riesgos en «Compañeros cerca» y el «Mercadillo de compañeros», tiempo de la luz y carro de la compra
 Lo pidió Lorena («Soluciona el tema de los riesgos»). Base de datos en `herramientas/sql/social-riesgos-v252.sql` (solo añade o cambia funciones de este módulo).
 - **Adivinar el código del grupo**: 5 fallos por móvil al día; con más de 100 fallos en un día, solo siguen los que ya tenían la luz encendida. El panel avisa si hoy hay 20 fallos o más («cámbialo»).
