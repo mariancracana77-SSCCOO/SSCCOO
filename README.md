@@ -77,6 +77,11 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 258: compartir un anuncio del Mercadillo por WhatsApp
+Lo pidió el padre, por Lorena (2/12/2026).
+- Al abrir un anuncio sale «Compartir por WhatsApp»: manda el título, si vende, regala, cambia o busca, el precio, el sitio y un enlace que abre ese mismo anuncio en derechoenruta.app. Nunca va el teléfono de quien lo puso.
+- El enlace es `#anuncio-<número>`; si el anuncio ya no está, la web lo dice.
+
 ## Versión 257: el padre elige cuántos anuncios pone cada móvil en el Mercadillo
 Lo pidió el padre, por Lorena (2/12/2026; permiso de Lorena para el servidor).
 - Panel, «Compañeros y mercadillo»: «Anuncios que puede poner cada móvil al día» y «… a la vez», con «Sin límite». Al empezar, 3 y 10, como antes.

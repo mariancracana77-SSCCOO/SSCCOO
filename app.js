@@ -30,10 +30,11 @@ function irA() {
     return irA();
   }
   const h = location.hash.slice(1), avisoDirecto = /^aviso-\d+$/.test(h) ? h : null;
+  const aAnuncio = /^anuncio-\d+$/.test(h); // v258: enlace a un anuncio del mercadillo (lo abre mercadillo.js)
   const legal = h === "aviso-legal" || h === "privacidad" ? h : null, aDelegados = h === "delegados", aBuzon = h === "buzon", aEncuesta = /^encuesta-\d+$/.test(h) ? h : null;
   const ap = /^ap-[a-z0-9-]+$/.test(h) ? h.slice(3) : null;
   if (ap && ap !== estado.ap) { estado.ap = ap; estado.fechas.ap = {}; if ($("buscar-ap")) $("buscar-ap").value = ""; }
-  const v = avisoDirecto ? "avisos" : legal ? "legal" : aDelegados ? "info" : aBuzon ? "preguntas" : ap ? "apartado" : (VISTAS.includes(h) ? h : "inicio");
+  const v = aAnuncio ? "mercadillo" : avisoDirecto ? "avisos" : legal ? "legal" : aDelegados ? "info" : aBuzon ? "preguntas" : ap ? "apartado" : (VISTAS.includes(h) ? h : "inicio");
   if (ap) pintaApartado();
   if (aDelegados) setTimeout(() => ($("lista-delegados").children.length ? $("tit-delegados") : $("txt-contacto"))?.scrollIntoView({ block: "start" }), 50);
   if (legal) setTimeout(() => $("leg-" + legal)?.scrollIntoView({ block: "start" }), 50);

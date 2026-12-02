@@ -57,6 +57,7 @@
       mios = new Map((Array.isArray(b.data) ? b.data : []).map(x => [x.id, x.estado]));
     } catch (e) { fallo = true; }
     cargando = false; pinta(); cupo();
+    if (pendiente && !fallo) abrePendiente();
   }
 
   // v255 (lo pidió el padre, por Lorena): sin foto no se pone ningún dibujo, y cada anuncio se abre en grande
@@ -90,6 +91,16 @@
   }
 
   // ---------- Anuncio abierto en grande ----------
+  // v258 (lo pidió el padre, por Lorena): compartir el anuncio por WhatsApp. Sin teléfono ni datos del que lo pone:
+  // título, tipo, precio, sitio y el enlace que abre ese anuncio en la web (#anuncio-<id>).
+  function textoAnuncio(x) {
+    const tipo = (TIPOS.find(t => t[0] === x.tipo) || [, ""])[1];
+    const lin = [`*${T("Mercadillo de compañeros")}*`, "", `*${String(x.titulo || "").trim()}*`, T(tipo)];
+    if (x.tipo === "vendo" && x.precio != null) lin.push(precioTxt(x.precio));
+    if (x.lugar) lin.push(x.lugar);
+    lin.push("", T("Míralo aquí:") + " " + WEB_URL + "#anuncio-" + (+x.id));
+    return lin.join("\n");
+  }
   function abre(id) {
     const x = anuncios.find(a => a.id === id); if (!x) return;
     cierra(true);
@@ -101,7 +112,8 @@
         <div class="mer-ab-msg zc-ok" role="status" hidden></div>
         ${fs.length ? `<div class="mer-ab-fotos" tabindex="0" aria-label="${esc(T("Fotos del anuncio"))}">${fs.map((r, i) => `<figure><img src="${esc(urlFoto(r))}" alt="${esc(T("Foto {n} de {t}", { n: i + 1, t: fs.length }))}">${fs.length > 1 ? `<figcaption>${esc(T("Foto {n} de {t}", { n: i + 1, t: fs.length }))}</figcaption>` : ""}</figure>`).join("")}</div>
         ${fs.length > 1 ? `<div class="mer-ab-pasa"><button type="button" class="btn sec" data-foto="-1" aria-label="${esc(T("Foto anterior"))}"><svg class="icono p" aria-hidden="true"><use href="#i-izq"/></svg></button><p class="mer-ab-pista">${esc(T("Pasa el dedo de lado o usa las flechas para ver las otras fotos."))}</p><button type="button" class="btn sec" data-foto="1" aria-label="${esc(T("Foto siguiente"))}"><svg class="icono p" aria-hidden="true"><use href="#i-der"/></svg></button></div>` : ""}` : ""}
-        <div class="mer-cuerpo">${datos(x, true)}${botones(x)}</div>
+        <div class="mer-cuerpo">${datos(x, true)}${botones(x)}
+          <a class="btn sec mer-compartir" href="${esc(enlaceWhatsApp(textoAnuncio(x)))}" target="_blank" rel="noopener"><svg class="icono p" aria-hidden="true"><use href="#i-whatsapp"/></svg>${esc(T("Compartir por WhatsApp"))}</a></div>
       </div>`;
     c.addEventListener("click", acciones);
     document.body.appendChild(c); document.body.classList.add("mer-abierto-on");
@@ -257,7 +269,17 @@
   $("mer-chips").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; filtro = b.dataset.f; pinta(); });
   $("mer-busca").addEventListener("input", (e) => { busca = e.target.value.trim(); pinta(); });
   let cargado = false;
-  const mira = () => { if (location.hash === "#mercadillo" && !cargado) { cargado = true; carga(); } };
+  let pendiente = null;
+  const mira = () => {
+    const m = location.hash.match(/^#anuncio-(\d+)$/);
+    if (m) { pendiente = +m[1]; history.replaceState(null, "", "#mercadillo"); }
+    if (location.hash !== "#mercadillo") return;
+    if (!cargado) { cargado = true; carga(); } else if (pendiente && !cargando) abrePendiente();
+  };
+  function abrePendiente() {
+    const id = pendiente; pendiente = null; if (!id) return;
+    if (anuncios.some(a => a.id === id)) abre(id); else msg(T(ERRORES.no_hay), true);
+  }
   addEventListener("hashchange", mira);
   $("mer-tipo").innerHTML = TIPOS.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("");
   pinta(); mira();
