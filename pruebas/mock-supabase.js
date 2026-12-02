@@ -187,6 +187,8 @@
       return ok({ ok: true, id });
     }
     if (n === "mercadillo_contacto") { const a = SOC.anuncios.find(x => x.id === p.p_id); window.__WA = a?.tel; return ok(a?.tel ? { ok: true, telefono: a.tel } : { error: "no_hay" }); }
+    // v260: editar un anuncio propio
+    if (n === "mercadillo_editar") { const a = SOC.anuncios.find(x => x.id === p.p_id && x.huella === p.p_token && (!x.estado || x.estado === "activo")); if (!a) return ok({ error: "no_es_tuyo" }); Object.assign(a, { tipo: p.p_tipo, titulo: p.p_titulo, texto: p.p_texto, precio: p.p_tipo === "vendo" ? p.p_precio : null, lugar: p.p_lugar, fotos: p.p_fotos }); if (p.p_telefono) a.tel = p.p_telefono; window.__EDITADO = p; return ok({ ok: true }); }
     if (n === "mercadillo_cerrar") { const a = SOC.anuncios.find(x => x.id === p.p_id && x.huella === p.p_token); if (!a) return ok({ error: "no_tuyo" }); a.estado = p.p_borrar ? "borrado" : "cerrado"; return ok({ ok: true }); }
     if (n === "mercadillo_denunciar") { window.__DEN = p; return ok({ ok: true }); }
     return null;

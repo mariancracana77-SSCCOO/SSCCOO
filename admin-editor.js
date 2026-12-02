@@ -7,6 +7,11 @@ const TABLAS_AVISO = ["comunicados", "eventos", "actas", "documentos", "publicac
 let ED = null; // { k, orig, pendientes:[File], existentes:[adj], quitar:[url], sucio }
 function campoHTML(c, v) {
   const id = "f-" + c.k, opc = c.opc ? " <small>(opcional)</small>" : "", ayuda = c.ayuda ? `<p class="ayuda">${c.ayuda}</p>` : "";
+  // v260: fotos de un anuncio del mercadillo: se pueden quitar (no subir), marcando «Quitar esta foto»
+  if (c.t === "fotos-mer") {
+    const l = Array.isArray(v) ? v : [];
+    return `<p class="titulo-campo">${c.l}</p><div id="${id}" class="fotos-mer">${l.length ? l.map(r => `<label class="check foto-mer"><img src="${esc(urlSegura(sb.storage.from("mercadillo").getPublicUrl(r).data.publicUrl))}" alt="" loading="lazy"><span><input type="checkbox" data-foto-quita="${esc(r)}"> Quitar esta foto</span></label>`).join("") : `<p class="ayuda">Este anuncio no tiene fotos.</p>`}</div>${ayuda}`;
+  }
   if (c.t === "select" && c.ops) return `<label for="${id}">${c.l}</label><select id="${id}">${c.ops.map(([val, txt]) => `<option value="${esc(val)}" ${String(val) === String(v) ? "selected" : ""}>${esc(txt)}</option>`).join("")}</select>${ayuda}`;
   if (c.t === "select") {
     const ops = nombres(c.lista); if (v && !ops.includes(v)) ops.push(v);
@@ -224,6 +229,7 @@ function leerFormulario() {
   for (const c of camposPlanos(s)) {
     if (c.t === "archivos" || c.t === "archivo") continue;
     const el = $("f-" + c.k); if (!el) continue;
+    if (c.t === "fotos-mer") { fila[c.k] = [...el.querySelectorAll("[data-foto-quita]")].filter(x => !x.checked).map(x => x.dataset.fotoQuita); continue; }
     if (c.t === "check") fila[c.k] = el.checked;
     else if (c.t === "datetime-local") fila[c.k] = el.value ? new Date(el.value).toISOString() : null;
     else if (c.num) fila[c.k] = parseInt(el.value, 10) || 1;

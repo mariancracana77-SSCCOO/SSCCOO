@@ -77,6 +77,12 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 260: editar un anuncio del Mercadillo
+Lo pidió el padre, por Lorena (2/12/2026: «Si es tuyo»; permiso de Lorena para el servidor).
+- Quien puso un anuncio ve «Editar mi anuncio» (solo en los suyos, desde el mismo móvil): abre el mismo formulario relleno y puede cambiar el tipo, título, explicación, precio, sitio y fotos (quitar y poner, hasta 3). El WhatsApp se queda igual si no escribe otro.
+- Panel: al editar un anuncio se pueden quitar fotos («Quitar esta foto»).
+- Servidor: función nueva `mercadillo_editar` (`herramientas/sql/mercadillo-editar-v260.sql`, ya aplicada): solo el móvil que lo puso y solo si se ve en la web; mismas comprobaciones que al publicar; no cuenta para el límite de anuncios.
+
 ## Versión 259: la app avisa mientras baja una versión nueva
 Lo pidió Lorena (2/12/2026): el móvil del padre se quedaba en la versión vieja sin avisar.
 - Mientras el móvil baja la versión nueva sale abajo «Bajando la versión nueva (N de 49)… No cierres la app». Al acabar, «Hay una versión nueva · Actualizar».

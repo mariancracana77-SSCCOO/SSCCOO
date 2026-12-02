@@ -43,7 +43,7 @@
   const precioTxt = (p) => Number(p) === 0 ? T("Gratis") : Number(p).toLocaleString("es-ES", { maximumFractionDigits: 2 }) + " €";
   const hace = (f) => { const d = Math.floor((Date.now() - new Date(f)) / 864e5); return d < 1 ? T("hoy") : d === 1 ? T("ayer") : T("hace {n} días", { n: d }); };
 
-  let abierto = null, vuelveA = null;
+  let abierto = null, vuelveA = null, editando = null;
   let anuncios = [], mios = new Map(), filtro = "", busca = "", cargando = true, fallo = false, fotos = [];
 
   function msg(t, mal) { const m = (abierto && abierto.querySelector(".mer-ab-msg")) || $("mer-msg"); m.textContent = t || ""; m.hidden = !t; m.classList.toggle("zc-error", !!mal); m.classList.toggle("zc-ok", !mal); if (t) m.scrollIntoView({ block: "nearest" }); }
@@ -66,7 +66,7 @@
     const mio = mios.has(x.id);
     return `<div class="mer-botones">
           ${x.whatsapp ? `<button type="button" class="btn zc-btn mer-wa" data-wa="${+x.id}"><svg class="icono p" aria-hidden="true"><use href="#i-whatsapp"/></svg>${esc(T("Contactar por WhatsApp"))}</button>` : ""}
-          ${mio ? `<button type="button" class="btn sec" data-cerrar="${+x.id}">${esc(T(x.tipo === "vendo" ? "Ya está vendido" : "Ya no lo necesito"))}</button><button type="button" class="btn sec" data-borrar="${+x.id}">${esc(T("Borrar mi anuncio"))}</button>` : `<button type="button" class="mer-denuncia" data-denuncia="${+x.id}">${esc(T("Denunciar anuncio"))}</button>`}
+          ${mio ? `${mios.get(x.id) === "activo" ? `<button type="button" class="btn sec" data-editar="${+x.id}">${esc(T("Editar mi anuncio"))}</button>` : ""}<button type="button" class="btn sec" data-cerrar="${+x.id}">${esc(T(x.tipo === "vendo" ? "Ya está vendido" : "Ya no lo necesito"))}</button><button type="button" class="btn sec" data-borrar="${+x.id}">${esc(T("Borrar mi anuncio"))}</button>` : `<button type="button" class="mer-denuncia" data-denuncia="${+x.id}">${esc(T("Denunciar anuncio"))}</button>`}
         </div>
         <div class="mer-pregunta" data-preg="${+x.id}" hidden></div>`;
   }
@@ -158,7 +158,22 @@
       c.textContent = partes.join(" "); c.hidden = false;
     } catch (e) { c.hidden = true; }
   }
+  // v260 (lo pidió el padre, por Lorena: «Si es tuyo»): editar un anuncio propio con el mismo formulario
+  function modoEditar(x) {
+    editando = x ? x.id : null;
+    $("mer-form-tit").textContent = T(x ? "Editar mi anuncio" : "Poner un anuncio");
+    $("mer-publica").textContent = T(x ? "Guardar los cambios" : "Publicar el anuncio");
+    $("mer-tel").placeholder = x ? T("Déjalo vacío para no cambiarlo") : "+34 600 000 000";
+    fotos.forEach(f => { if (!f.ruta) URL.revokeObjectURL(f.url); }); fotos = [];
+    if (x) {
+      $("mer-tipo").value = x.tipo; $("mer-titulo").value = x.titulo || ""; $("mer-texto").value = x.texto || "";
+      $("mer-precio").value = x.precio != null ? String(x.precio).replace(".", ",") : ""; $("mer-lugar").value = x.lugar || ""; $("mer-tel").value = "";
+      fotos = (x.fotos || []).map(r => ({ ruta: r, url: urlFoto(r) }));
+    }
+    pintaFotos();
+  }
   function abreForm(si) {
+    if (!si && editando) { $("mer-form").reset(); modoEditar(null); }
     $("mer-form").hidden = !si; $("mer-nuevo").hidden = si;
     if (si) { $("mer-precio-caja").hidden = $("mer-tipo").value !== "vendo"; $("mer-titulo").focus(); }
   }
@@ -187,7 +202,7 @@
     }
     e.target.value = ""; pintaFotos();
   });
-  $("mer-fotos-ver").addEventListener("click", (e) => { const b = e.target.closest("[data-quita]"); if (!b) return; const i = +b.dataset.quita; URL.revokeObjectURL(fotos[i].url); fotos.splice(i, 1); pintaFotos(); });
+  $("mer-fotos-ver").addEventListener("click", (e) => { const b = e.target.closest("[data-quita]"); if (!b) return; const i = +b.dataset.quita; if (!fotos[i].ruta) URL.revokeObjectURL(fotos[i].url); fotos.splice(i, 1); pintaFotos(); });
   $("mer-tipo").addEventListener("change", () => { $("mer-precio-caja").hidden = $("mer-tipo").value !== "vendo"; });
   $("mer-nuevo").addEventListener("click", () => abreForm(true));
   $("mer-cancela").addEventListener("click", () => abreForm(false));
@@ -196,16 +211,25 @@
     const b = $("mer-publica");
     if (!$("mer-acepto").checked) { msg(T("Para publicar tienes que marcar que lo has leído y aceptas."), true); $("mer-acepto").focus(); return; }
     const tel = $("mer-tel").value.replace(/[\s().-]/g, "");
-    if (!/^\+?[0-9]{8,15}$/.test(tel)) { msg(T(ERRORES.telefono), true); $("mer-tel").focus(); return; }
+    if (!(editando && tel === "") && !/^\+?[0-9]{8,15}$/.test(tel)) { msg(T(ERRORES.telefono), true); $("mer-tel").focus(); return; }
     const pr = $("mer-precio").value.trim().replace(/\./g, "").replace(",", ".");
-    b.disabled = true; msg(T("Publicando…"));
+    b.disabled = true; msg(T(editando ? "Guardando…" : "Publicando…"));
     try {
       const rutas = [];
       for (const f of fotos) {
+        if (f.ruta) { rutas.push(f.ruta); continue; } // foto que ya tenía el anuncio
         const r = "a/" + hex(16) + ".jpg";
         const { error } = await sb.storage.from("mercadillo").upload(r, f.blob, { contentType: "image/jpeg", upsert: false });
         if (error) { msg(T(ERRORES.fotos), true); b.disabled = false; return; }
         rutas.push(r);
+      }
+      if (editando) {
+        const { data, error } = await sb.rpc("mercadillo_editar", { p_id: editando, p_token: token(), p_tipo: $("mer-tipo").value, p_titulo: $("mer-titulo").value, p_texto: $("mer-texto").value, p_precio: pr === "" ? null : Number(pr), p_lugar: $("mer-lugar").value, p_telefono: tel, p_fotos: rutas });
+        if (error) throw error;
+        if (data?.error) { msg(T(ERRORES[data.error] || "No se ha podido guardar."), true); b.disabled = false; return; }
+        $("mer-form").reset(); modoEditar(null); abreForm(false);
+        msg(T("Cambios guardados."));
+        await carga(); b.disabled = false; return;
       }
       const { data, error } = await sb.rpc("mercadillo_publicar", { p_token: token(), p_tipo: $("mer-tipo").value, p_titulo: $("mer-titulo").value, p_texto: $("mer-texto").value, p_precio: pr === "" ? null : Number(pr), p_lugar: $("mer-lugar").value, p_telefono: tel, p_fotos: rutas });
       if (error) throw error;
@@ -235,6 +259,11 @@
         else location.href = "https://wa.me/" + String(data.telefono).replace(/\D/g, "") + "?text=" + encodeURIComponent(T("Hola, te escribo por tu anuncio del mercadillo de compañeros."));
       } catch (er) { msg(T(ERRORES.red), true); }
       t.disabled = false; return;
+    }
+    if (t.dataset.editar) {
+      const x = anuncios.find(a => a.id === +t.dataset.editar); if (!x) return;
+      cierra(); modoEditar(x); abreForm(true); $("mer-form").scrollIntoView({ block: "start" });
+      return;
     }
     if (t.dataset.denuncia) {
       const id = +t.dataset.denuncia;

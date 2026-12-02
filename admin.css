@@ -847,3 +847,9 @@ details.pet-item > summary:focus-visible { outline: 3px solid var(--rojo-ic, var
 .por-sitio thead th { font-size: .85rem; color: var(--suave); font-weight: 600; }
 .por-sitio .cifras { margin-top: 10px; }
 @media (max-width: 420px) { .por-sitio table { font-size: .88rem; } .por-sitio th, .por-sitio td { padding: 7px 3px; } .por-sitio th[scope="row"] { hyphens: auto; } }
+/* v260: fotos de un anuncio del mercadillo en el editor (se pueden quitar) */
+.titulo-campo { font-weight: 700; margin: 14px 0 6px; }
+.fotos-mer { display: flex; flex-wrap: wrap; gap: 10px; }
+.foto-mer { display: grid; gap: 6px; width: 140px; align-items: start; }
+.foto-mer img { width: 140px; height: 105px; object-fit: cover; border-radius: 8px; border: 1px solid var(--linea); }
+.foto-mer span { display: flex; gap: 6px; align-items: center; }
