@@ -105,9 +105,9 @@
     let L; try { L = await cargaLeaflet(); } catch (e) { $("cmp-mapa-msg").textContent = T("No se ha podido cargar el mapa. La lista de abajo sí funciona."); $("cmp-mapa-msg").hidden = false; return; }
     if (!MAPA) {
       const tactil = L.Browser.mobile || "ontouchstart" in window;
-      const m = L.map($("cmp-mapa"), { zoomControl: true, dragging: !tactil || grande, tap: true, maxZoom: 11, minZoom: 3 });
+      const m = L.map($("cmp-mapa"), { zoomControl: true, dragging: !tactil || grande, tap: true, maxZoom: 18, minZoom: 3 }); // petición 79: zoom hasta las calles
       m.attributionControl.setPrefix(false);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 11, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(m);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(m);
       MAPA = { m, capa: L.layerGroup().addTo(m), tactil, centrado: false };
       m.setView([yo.lat, yo.lon], 8);
     }
@@ -118,20 +118,20 @@
     }
     const luz = (cls, titulo) => L.divIcon({ className: "cmp-pin-w", html: `<span class="cmp-pin ${cls}" title="${esc(titulo)}"></span>`, iconSize: [22, 22], iconAnchor: [11, 11] });
     MAPA.capa.clearLayers();
-    // Cada luz es un círculo de 5 km: nunca un punto exacto
-    L.circle([yo.lat, yo.lon], { radius: 2500, className: "cmp-zona yo", interactive: false }).addTo(MAPA.capa);
-    L.marker([yo.lat, yo.lon], { icon: luz("yo", T("Tú (zona aproximada)")), keyboard: false }).addTo(MAPA.capa);
+    // Cada luz es un círculo de 5 km, salvo quien ha elegido compartir su ubicación exacta (petición 79): un punto
+    if (!yo.precisa) L.circle([yo.lat, yo.lon], { radius: 2500, className: "cmp-zona yo", interactive: false }).addTo(MAPA.capa);
+    L.marker([yo.lat, yo.lon], { icon: luz("yo", yo.precisa ? T("Tú (ubicación exacta)") : T("Tú (zona aproximada)")), keyboard: false }).addTo(MAPA.capa);
     for (const o of ultimos) {
-      L.circle([o.lat, o.lon], { radius: 2500, className: "cmp-zona", interactive: false }).addTo(MAPA.capa);
+      if (!o.precisa) L.circle([o.lat, o.lon], { radius: 2500, className: "cmp-zona", interactive: false }).addTo(MAPA.capa);
       L.marker([o.lat, o.lon], { icon: luz("otro", o.apodo), title: o.apodo, alt: o.apodo })
-        .bindPopup(`<b translate="no">${esc(o.apodo)}</b>${o.pais ? " · " + esc(nomPais(o.pais)) : ""}${o.marca ? "<br>" + esc(o.marca) : ""}<br><small>${esc(T("a unos {km} km", { km: Math.max(5, o.km) }))}</small>`)
+        .bindPopup(`<b translate="no">${esc(o.apodo)}</b>${o.pais ? " · " + esc(nomPais(o.pais)) : ""}${o.marca ? "<br>" + esc(o.marca) : ""}<br><small>${esc(T("a unos {km} km", { km: o.precisa ? o.km : Math.max(5, o.km) }))}${o.precisa ? "<br>" + esc(T("Ubicación exacta")) : ""}</small>`)
         .addTo(MAPA.capa);
     }
   }
 
   const posicion = () => new Promise((ok, mal) => {
     if (!navigator.geolocation) { mal(new Error("posicion")); return; }
-    navigator.geolocation.getCurrentPosition((p) => ok(p.coords), (e) => { const x = new Error("posicion"); x.code = e && e.code; mal(x); }, { enableHighAccuracy: false, maximumAge: 120000, timeout: 20000 });
+    navigator.geolocation.getCurrentPosition((p) => ok(p.coords), (e) => { const x = new Error("posicion"); x.code = e && e.code; mal(x); }, { enableHighAccuracy: !!g.precisa, maximumAge: g.precisa ? 30000 : 120000, timeout: 20000 });
   });
 
   async function ronda() {
@@ -145,7 +145,7 @@
       return;
     }
     try {
-      const { data: r1, error: e1 } = await sb.rpc("companeros_poner", { p_token: token(), p_codigo: g.codigo || "", p_apodo: g.apodo || "", p_pais: g.pais || "", p_marca: g.marca || "", p_lat: c.latitude, p_lon: c.longitude, ...(g.tiempo ? { p_minutos: +g.tiempo } : {}) });
+      const { data: r1, error: e1 } = await sb.rpc("companeros_poner", { p_token: token(), p_codigo: g.codigo || "", p_apodo: g.apodo || "", p_pais: g.pais || "", p_marca: g.marca || "", p_lat: c.latitude, p_lon: c.longitude, ...(g.precisa ? { p_minutos: g.tiempo ? +g.tiempo : null, p_precisa: true } : g.tiempo ? { p_minutos: +g.tiempo } : {}) }); // petición 79: p_precisa solo si lo marca
       if (e1) throw e1;
       if (r1?.hasta && g.tiempo) { const h = Date.parse(r1.hasta); if (h && h !== g.hasta) { g.hasta = h; guarda(); pinta(); } }
       if (r1?.error) { msg(T(ERRORES[r1.error] || "No se ha podido encender."), true); apaga(r1.error === "salto"); return; } // v252: con un salto se borra la luz del servidor
@@ -223,6 +223,9 @@
   }
 
   $("cmp-tiempo").value = g.tiempo || "";
+  $("cmp-precisa").checked = !!g.precisa;
+  // petición 79: se guarda al momento y se aplica en la siguiente vuelta (cada minuto); al desmarcarla, vuelve la zona de 5 km
+  $("cmp-precisa").addEventListener("change", () => { g.precisa = $("cmp-precisa").checked; guarda(); if (encendida) ronda(); });
   $("cmp-apodo").value = g.apodo || ""; $("cmp-marca").value = g.marca || ""; $("cmp-codigo").value = g.codigo || "";
   $("cmp-boton").addEventListener("click", () => { if (encendida) { apaga(true); msg(T("Luz apagada. Ya no te ve nadie.")); } else enciende(); });
   $("cmp-permitir").addEventListener("click", arranca);

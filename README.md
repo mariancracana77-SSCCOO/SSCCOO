@@ -77,6 +77,10 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 255: «Compañeros cerca» con ubicación exacta opcional y sin límites
+- Petición 79 del padre (permiso de Lorena): casilla «Compartir mi ubicación exacta», apagada por defecto; quien la marca se ve como un punto exacto en vez de una zona de 5 km. El mapa acerca hasta las calles (zoom 18).
+- Sin límites (Lorena): ya no hay tope de veces al encender la luz, ni de 500 luces, y el aviso de luz nueva sale a cualquier distancia. Servidor: columna `precisa` en `companeros_luces` y `companeros_poner` con `p_precisa` (copias en `privado.respaldo_funciones`).
+
 ## Versión 254: el «Mercadillo de compañeros» dentro de «Utilidades en ruta»
 - Petición 78 del padre: la tarjeta del mercadillo deja de salir suelta en Zona Conductores y va dentro de «Utilidades en ruta», en amarillo como las demás (como «Compañeros cerca»). El mercadillo funciona igual.
 
