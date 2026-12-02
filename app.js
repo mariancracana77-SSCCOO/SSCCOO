@@ -97,7 +97,7 @@ const NOMBRE_FIJO = { inicio: "Inicio", avisos: "Avisos", calendario: "Calendari
 // v215 (petición n.º 71 del padre): «Aparcamientos en mi ruta» también va dentro, la tercera y en marrón.
 // v187 (petición n.º 56 del padre): estas 8 herramientas van dentro de «Utilidades en ruta» (#utilidades, tarjeta amarilla).
 // Siguen siendo de Zona Conductores (enlaces directos, buscador y miga), pero no salen en su segunda fila ni en los accesos de Inicio.
-const UTIL = ["restricciones", "muelles", "aparcar", "adr", "diccionario", "carga", "ejes", "multas", "sobresale", "conversor", "ferry", "testigos", "galibos", "companeros"];
+const UTIL = ["restricciones", "muelles", "aparcar", "adr", "diccionario", "carga", "ejes", "multas", "sobresale", "conversor", "ferry", "testigos", "galibos", "companeros", "mercadillo"]; // v254 (petición 78 del padre): el mercadillo también dentro de «Utilidades en ruta», en amarillo
 let GRUPOS = [], GRUPO_DE = {};
 const padreValido = (a) => !!a.padre_id && D.apartados.some(p => p.id === a.padre_id && !p.padre_id);
 function montaGrupos() {
@@ -708,7 +708,7 @@ const TARJETAS_COND = [
 const tarjetasCond = (l, amarillas) => l.map(([h, ic, b, sm]) => h === "utilidades"
   ? `<a class="panel desc-promo cond util" href="#utilidades">${icono(ic)}<span><b>${esc(b)}</b><small>${esc(sm)}</small></span>${icono("der", "p")}</a>`
   : `<a class="panel desc-promo cond${amarillas ? " util" : ""}" href="#${esc(h)}">${icono(ic)}<span><b>${esc(b)}</b><small>${esc(sm)}</small></span>${icono("der", "p")}</a>`).join("");
-TARJETAS_COND.splice(TARJETAS_COND.findIndex(t => t[0] === "tapar") + 1, 0, ["utilidades", "ajustes", "Utilidades en ruta", "Restricciones, accesos y muelles, aparcamientos en mi ruta, test de ADR, diccionario, simulador de carga, peso por ejes, multas en Europa, cargas que sobresalen, conversor, ferry y tren, guía de testigos y gálibos y túneles."]);
+TARJETAS_COND.splice(TARJETAS_COND.findIndex(t => t[0] === "tapar") + 1, 0, ["utilidades", "ajustes", "Utilidades en ruta", "Restricciones, accesos y muelles, aparcamientos en mi ruta, test de ADR, diccionario, simulador de carga, peso por ejes, multas en Europa, cargas que sobresalen, conversor, ferry y tren, guía de testigos, gálibos y túneles, compañeros cerca y mercadillo de compañeros."]);
 function pintaApartado() {
   const a = D.apartados.find(x => x.slug === estado.ap);
   if (!a) { $("ap-extra").innerHTML = ""; $("ap-titulo").textContent = D.apartados.length || !cargar.listo ? "Cargando…" : "Apartado no encontrado"; $("lista-ap").innerHTML = ""; $("ap-desc").textContent = ""; $("fechas-ap").innerHTML = ""; return; }

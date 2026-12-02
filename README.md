@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 254: el «Mercadillo de compañeros» dentro de «Utilidades en ruta»
+- Petición 78 del padre: la tarjeta del mercadillo deja de salir suelta en Zona Conductores y va dentro de «Utilidades en ruta», en amarillo como las demás (como «Compañeros cerca»). El mercadillo funciona igual.
+
 ## Versión 253: «Compañeros cerca» a pantalla completa, permiso explicado y todas las luces
 Lo pidió Lorena con su padre (1 y 2/12/2026).
 - **Pantalla completa**: al encender la luz, el mapa ocupa toda la pantalla (si el navegador deja, pantalla completa de verdad; si no, toda la ventana, tapando la barra de la web). Arriba, «Salir» grande, cuántos compañeros hay y «Apagar mi luz»; abajo, «Ver la lista». Atrás y Esc salen; se adapta al girar el móvil. «Ver a pantalla completa» lo vuelve a abrir.
