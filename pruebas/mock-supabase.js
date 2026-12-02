@@ -84,7 +84,7 @@
       { id: 2, osm: "w2", nombre: "Parking vigilado de prueba", lat: 42.35, lon: 2.89, tipo: "otro", plazas: null, nota: "La barrera se abre llamando al timbre.", estado: "aplicado", dia: "2026-11-02" },
       { id: 3, osm: "w1", nombre: "Área de prueba", lat: 42.16, lon: 2.865, tipo: "plazas", plazas: 55, nota: "", estado: "pendiente", dia: "2026-11-04" },
     ],
-    companeros_ajustes: [{ id: 1, codigo: "CAMION", horario: "siempre", activo: true }],
+    companeros_ajustes: [{ id: 1, codigo: "CAMION", horario: "siempre", activo: true, mer_tope_dia: 3, mer_tope_activos: 10 }],
     mercadillo_anuncios: [{ id: 1, tipo: "vendo", titulo: "Nevera de 12 V para cabina", texto: "Funciona bien.", precio: 60, lugar: "Girona", fotos: [], estado: "activo", denuncias: 0, creado: "2026-11-30T10:00:00Z" }, { id: 3, tipo: "vendo", titulo: "Anuncio raro", texto: "Algo que no está bien.", precio: 5, lugar: "", fotos: [], estado: "oculto", denuncias: 3, motivos: "engaño", creado: "2026-11-28T10:00:00Z" }],
     aparcamientos_compas: [
       { id: 1, lat: 42.45, lon: 2.87, nombre: "Gasolinera de prueba (de un compañero)", nota: "Se llena a partir de las 19 h.", plazas: 12, vigilado: false, duchas: true, aseos: true, estado: "aprobado", dia: "2026-11-01" },
@@ -177,6 +177,8 @@
     if (n === "companeros_fallos") return ok(window.__SOC_FALLOS || 0);
     if (n === "companeros_quitar") { delete SOC.luces[p.p_token]; return ok({ ok: true }); }
     if (n === "mercadillo_lista") return ok(SOC.anuncios.filter(a => !a.estado || a.estado === "activo").map(({ tel, huella, estado, ...a }) => a));
+    // v257: cupo de anuncios por móvil (los topes los elige el padre en el panel; null = sin límite)
+    if (n === "mercadillo_cupo") { const hoy = SOC.anuncios.filter(a => a.huella === p.p_token && a.estado !== "borrado").length; return ok({ admin: false, tope_dia: SOC.ajustes.mer_tope_dia === undefined ? 3 : SOC.ajustes.mer_tope_dia, hoy, tope_activos: SOC.ajustes.mer_tope_activos === undefined ? 10 : SOC.ajustes.mer_tope_activos, activos: hoy }); }
     if (n === "mercadillo_mios") return ok(SOC.anuncios.filter(a => a.huella === p.p_token && (!a.estado || a.estado === "activo")).map(a => ({ id: a.id, estado: "activo" })));
     if (n === "mercadillo_publicar") {
       if (/@|\d{9}/.test(p.p_texto || "")) return ok({ error: "datos" });

@@ -4,7 +4,8 @@
 // Privacidad y permisos (lo pidió Lorena): el teléfono NO se enseña; el botón «Contactar por WhatsApp» lo pide al
 // servidor solo al pulsarlo y abre WhatsApp. Consentimiento al publicar. Fotos reducidas en el móvil a 1280 px en JPEG
 // con un lienzo (así se quitan los datos EXIF, también la ubicación). Solo el móvil que publica puede cerrar o borrar lo
-// suyo (token en «ccoo-mercadillo», sin cuentas). Caduca a los 30 días. Tope de 3 anuncios por móvil y día.
+// suyo (token en «ccoo-mercadillo», sin cuentas). Caduca a los 30 días. Topes por móvil (al día y a la vez) que elige el padre
+// en el panel (v257; 3 y 10 al empezar; sin límite si quiere); con la sesión del panel no hay tope. Los borrados no cuentan.
 // «Denunciar anuncio»: con 3 denuncias se oculta solo; el padre modera en el panel («Mercadillo de compañeros»).
 (function () {
   const $ = (i) => document.getElementById(i);
@@ -19,8 +20,8 @@
     telefono: "Escribe tu número de WhatsApp con el prefijo del país, por ejemplo +34 600 000 000.",
     precio: "El precio no es correcto.",
     fotos: "Las fotos no se han podido subir. Prueba otra vez.",
-    tope_movil: "Desde este móvil ya has puesto 3 anuncios hoy. Mañana puedes poner más.",
-    tope_activos: "Ya tienes 10 anuncios puestos. Cierra alguno para poner otro.",
+    tope_movil: "Desde este móvil ya has puesto {n} anuncios hoy. Mañana puedes poner más. Si borras uno, recuperas ese hueco.",
+    tope_activos: "Ya tienes {n} anuncios puestos. Cierra o borra alguno para poner otro.",
     tope: "Hoy hay demasiados anuncios. Prueba mañana.",
     no_hay: "Este anuncio ya no está.",
     no_es_tuyo: "Este anuncio no es de este móvil.",
@@ -55,7 +56,7 @@
       anuncios = Array.isArray(a.data) ? a.data : [];
       mios = new Map((Array.isArray(b.data) ? b.data : []).map(x => [x.id, x.estado]));
     } catch (e) { fallo = true; }
-    cargando = false; pinta();
+    cargando = false; pinta(); cupo();
   }
 
   // v255 (lo pidió el padre, por Lorena): sin foto no se pone ningún dibujo, y cada anuncio se abre en grande
@@ -130,6 +131,21 @@
   }
 
   // ---------- Poner un anuncio ----------
+  // v257: cuántos anuncios puede poner todavía este móvil (lo elige el padre en el panel)
+  async function cupo() {
+    const c = $("mer-cupo"); if (!c) return;
+    try {
+      const { data, error } = await sb.rpc("mercadillo_cupo", { p_token: token() });
+      if (error || !data) throw error || 0;
+      if (data.admin) { c.textContent = T("Tienes abierta la sesión del panel: puedes poner todos los anuncios que quieras."); c.hidden = false; return; }
+      const partes = [];
+      if (data.tope_dia == null) partes.push(T("Puedes poner todos los anuncios que quieras."));
+      else { const q = Math.max(0, data.tope_dia - data.hoy); partes.push(T(q === 1 ? "Hoy puedes poner 1 anuncio más (como mucho {t} al día)." : "Hoy puedes poner {q} anuncios más (como mucho {t} al día).", { q, t: data.tope_dia })); }
+      if (data.tope_activos != null) partes.push(T("Puedes tener {t} anuncios puestos a la vez; ahora tienes {a}.", { t: data.tope_activos, a: data.activos }));
+      partes.push(T("Si te equivocas y borras un anuncio, recuperas ese hueco."));
+      c.textContent = partes.join(" "); c.hidden = false;
+    } catch (e) { c.hidden = true; }
+  }
   function abreForm(si) {
     $("mer-form").hidden = !si; $("mer-nuevo").hidden = si;
     if (si) { $("mer-precio-caja").hidden = $("mer-tipo").value !== "vendo"; $("mer-titulo").focus(); }
@@ -181,7 +197,7 @@
       }
       const { data, error } = await sb.rpc("mercadillo_publicar", { p_token: token(), p_tipo: $("mer-tipo").value, p_titulo: $("mer-titulo").value, p_texto: $("mer-texto").value, p_precio: pr === "" ? null : Number(pr), p_lugar: $("mer-lugar").value, p_telefono: tel, p_fotos: rutas });
       if (error) throw error;
-      if (data?.error) { msg(T(ERRORES[data.error] || "No se ha podido publicar."), true); b.disabled = false; return; }
+      if (data?.error) { msg(T(ERRORES[data.error] || "No se ha podido publicar.", { n: data.tope }), true); b.disabled = false; cupo(); return; }
       $("mer-form").reset(); fotos.forEach(f => URL.revokeObjectURL(f.url)); fotos = []; pintaFotos(); abreForm(false);
       msg(T("Anuncio publicado. Se quita solo a los 30 días."));
       await carga();

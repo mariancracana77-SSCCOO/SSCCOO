@@ -77,6 +77,13 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 257: el padre elige cuántos anuncios pone cada móvil en el Mercadillo
+Lo pidió el padre, por Lorena (2/12/2026; permiso de Lorena para el servidor).
+- Panel, «Compañeros y mercadillo»: «Anuncios que puede poner cada móvil al día» y «… a la vez», con «Sin límite». Al empezar, 3 y 10, como antes.
+- Desde el móvil con la sesión del panel abierta no hay límite.
+- En la web sale cuántos anuncios le quedan hoy a ese móvil. Si alguien borra un anuncio suyo, recupera ese hueco.
+- Servidor en `herramientas/sql/mercadillo-topes-v257.sql` (ya aplicado; copia en `privado.respaldo_funciones` id 35 y `privado.respaldo_v257_companeros_ajustes`). Sigue el tope de 60 anuncios al día entre todos.
+
 ## Versión 256: el «Mercadillo de compañeros» se ve mejor y cada anuncio se abre
 Lo pidió el padre, por Lorena (2/12/2026).
 - La foto de cada tarjeta ya no tapa el tipo, el título ni el precio (se salía de su hueco).

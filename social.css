@@ -126,3 +126,5 @@ body.mer-abierto-on { overflow: hidden; }
 /* v255: la foto de la tarjeta no se sale de su hueco (antes tapaba el tipo, el título y el precio) */
 .mer-foto { overflow: hidden; }
 .mer-foto img { position: absolute; inset: 0; }
+/* v257: cuántos anuncios le quedan a este móvil */
+.mer-cupo { margin: -6px 0 14px; }

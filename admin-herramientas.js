@@ -413,11 +413,24 @@ async function pintaSocial() {
     </form>
     <h2 class="titulo-bloque" style="margin-top:28px">Mercadillo de compañeros</h2>
     <p class="fecha-txt">Los anuncios los ponen los conductores y se quitan solos a los 30 días. El teléfono no se ve ni aquí ni en la web: solo se abre WhatsApp si alguien pulsa «Contactar». Con 3 denuncias de móviles que ya conocía la web un anuncio se oculta solo hasta que lo mires (las de móviles nuevos se ven aquí, pero no lo ocultan).</p>
+    <form class="panel" id="f-mer-topes" novalidate>
+      <label for="mer-tope-dia">Anuncios que puede poner cada móvil al día</label>
+      <select id="mer-tope-dia"></select>
+      <label for="mer-tope-activos">Anuncios que puede tener puestos a la vez cada móvil</label>
+      <select id="mer-tope-activos"></select>
+      <p class="fecha-txt">Desde el móvil donde tengas abierto este panel no tienes límite. Si alguien borra un anuncio suyo, recupera ese hueco del día. Además, entre todos no se pueden poner más de 60 anuncios al día (contra abusos).</p>
+      <div class="botones"><button class="btn" id="mer-topes-guardar" type="submit">${icono("check", "p")}Guardar</button></div>
+      <p class="msg" id="m-mer-topes"></p>
+    </form>
     <div id="lista-mercadillo"><p class="fecha-txt">Cargando…</p></div>`;
   const f = $("f-social");
   try {
-    const { data, error } = await sb.from("companeros_ajustes").select("codigo, horario, activo").eq("id", 1).maybeSingle();
+    const { data, error } = await sb.from("companeros_ajustes").select("codigo, horario, activo, mer_tope_dia, mer_tope_activos").eq("id", 1).maybeSingle();
     if (error) throw error;
+    // v257 (Lorena, 2/12/2026): topes del mercadillo por móvil; vacío = sin límite
+    const opciones = (id, lista, v) => { const l = [...new Set([...lista, ...(v == null ? [] : [+v])])].sort((a, b) => a - b); $(id).innerHTML = l.map(n => `<option value="${n}">${n}</option>`).join("") + `<option value="">Sin límite</option>`; $(id).value = v == null ? "" : String(v); };
+    opciones("mer-tope-dia", [1, 2, 3, 5, 10, 20, 50], data ? data.mer_tope_dia : 3);
+    opciones("mer-tope-activos", [1, 3, 5, 10, 20, 50, 100], data ? data.mer_tope_activos : 10);
     $("soc-activo").checked = data ? data.activo !== false : true; $("soc-codigo").value = data?.codigo || ""; $("soc-horario").value = data?.horario || "siempre";
     const { data: n } = await sb.rpc("companeros_cuantas");
     $("soc-cuantas").textContent = Number.isFinite(+n) ? (+n === 1 ? "Ahora hay 1 luz encendida." : `Ahora hay ${+n} luces encendidas.`) : "";
@@ -436,6 +449,18 @@ async function pintaSocial() {
       if (!data?.length) throw new Error("No se ha guardado. Vuelve a entrar al panel.");
       $("soc-codigo").value = codigo; msg("m-social", "Guardado.", true);
     } catch (er) { msg("m-social", errTxt(er)); }
+    b.disabled = false;
+  };
+  $("f-mer-topes").onsubmit = async (e) => {
+    e.preventDefault();
+    const b = $("mer-topes-guardar"); b.disabled = true;
+    const num = (id) => $(id).value === "" ? null : +$(id).value;
+    try {
+      const { data, error } = await sb.from("companeros_ajustes").update({ mer_tope_dia: num("mer-tope-dia"), mer_tope_activos: num("mer-tope-activos") }).eq("id", 1).select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("No se ha guardado. Vuelve a entrar al panel.");
+      msg("m-mer-topes", "Guardado.", true);
+    } catch (er) { msg("m-mer-topes", errTxt(er)); }
     b.disabled = false;
   };
   const z = $("lista-mercadillo");
