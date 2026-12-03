@@ -16,7 +16,8 @@ const H = 3600000;
     lista: [{ id: "s1", ini: d(10, 18), fin: d(8, 18), casa: true, cabina: false }, { id: "c1", tipo: "comp", fin: d(8, 18), horas: 3 }],
     jornadas: [
       { id: "j1", ini: d(6, 8), fin: d(6, 17, 30), doble: false, partido: false, ferry: false },
-      { id: "j2", ini: d(5, 6), fin: d(5, 18), doble: false, partido: false, ferry: false },
+      { id: "j2", ini: d(5, 6), fin: d(5, 18) - 15000, doble: false, partido: false, ferry: false },
+      { id: "j0", ini: d(13, 6), fin: d(12, 10), doble: true, partido: false, ferry: false },
       { id: "j3", ini: d(4, 8), fin: d(4, 16), doble: false, partido: false, ferry: false },
     ],
     hoy: null, internacional: true, doble: false, avisos: false, filtro: "jornadas", tab: "lista", apunte: "jornada",
@@ -70,6 +71,17 @@ const H = 3600000;
       await ir(6);
       const txt = await p.locator(".dsd-det").innerText();
       ok(/9 h 30/.test(txt) && /12 h 30/.test(txt), `${nombre}: el día de j1 no enseña 9 h 30 y 12 h 30 (${txt.replace(/\s+/g, " ").slice(0, 160)})`);
+      // j2 dura 11 h 59 min 45 s: tiene que salir «12 h», nunca «11 h 60»
+      await ir(5);
+      const t2 = await p.locator(".dsd-det").innerText();
+      ok(/\b12 h\b/.test(t2) && !/ 60\b/.test(t2), `${nombre}: j2 no sale como 12 h (${t2.replace(/\s+/g, " ").slice(0, 80)})`);
+      // j0, doble tripulación de 28 h: editar y guardar sin tocar nada no la recorta
+      await ir(13);
+      await p.locator('[data-dsd-edita="j0"]').click(); await p.click("#dsd-guarda"); await p.waitForTimeout(80);
+      g = await lee();
+      const j0 = g.jornadas.find(j => j.id === "j0");
+      ok(j0.fin - j0.ini === 28 * H, `${nombre}: editar la jornada de 28 h la ha cambiado a ${(j0.fin - j0.ini) / H} h`);
+      ok(JSON.stringify(g.jornadas) === JSON.stringify(datos.jornadas), `${nombre}: guardar sin tocar nada ha cambiado las jornadas`);
       // Día de j3: falta el descanso → apuntar 11 h a mano
       await ir(4);
       ok(/Falta apuntar el descanso/.test(await p.locator(".dsd-det").innerText()), `${nombre}: j3 no dice «Falta apuntar el descanso»`);
@@ -84,7 +96,7 @@ const H = 3600000;
       await ir(3);
       await p.fill("#dsd-ini", "22:00"); await p.fill("#dsd-fin", "06:00"); await p.click("#dsd-guarda"); await p.waitForTimeout(100);
       g = await lee();
-      const nueva = g.jornadas.find(j => !["j1", "j2", "j3"].includes(j.id));
+      const nueva = g.jornadas.find(j => !["j0", "j1", "j2", "j3"].includes(j.id));
       ok(nueva && nueva.fin - nueva.ini === 8 * H && !("desc_h" in nueva), `${nombre}: la jornada nueva de noche no está bien (${JSON.stringify(nueva)})`);
       // j3 ya tiene jornada después: manda la siguiente, no las horas a mano
       await ir(4);
@@ -92,10 +104,10 @@ const H = 3600000;
       // Borrar con pregunta en la página: Cancelar no borra; «Sí, borrarla» borra solo esa
       await ir(3);
       await p.locator("[data-dsd-borra]").first().click(); await p.locator("[data-dsd-cancela]").click(); await p.waitForTimeout(80);
-      ok((await lee()).jornadas.length === 4, `${nombre}: Cancelar ha borrado`);
+      ok((await lee()).jornadas.length === 5, `${nombre}: Cancelar ha borrado`);
       await p.locator("[data-dsd-borra]").first().click(); await p.click("#dsd-borra-si"); await p.waitForTimeout(80);
       g = await lee();
-      ok(g.jornadas.length === 3 && JSON.stringify(g.lista) === JSON.stringify(datos.lista), `${nombre}: borrar ha quitado algo más`);
+      ok(g.jornadas.length === 4 && JSON.stringify(g.lista) === JSON.stringify(datos.lista), `${nombre}: borrar ha quitado algo más`);
       // La copia exacta sigue siendo la de antes (no se pisa)
       ok(await p.evaluate(() => localStorage.getItem("ccoo-descansos-antes-por-dia")) === crudo, `${nombre}: la copia de antes se ha pisado`);
       // Recargar: todo sigue

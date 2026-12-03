@@ -65,8 +65,8 @@
     [T("Al parar"), T("Pulsa «Termino la jornada»: se apunta sola y empieza a contar tu descanso diario."), { tab: "hoy", sel: () => document.querySelector("#desc-termina") || document.querySelector("#desc-empieza") }],
     [T("El descanso semanal"), T("Cuando lo termines, ve a «Apuntar» > «Un descanso semanal» y pon cuándo empezó y acabó. Te calculo cuándo te toca el siguiente y si tienes horas que compensar."), { tab: "apuntar", apunte: "semanal", sel: '[data-form="semanal"]' }],
     [T("Si se te olvidó"), T("En «Apuntar» puedes poner a mano cualquier jornada o descanso de días pasados."), { tab: "apuntar", sel: "[data-panel=apuntar] [data-apunte]" }],
-    [T("Revisar"), T("En «Lo apuntado» ves todo, con filtros (semanales, en fin de semana, entre semana o jornadas). Lo que no cumple sale marcado en rojo."), { tab: "lista", sel: "#desc-filtro" }],
-    [T("Corregir lo apuntado"), T("En «Lo apuntado», pulsa el lápiz de una jornada o de un descanso semanal para cambiar la hora de inicio o de fin."), { tab: "lista", sel: () => document.querySelector("#desc-lista [data-edita]") || document.querySelector("#desc-lista") }],
+    [T("Revisar"), T("En «Lo apuntado» ves todo, con filtros (semanales, en fin de semana, entre semana o jornadas). Lo que no cumple sale marcado en rojo."), { tab: "lista", sel: () => { if (VISTA !== "todo") { VISTA = "todo"; pinta(); } return document.querySelector("#desc-filtro"); } }],
+    [T("Corregir lo apuntado"), T("En «Lo apuntado», pulsa el lápiz de una jornada o de un descanso semanal para cambiar la hora de inicio o de fin."), { tab: "lista", sel: () => { if (VISTA !== "todo") { VISTA = "todo"; pinta(); } return document.querySelector("#desc-lista [data-edita]") || document.querySelector("#desc-lista"); } }],
     [T("Avisos y copia"), T("En «Ajustes» eliges cuándo te avisa el móvil. Guarda de vez en cuando la copia en PDF (en «Lo apuntado», abajo del todo) para no perder nada."), { tab: "ajustes", sel: () => [document.querySelector("#desc-avisar-caja"), document.querySelector("[data-panel=ajustes] .desc-opciones")].find(e => e && e.offsetParent) }],
   ];
   function pintaGuia() {
@@ -114,7 +114,7 @@
   const lunes = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
   const fmt = (t) => new Date(t).toLocaleString(LOC, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const fmtDia = (t) => new Date(t).toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" });
-  const horas = (h) => { const e = Math.floor(h + 1e-6), m = Math.round((h - e) * 60); return m ? `${e} h ${m} min` : `${e} h`; };
+  const horas = (h) => { const t = Math.round(h * 60), e = Math.floor(t / 60), m = t % 60; return m ? `${e} h ${m} min` : `${e} h`; };
   const falta = (ms) => {
     const tm = Math.round(ms / 60000), h = Math.floor(tm / 60), d = Math.floor(h / 24), mi = tm % 60; // v143: antes 4 h 59,6 min salía «4 h»
     if (d) return h % 24 ? (d === 1 ? T("1 día y {h} h", { h: h % 24 }) : T("{d} días y {h} h", { d, h: h % 24 })) : (d === 1 ? T("1 día") : T("{d} días", { d }));
@@ -428,7 +428,7 @@
     // (día · trabajo · descanso después, con un punto del color del descanso) y debajo los descansos semanales y las
     // compensaciones en franjas de color. La más reciente sale abierta; las pasadas, plegadas (se recuerda cuáles has
     // abierto mientras no recargues). Solo cambia cómo se ve: no toca lo guardado.
-    const hCorta = (h) => { const e = Math.floor(h + 1e-6), m = Math.round((h - e) * 60); return m ? `${e} h ${String(m).padStart(2, "0")}` : `${e} h`; };
+    const hCorta = (h) => { const t = Math.round(h * 60), e = Math.floor(t / 60), m = t % 60; return m ? `${e} h ${String(m).padStart(2, "0")}` : `${e} h`; };
     const diaC = (t) => new Date(t).toLocaleDateString(LOC, { weekday: "short", day: "numeric" });
     const diaM = (t) => new Date(t).toLocaleDateString(LOC, { day: "numeric", month: "short" });
     const diaH = (t) => new Date(t).toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "short" }) + ", " + hora(t);
@@ -529,7 +529,7 @@
   let VISTA = "dia", SEL = null, MODO = "";
   const dia0 = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
   const masDias = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
-  const hc = (h) => { const e = Math.floor(h + 1e-6), m = Math.round((h - e) * 60); return m ? `${e} h ${String(m).padStart(2, "0")}` : `${e} h`; };
+  const hc = (h) => { const t = Math.round(h * 60), e = Math.floor(t / 60), m = t % 60; return m ? `${e} h ${String(m).padStart(2, "0")}` : `${e} h`; };
   const COL_D = { normal: "v", partido: "v", reducido: "a", falta: "r" };
   const tipoD = (j) => ({ normal: j.doble ? T("normal (doble tripulación)") : T("normal"), reducido: T("reducido"), partido: T("partido (3 h + 9 h)"), falta: T("no llega") }[j.clase] || "");
   // De un día y unas horas «HH:MM» a la hora exacta; si la salida no es después de la entrada, acaba al día siguiente
@@ -589,8 +589,9 @@
             <div class="dsd-pista" role="img" aria-label="${esc(T("Lo trabajado dentro de las 24 horas del día"))}"><i style="left:${ini.toFixed(1)}%;width:${Math.max(1, fin - ini).toFixed(1)}%"></i></div>
             <div class="dsd-marcas"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>`;
           if (j.clase === "pendiente") {
-            det += `<div class="dsd-caja p"><b>${esc(T("Falta apuntar el descanso"))}</b><small>${esc(T("Se apunta solo cuando apuntes la jornada siguiente o el descanso semanal. Si ya lo sabes, pon aquí las horas."))}</small></div>
-              <label class="dsd-una">${esc(T("Descanso después (horas)"))}<input type="text" inputmode="decimal" id="dsd-rapido-h" placeholder="11"></label>
+            det += `<div class="dsd-caja p"><b>${esc(T("Falta apuntar el descanso"))}</b><small>${esc(T("Se apunta solo cuando apuntes la jornada siguiente o el descanso semanal. Si ya lo sabes, pon aquí las horas."))}</small></div>`;
+            // mientras se edita o se borra otra cosa, sin la casilla rápida (así solo hay un #dsd-msg en la página)
+            if (!MODO) det += `<label class="dsd-una">${esc(T("Descanso después (horas)"))}<input type="text" inputmode="decimal" id="dsd-rapido-h" placeholder="11"></label>
               <p class="msg" id="dsd-msg" role="alert"></p>
               <div class="botones"><button type="button" class="btn" id="dsd-rapido" data-id="${esc(j.id)}">${esc(T("Guardar descanso"))}</button></div>`;
           } else {
@@ -653,6 +654,10 @@
       const ini = enDia(SEL, $("dsd-ini").value); let fin = enDia(SEL, $("dsd-fin").value);
       if (ini == null || fin == null) return mal(T("Pon la hora de entrada y la de salida."));
       if (fin <= ini) fin = enDia(masDias(SEL, 1), $("dsd-fin").value);
+      // Al cambiar una jornada de más de 24 h (doble tripulación), la salida puede ser un día más tarde: la más cercana a la que tenía
+      const otra = enDia(masDias(dia0(fin), 1), $("dsd-fin").value);
+      if (x && Math.abs(otra - x.fin) < Math.abs(fin - x.fin)) fin = otra;
+      if (fin - ini > 30 * H) return mal(T("Una jornada no puede pasar de 30 horas. Revisa las fechas."));
       if (fin > Date.now() + MIN) return mal(T("El final no puede ser en el futuro."));
       if (DATOS.jornadas.some(y => y.id !== id && ini < y.fin && fin > y.ini)) return mal(T("Se solapa con otra jornada que ya tienes apuntada."));
       if (DATOS.lista.some(y => y.tipo !== "comp" && ini < y.fin && fin > y.ini)) return mal(T("Se solapa con un descanso semanal apuntado."));
@@ -802,7 +807,7 @@
         const lista = d.lista.filter(x => x && typeof x.id === "string" && Number.isFinite(x.fin) && (x.tipo === "comp" ? Number.isFinite(+x.horas) : Number.isFinite(x.ini)))
           .map(x => x.tipo === "comp" ? { id: x.id, tipo: "comp", fin: x.fin, horas: +x.horas } : { id: x.id, ini: x.ini, fin: x.fin, casa: !!x.casa, cabina: !!x.cabina });
         const jornadas = (Array.isArray(d.jornadas) ? d.jornadas : []).filter(j => j && typeof j.id === "string" && Number.isFinite(j.ini) && Number.isFinite(j.fin))
-          .map(j => ({ id: j.id, ini: j.ini, fin: j.fin, cond: Number.isFinite(+j.cond) ? +j.cond : 0, doble: !!j.doble, partido: !!j.partido, ferry: !!j.ferry }));
+          .map(j => ({ id: j.id, ini: j.ini, fin: j.fin, cond: Number.isFinite(+j.cond) ? +j.cond : 0, doble: !!j.doble, partido: !!j.partido, ferry: !!j.ferry, ...(+j.desc_h > 0 ? { desc_h: +j.desc_h } : {}) }));
         // v151: ya no se sustituye lo que hay: se añaden los apuntes que no estén en el móvil (mismo id = el mismo apunte, se queda el del móvil)
         MOVIL.al();
         const vacio = !DATOS.lista.length && !DATOS.jornadas.length;
