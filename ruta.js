@@ -157,6 +157,14 @@
       () => { fallo = T("No se ha podido borrar la ruta."); pinta(); });
   });
   $("rg-ruta-mapa").addEventListener("click", () => mapa.abre(inicioDia(Date.now())));
+  // Lorena (3/12/2026): abajo, en el mismo apartado, «Modo automático» o «Modo mapa». El mapa sale aquí mismo, no en otra
+  // pantalla («Ver en grande» lo pone a pantalla completa). Al abrir, siempre empieza en «Modo automático».
+  const ponModo = (m) => {
+    $("rg-modo-auto").setAttribute("aria-pressed", String(m !== "mapa")); $("rg-modo-mapa").setAttribute("aria-pressed", String(m === "mapa"));
+    $("rg-modo-auto-caja").hidden = m === "mapa"; $("rg-mapa-sitio").hidden = m !== "mapa";
+  };
+  $("rg-modo-auto").addEventListener("click", () => mapa.cierra(true));
+  $("rg-modo-mapa").addEventListener("click", () => mapa.abre(inicioDia(Date.now())));
 
   // ---------- Lugar a mano, como en el tacógrafo (v264, Lorena) ----------
   // El conductor apunta el país al empezar y acabar la jornada y al entrar en otro país (Reg. 165/2014, art. 34.7).
@@ -226,8 +234,7 @@
       this.dia = dia; this.rango = "todo"; this.seguir = true;
       if (!this.capa) this.monta();
       this.capa.querySelector("[data-m=rango]").value = "todo"; this.capa.querySelector(".rg-mapa-entre").hidden = true;
-      this.capa.hidden = false; this.abierto = true; document.body.classList.add("rg-mapa-abierto");
-      this.capa.querySelector(".rg-mapa-x").focus();
+      this.capa.hidden = false; this.abierto = true; ponModo("mapa");
       this.msg("");
       try { this.L = await cargaLeaflet(); } catch (_) { this.msg(T("No se ha podido cargar el mapa. Comprueba la conexión; la ruta sigue guardada y sale en el PDF.")); return; }
       if (!this.m) {
@@ -243,23 +250,36 @@
       setTimeout(() => { if (this.m) { this.m.invalidateSize(); this.encuadra(); } }, 80); // encuadrar otra vez cuando la capa ya tiene su tamaño
       this.pinta(true);
     },
-    cierra() { if (!this.capa) return; this.capa.hidden = true; this.abierto = false; document.body.classList.remove("rg-mapa-abierto"); const b = $("rg-ruta-mapa"); if (b) b.focus(); },
+    // En grande: «Cerrar» vuelve al mapa de la página. En la página: vuelve al modo automático.
+    cierra(todo) {
+      if (!this.capa) { ponModo("auto"); return; }
+      if (this.capa.classList.contains("rg-mapa-grande")) { this.grande(false); if (!todo) return; }
+      this.capa.hidden = true; this.abierto = false; ponModo("auto"); const b = $("rg-modo-auto"); if (b && !todo) b.focus();
+    },
+    grande(on) {
+      const c = this.capa; c.classList.toggle("rg-mapa-grande", on); document.body.classList.toggle("rg-mapa-abierto", on);
+      if (on) { c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true"); } else { c.removeAttribute("role"); c.removeAttribute("aria-modal"); }
+      const g = c.querySelector("[data-m=grande]"); g.setAttribute("aria-pressed", String(on)); g.setAttribute("aria-label", on ? T("Ver el mapa más pequeño") : T("Ver el mapa en grande"));
+      (on ? c.querySelector(".rg-mapa-x") : g).focus();
+      setTimeout(() => { if (this.m) { this.m.invalidateSize(); this.encuadra(); } }, 80);
+    },
     msg(t) { if (this.capa) this.capa.querySelector(".rg-mapa-msg").textContent = t; },
     monta() {
       const c = document.createElement("div"); c.className = "rg-mapa-capa"; c.hidden = true;
-      c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true"); c.setAttribute("aria-label", T("Mapa de la ruta"));
+      c.setAttribute("aria-label", T("Mapa de la ruta"));
       try { if (localStorage.getItem(OSCURO_KEY) === "1") c.classList.add("rg-oscuro"); } catch (_) { /* sin almacenamiento: mapa claro */ }
-      c.innerHTML = `<div class="rg-mapa-barra"><button type="button" class="rg-mb" data-m="ant" aria-label="${T("Día anterior")}">${ico("izq")}</button><b class="rg-mapa-tit"></b><button type="button" class="rg-mb" data-m="sig" aria-label="${T("Día siguiente")}">${ico("der")}</button><button type="button" class="rg-mb rg-mapa-x" data-m="x" aria-label="${T("Cerrar el mapa")}">${ico("cerrar")}</button></div>
+      c.innerHTML = `<div class="rg-mapa-barra"><button type="button" class="rg-mb" data-m="ant" aria-label="${T("Día anterior")}">${ico("izq")}</button><b class="rg-mapa-tit"></b><button type="button" class="rg-mb" data-m="sig" aria-label="${T("Día siguiente")}">${ico("der")}</button><button type="button" class="rg-mb" data-m="grande" aria-pressed="false" aria-label="${T("Ver el mapa en grande")}">${ico("grande")}</button><button type="button" class="rg-mb rg-mapa-x" data-m="x" aria-label="${T("Cerrar el mapa")}">${ico("cerrar")}</button></div>
         <div class="rg-mapa-horas"><label><span>${T("Horas")}</span><select data-m="rango"><option value="todo">${T("Todo el día")}</option><option value="2h">${T("Últimas 2 horas")}</option><option value="man">${T("Mañana (0 a 12 h)")}</option><option value="tar">${T("Tarde (12 a 24 h)")}</option><option value="elegir">${T("Elegir horas")}</option></select></label>
         <span class="rg-mapa-entre" hidden><input type="time" data-m="a" aria-label="${T("Desde")}" value="00:00"> – <input type="time" data-m="b" aria-label="${T("Hasta")}" value="23:59"></span></div>
         <div class="rg-mapa-caja"><div class="rg-mapa"></div>
         <div class="rg-mapa-bot"><button type="button" class="rg-mb" data-m="mas" aria-label="${T("Acercar")}">${ico("mas")}</button><button type="button" class="rg-mb" data-m="menos" aria-label="${T("Alejar")}">${ico("menos")}</button><button type="button" class="rg-mb" data-m="yo" aria-label="${T("Ver mi ubicación")}">${ico("diana")}</button><button type="button" class="rg-mb" data-m="toda" aria-label="${T("Ver toda la ruta")}">${ico("mapa")}</button><button type="button" class="rg-mb" data-m="oscuro" aria-label="${T("Pantalla oscura para gastar menos batería")}" aria-pressed="false">${ico("luna")}</button></div></div>
         <p class="rg-mapa-msg" aria-live="polite"></p><div class="rg-mapa-res"></div>`;
-      document.body.appendChild(c); this.capa = c;
+      $("rg-mapa-sitio").appendChild(c); this.capa = c;
       c.addEventListener("click", (e) => {
         const b = e.target.closest("[data-m]"); if (!b || b.tagName === "SELECT" || b.tagName === "INPUT") return;
         const q = b.dataset.m;
         if (q === "x") this.cierra();
+        else if (q === "grande") this.grande(!c.classList.contains("rg-mapa-grande"));
         else if (q === "mas" && this.m) this.m.zoomIn();
         else if (q === "menos" && this.m) this.m.zoomOut();
         else if (q === "toda") { this.seguir = false; this.encuadra(); }

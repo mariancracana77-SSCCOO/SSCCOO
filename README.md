@@ -77,6 +77,10 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 265: Registro del conductor, modo automático o modo mapa
+Lo pidió Lorena (3/12/2026): «el texto arriba y abajo modo automático o modo mapa, en el mismo apartado; no hace falta quitar nada».
+- Arriba sigue todo lo escrito igual. Abajo, en «Extra: ruta por ubicación y mapa», dos botones: «Modo automático» (apuntar la ruta al conducir, como antes) y «Modo mapa» (el mapa sale ahí mismo, en la página, con «Ver en grande» para pantalla completa).
+
 ## Versión 264: Registro del conductor como un tacógrafo, con ruta y mapa
 Lo pidió el padre, por Lorena y el Coordinador (petición n.º 96, 3/12/2026).
 - Cuentas como un tacógrafo: conducción seguida y lo que queda, jornada, semana y dos semanas, descansos diarios (normal, reducido, partido) y semanales (normal y reducido) con cuándo empezar el siguiente; datos dudosos marcados (hora corregida a mano, sin descanso conocido).
