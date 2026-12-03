@@ -585,7 +585,7 @@
           det += `<h3 class="dsd-sub">${esc(T("Cambiar la jornada"))}</h3>${campos(j)}
             <div class="botones"><button type="button" class="btn" id="dsd-guarda" data-id="${esc(j.id)}">${esc(T("Guardar los cambios"))}</button><button type="button" class="enlace-desact" data-dsd-cancela>${esc(T("Cancelar"))}</button></div>`;
         } else {
-          det += `<div class="dsd-grande"><b>${esc(hc((j.fin - j.ini) / H))}</b><span>${esc(hora(j.ini))} → ${esc(hora(j.fin))}${esc(otroDia(j))}</span></div>
+          det += `<div class="dsd-grande"><b><bdi>${esc(hc((j.fin - j.ini) / H))}</bdi></b><span><bdi>${esc(hora(j.ini))} → ${esc(hora(j.fin))}</bdi>${esc(otroDia(j))}</span></div>
             <div class="dsd-pista" role="img" aria-label="${esc(T("Lo trabajado dentro de las 24 horas del día"))}"><i style="left:${ini.toFixed(1)}%;width:${Math.max(1, fin - ini).toFixed(1)}%"></i></div>
             <div class="dsd-marcas"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>`;
           if (j.clase === "pendiente") {
@@ -612,9 +612,9 @@
       h += `<div class="dsd-lista">${dias.map(d => {
         const js = deDia(d), e = estado(js), ult = js[js.length - 1];
         const tot = js.reduce((t, j) => t + (j.fin - j.ini) / H, 0);
-        const centro = js.length ? `<b>${esc(hc(tot))}</b><span>${js.map(j => esc(hora(j.ini)) + " → " + esc(hora(j.fin)) + esc(otroDia(j))).join(" · ")}</span>`
+        const centro = js.length ? `<b><bdi>${esc(hc(tot))}</bdi></b><span>${js.map(j => "<bdi>" + esc(hora(j.ini)) + " → " + esc(hora(j.fin)) + "</bdi>" + esc(otroDia(j))).join(" · ")}</span>`
           : `<b class="ds-sin">${esc(T("Sin apuntar"))}</b><span>${esc(d > hoy ? "" : d === hoy ? T("Hoy · toca para apuntar") : T("Toca para apuntar"))}</span>`;
-        const der = !ult ? "" : ult.clase === "pendiente" ? `<b>${esc(T("Falta"))}</b>${esc(T("descanso"))}` : ult.semanal ? `<b>${esc(T("Semanal"))}</b>${esc(T("descanso"))}` : `<b>${esc(hc(ult.descanso))}</b>${esc(T("descanso"))}`;
+        const der = !ult ? "" : ult.clase === "pendiente" ? `<b>${esc(T("Falta"))}</b>${esc(T("descanso"))}` : ult.semanal ? `<b>${esc(T("Semanal"))}</b>${esc(T("descanso"))}` : `<b><bdi>${esc(hc(ult.descanso))}</bdi></b>${esc(T("descanso"))}`;
         return `<button type="button" class="dsd-fila${d === hoy ? " hoy" : ""}" data-dia-lista="${d}"><i class="dsd-p ${e}"></i><span class="dsd-nom">${esc(corto(d, { weekday: "short", day: "numeric" }))}</span><span class="dsd-centro">${centro}</span><span class="dsd-der ${e}">${der}</span></button>`;
       }).join("")}</div>`;
     }
@@ -622,7 +622,7 @@
     const deSemana = dd.js.filter(j => j.ini >= lun && j.ini < masDias(lun, 7));
     const trab = deSemana.reduce((t, j) => t + (j.fin - j.ini) / H, 0);
     const red = lun === lunes(hoy) ? T("{n} reducidos libres", { n: Math.max(0, 3 - dd.reducidosAhora) }) : T("{n} reducidos", { n: deSemana.filter(j => j.clase === "reducido").length });
-    h += `<p class="dsd-total"><span>${esc(T("Esta semana"))}</span><span><b>${esc(hc(trab))}</b> · ${esc(red)}</span></p>
+    h += `<p class="dsd-total"><span>${esc(T("Esta semana"))}</span><span><b><bdi>${esc(hc(trab))}</bdi></b> · ${esc(red)}</span></p>
       <p class="dsd-leyenda"><span><i class="dsd-p v"></i>${esc(T("normal"))}</span><span><i class="dsd-p a"></i>${esc(T("reducido"))}</span><span><i class="dsd-p r"></i>${esc(T("no llega"))}</span><span><i class="dsd-p p"></i>${esc(T("falta el descanso"))}</span></p>`;
     caja.innerHTML = h;
 
