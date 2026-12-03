@@ -1144,9 +1144,12 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && Da
 })();
 
 // ---------- El logo de la cabecera da una vuelta al tocarlo ----------
+// v265 (lo pidió el padre vía Lorena, 3/12/2026): además lleva al inicio desde cualquier sitio, arriba del todo.
 $("cab-logo").addEventListener("click", () => {
-  if (QUIETO()) return; const l = $("cab-logo");
-  l.classList.remove("vuelta"); void l.offsetWidth; l.classList.add("vuelta");
+  const l = $("cab-logo");
+  if (!QUIETO()) { l.classList.remove("vuelta"); void l.offsetWidth; l.classList.add("vuelta"); }
+  irAHash("inicio");
+  scrollTo({ top: 0, behavior: QUIETO() ? "auto" : "smooth" });
 });
 
 // ---------- v151: recuperar los datos de la app antigua y guardar copia (Mis descansos, Mis incentivos, Aparcamientos) ----------

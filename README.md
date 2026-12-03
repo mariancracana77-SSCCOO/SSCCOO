@@ -77,6 +77,8 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 265: el logo de arriba a la izquierda, al tocarlo, sigue dando su vuelta y además lleva al inicio (lo pidió el padre vía Lorena)
+
 ## Versión 264: Registro del conductor como un tacógrafo, con ruta y mapa
 Lo pidió el padre, por Lorena y el Coordinador (petición n.º 96, 3/12/2026).
 - Cuentas como un tacógrafo: conducción seguida y lo que queda, jornada, semana y dos semanas, descansos diarios (normal, reducido, partido) y semanales (normal y reducido) con cuándo empezar el siguiente; datos dudosos marcados (hora corregida a mano, sin descanso conocido).
