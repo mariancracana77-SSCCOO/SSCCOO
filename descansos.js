@@ -656,7 +656,7 @@
       if (fin <= ini) fin = enDia(masDias(SEL, 1), $("dsd-fin").value);
       // Al cambiar una jornada de más de 24 h (doble tripulación), la salida puede ser un día más tarde: la más cercana a la que tenía
       const otra = enDia(masDias(dia0(fin), 1), $("dsd-fin").value);
-      if (x && Math.abs(otra - x.fin) < Math.abs(fin - x.fin)) fin = otra;
+      if (x && x.fin - x.ini > 24 * H && Math.abs(otra - x.fin) < Math.abs(fin - x.fin)) fin = otra;
       if (fin - ini > 30 * H) return mal(T("Una jornada no puede pasar de 30 horas. Revisa las fechas."));
       if (fin > Date.now() + MIN) return mal(T("El final no puede ser en el futuro."));
       if (DATOS.jornadas.some(y => y.id !== id && ini < y.fin && fin > y.ini)) return mal(T("Se solapa con otra jornada que ya tienes apuntada."));

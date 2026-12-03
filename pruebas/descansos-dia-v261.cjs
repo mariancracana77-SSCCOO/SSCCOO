@@ -82,6 +82,14 @@ const H = 3600000;
       const j0 = g.jornadas.find(j => j.id === "j0");
       ok(j0.fin - j0.ini === 28 * H, `${nombre}: editar la jornada de 28 h la ha cambiado a ${(j0.fin - j0.ini) / H} h`);
       ok(JSON.stringify(g.jornadas) === JSON.stringify(datos.jornadas), `${nombre}: guardar sin tocar nada ha cambiado las jornadas`);
+      // j1 (8:00 → 17:30): cambiar la salida a 05:00 da 21 h, nunca una salida dos días después
+      await ir(6);
+      await p.locator('[data-dsd-edita="j1"]').click(); await p.fill("#dsd-fin", "05:00"); await p.click("#dsd-guarda"); await p.waitForTimeout(80);
+      let j1 = (await lee()).jornadas.find(j => j.id === "j1");
+      ok(j1.fin - j1.ini === 21 * H, `${nombre}: salida 05:00 da ${(j1.fin - j1.ini) / H} h`);
+      await p.locator('[data-dsd-edita="j1"]').click(); await p.fill("#dsd-fin", "17:30"); await p.click("#dsd-guarda"); await p.waitForTimeout(80);
+      j1 = (await lee()).jornadas.find(j => j.id === "j1");
+      ok(JSON.stringify(j1) === JSON.stringify(datos.jornadas.find(j => j.id === "j1")), `${nombre}: j1 no ha vuelto a como estaba`);
       // Día de j3: falta el descanso → apuntar 11 h a mano
       await ir(4);
       ok(/Falta apuntar el descanso/.test(await p.locator(".dsd-det").innerText()), `${nombre}: j3 no dice «Falta apuntar el descanso»`);
