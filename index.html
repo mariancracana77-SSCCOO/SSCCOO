@@ -329,40 +329,52 @@
   <!-- MIS DOCUMENTOS (Zona Conductores, junto a Mis descansos y Mis incentivos; v265, encargo del Coordinador pedido por Lorena): caducidades del conductor, solo en este móvil («ccoo-misdocs» y fotos en IndexedDB «ccoo-misdocs-fotos»; misdocs.js) -->
   <section class="vista zc-herr" id="v-misdocs">
     <h1 class="titulo-vista">Mis documentos</h1>
-    <p class="intro-vista">Apunta cuándo caduca cada papel (carnet, CAP, tarjeta del tacógrafo, reconocimiento médico…) y te digo cuánto le queda. Se guarda solo en este móvil.</p>
+    <p class="intro-vista">Apunta cuándo caduca cada papel y te aviso. Se guarda solo en este móvil.</p>
     <p class="md-resumen" id="md-resumen" hidden></p>
     <ul class="md-lista" id="md-lista"></ul>
-    <p class="zc-pista" id="md-vacio">Aún no has apuntado ningún documento. Empieza por el carnet o la tarjeta del tacógrafo.</p>
-    <input type="file" id="md-foto-in" accept="image/*" hidden>
-    <form class="panel zc-caja md-form" id="md-form" novalidate>
+    <p class="msg" id="md-msg" role="status" aria-live="polite"></p>
+    <!-- v265 (Lorena, 3/12/2026: «que aparezca algo como quiero añadir mi tal… por apartados»): botones rápidos y el formulario solo al elegir -->
+    <div class="panel zc-caja" id="md-anadir">
+      <h2>Añadir un documento</h2>
+      <p class="zc-pista" id="md-vacio">Toca el que quieras añadir.</p>
+      <div class="md-rapidos" id="md-rapidos"></div>
+    </div>
+    <form class="panel zc-caja md-form" id="md-form" novalidate hidden>
       <h2 id="md-form-t">Añadir un documento</h2>
-      <label for="md-tipo">Qué documento</label>
-      <select id="md-tipo"></select>
-      <p class="zc-pista" id="md-ayuda" hidden></p>
-      <label for="md-nombre" id="md-nombre-l">Detalle (si quieres)</label>
-      <input id="md-nombre" type="text" maxlength="60" autocomplete="off">
+      <details class="md-plega md-info" id="md-ayuda-caja" hidden><summary>Cómo se renueva</summary><p class="zc-pista" id="md-ayuda"></p></details>
+      <div id="md-nombre-caja">
+        <label for="md-nombre" id="md-nombre-l">Detalle (si quieres)</label>
+        <input id="md-nombre" type="text" maxlength="60" autocomplete="off">
+      </div>
       <label for="md-cad">Fecha de caducidad</label>
       <input id="md-cad" type="date" min="1990-01-01" max="2100-12-31">
       <label for="md-aviso">Avisarme</label>
       <select id="md-aviso"><option value="7">1 semana antes</option><option value="15">15 días antes</option><option value="30" selected>1 mes antes</option><option value="60">2 meses antes</option><option value="90">3 meses antes</option><option value="180">6 meses antes</option></select>
+      <fieldset class="md-adjunto">
+        <legend>Foto o PDF del documento (si quieres)</legend>
+        <div class="md-acc">
+          <button type="button" class="btn sec" id="md-hacer-foto"><svg class="icono p" aria-hidden="true"><use href="#i-camara"/></svg><span>Hacer una foto</span></button>
+          <button type="button" class="btn sec" id="md-elegir"><svg class="icono p" aria-hidden="true"><use href="#i-clip"/></svg><span>Elegir foto o PDF</span></button>
+        </div>
+        <input type="file" id="md-cam-in" accept="image/*" capture="environment" hidden>
+        <input type="file" id="md-adj-in" accept="image/*,application/pdf" hidden>
+        <div class="md-adj-ver" id="md-adj-ver" hidden></div>
+      </fieldset>
       <label for="md-nota">Nota (si quieres)</label>
       <textarea id="md-nota" maxlength="300" rows="2" placeholder="Ej.: pedir cita en el centro de siempre"></textarea>
-      <p class="zc-pista">No hace falta poner el número del documento. Si quieres, después le puedes añadir una foto.</p>
       <div class="md-acc">
         <button type="submit" class="btn zc-btn" id="md-guardar"><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg><span>Guardar documento</span></button>
-        <button type="button" class="btn sec" id="md-cancelar" hidden>Cancelar</button>
+        <button type="button" class="btn sec" id="md-cancelar">Cancelar</button>
       </div>
     </form>
-    <p class="msg" id="md-msg" role="status" aria-live="polite"></p>
-    <div class="panel zc-caja">
-      <h2><svg class="icono" aria-hidden="true"><use href="#i-calendario"/></svg>Que te avise el calendario del móvil</h2>
-      <p class="zc-pista">Esta web no puede avisarte si está cerrada. Tu calendario sí: este botón prepara, para cada documento, un aviso a las 9 de la mañana cuando toca según lo que elegiste en «Avisarme», otro una semana antes y otro el mismo día. Ábrelo y elige tu calendario. Si cambias una fecha, vuelve a pulsarlo.</p>
+    <details class="panel zc-caja md-plega">
+      <summary><h2><svg class="icono" aria-hidden="true"><use href="#i-calendario"/></svg>Que te avise el calendario del móvil</h2></summary>
+      <p class="zc-pista">Con la web cerrada no puedo avisarte; tu calendario sí. Este botón pone en tu calendario, para cada documento, un aviso a las 9 de la mañana cuando toca, otro una semana antes y otro el mismo día. Si cambias una fecha, vuelve a pulsarlo.</p>
       <button type="button" class="btn zc-btn" id="md-cal" disabled><svg class="icono" aria-hidden="true"><use href="#i-calendario"/></svg><span>Añadir a mi calendario</span></button>
-      <p class="zc-pista">Además, al abrir esta web te sale arriba lo que ya está dentro de su aviso.</p>
-    </div>
-    <div class="panel zc-caja">
-      <h2><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>Que no se pierda nada</h2>
-      <p class="zc-pista">Si se borran los datos del navegador o cambias de móvil, se pierde lo apuntado. Guarda de vez en cuando una copia en un archivo, con las fotos, fuera del móvil.</p>
+    </details>
+    <details class="panel zc-caja md-plega">
+      <summary><h2><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>Copia para no perder nada</h2></summary>
+      <p class="zc-pista">Si cambias de móvil o se borran los datos del navegador, se pierde lo apuntado. Guarda de vez en cuando una copia (con las fotos y los PDF) fuera del móvil.</p>
       <p class="zc-pista" id="md-copia-txt"></p>
       <div class="md-acc">
         <button type="button" class="btn zc-btn" id="md-archivo" disabled><svg class="icono" aria-hidden="true"><use href="#i-descargar"/></svg><span>Guardar copia en un archivo</span></button>
@@ -371,7 +383,7 @@
       </div>
       <input type="file" id="md-trae-in" accept=".json,application/json" hidden>
       <p class="zc-pista">Recuperar solo añade lo que falte; no quita nada. La copia no se sube a ningún sitio.</p>
-    </div>
+    </details>
     <p class="aviso-oficial"><svg class="icono p" aria-hidden="true"><use href="#i-alerta"/></svg><span>Los plazos de las ayudas son orientativos. Manda la fecha que pone tu documento.</span></p>
   </section>
   <!-- MIS INCENTIVOS (Zona Conductores): dietas, suplementos y pluses, solo en este móvil (ganancias.js) -->

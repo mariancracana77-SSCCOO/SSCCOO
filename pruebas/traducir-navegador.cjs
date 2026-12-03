@@ -33,7 +33,7 @@ const PERMITIDOS = [/^[\d.,\s]+ h$/, /^\*\*ZZ /, /^X?\d+$/, /^[\d.]+ kg$/]; // Â
     if (fallan.length) { mal++; console.log(`MAL ${nombre}: ${fallan.length} textos ${debe ? "sin traducir" : "sin volver al espaÃ±ol"}:`, fallan.slice(0, 8)); }
     else console.log(`OK  ${nombre} (${vistos.length} textos)`);
   };
-  for (const [g, hash] of [["finiquito", "finiquito"], ["hora", "hora"], ["diccionario", "diccionario"], ["adr", "adr"], ["carga", "carga"], ["ejes", "ejes"], ["sobresale", "sobresale"], ["conversor", "conversor"], ["muelles", "muelles"], ["testigos", "testigos"], ["nomina", "nomina"], ["tapar", "tapar"]]) {
+  for (const [g, hash] of [["misdocs", "misdocs"], ["finiquito", "finiquito"], ["hora", "hora"], ["diccionario", "diccionario"], ["adr", "adr"], ["carga", "carga"], ["ejes", "ejes"], ["sobresale", "sobresale"], ["conversor", "conversor"], ["muelles", "muelles"], ["testigos", "testigos"], ["nomina", "nomina"], ["tapar", "tapar"]]) {
     await p.goto(BASE + "#" + hash); await p.waitForTimeout(700);
     await p.evaluate(([g, lista]) => {
       try { localStorage.removeItem("ccoo-mi-idioma"); localStorage.removeItem("ccoo-textos-" + g); } catch (_) {}
@@ -48,6 +48,13 @@ const PERMITIDOS = [/^[\d.,\s]+ h$/, /^\*\*ZZ /, /^X?\d+$/, /^[\d.]+ kg$/]; // Â
     await p.selectOption(sel, "en"); await p.waitForTimeout(500);
     await comprueba(g + " en inglÃ©s", true);
     if (g === "finiquito") { await p.selectOption("#fin-tipo", "dis"); await p.waitForTimeout(300); await comprueba("finiquito disciplinario", true); await p.selectOption("#fin-cat", "man"); await p.waitForTimeout(300); await comprueba("finiquito importes a mano", true); }
+    if (g === "misdocs") {
+      await p.evaluate(() => { const f = new Date(); f.setDate(f.getDate() + 20); const c = f.toISOString().slice(0, 10); localStorage.setItem("ccoo-misdocs", JSON.stringify({ v: 1, seq: 1, docs: [{ id: "dprueba1", tipo: "tacografo", nombre: "", cad: c, aviso: 30, nota: "", creado: 1 }], archivo: 0 })); dispatchEvent(new StorageEvent("storage", { key: "ccoo-misdocs" })); });
+      await p.waitForTimeout(300); await p.evaluate(() => document.querySelectorAll("#v-misdocs details").forEach(d => { d.open = true; })); await comprueba("misdocs con un documento", true);
+      await p.click('[data-md-nuevo="carnet"]'); await p.waitForTimeout(300); await comprueba("misdocs formulario", true);
+      await p.click("#md-guardar"); await p.waitForTimeout(200); await comprueba("misdocs aviso sin fecha", true); await p.click("#md-cancelar");
+      await p.click("[data-md-borra]"); await p.waitForTimeout(200); await comprueba("misdocs borrar", true); await p.click("[data-md-no]");
+    }
     if (g === "hora") { await p.fill("#ho-hx", "20"); await p.waitForTimeout(300); await comprueba("hora extra por encima", true); }
     if (g === "diccionario") { await p.click("#dic-chips .zc-chip:nth-child(2)"); await p.waitForTimeout(300); await comprueba("diccionario filtro", true); await p.fill("#dic-q", "zzzzzz-nada"); await p.waitForTimeout(300); await comprueba("diccionario sin resultados", true); await p.fill("#dic-q", ""); }
     if (g === "adr") {

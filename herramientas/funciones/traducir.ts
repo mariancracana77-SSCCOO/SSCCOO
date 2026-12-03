@@ -61,6 +61,8 @@ const GRUPOS: Record<string, { archivo: string; tema: string; mas?: string[]; vi
   // v251 (peticiones n.º 75 y 76 del padre)
   companeros: { archivo: "companeros.js", vista: "v-companeros", tema: "una herramienta para conductores de camión del mismo grupo: cada uno enciende su «luz» y ve en un mapa nocturno qué compañeros están cerca (solo una zona aproximada de unos 5 km, con apodo, país y marca del camión; nunca el sitio exacto ni el nombre). Usa la palabra «luz» para la señal que enciende cada conductor" },
   mercadillo: { archivo: "mercadillo.js", vista: "v-mercadillo", tema: "un mercadillo de anuncios entre conductores de camión (vendo, regalo, cambio, busco), con fotos, precio en euros y un botón para contactar por WhatsApp; el teléfono no se enseña" },
+  // v265 (Lorena y el padre, 3/12/2026): Mis documentos
+  misdocs: { archivo: "misdocs.js", vista: "v-misdocs", tema: "una libreta del móvil para conductores de camión con las fechas de caducidad de sus documentos (carnet de conducir C y C+E, CAP, tarjeta de tacógrafo, reconocimiento médico, carnet ADR, DNI, pasaporte, ITV del camión y revisión del tacógrafo), con avisos antes de que caduquen, foto o PDF de cada documento y copia en archivo. Deja igual las siglas CAP, ADR, DNI, ITV y PDF" },
 };
 const CORS = {
   "Access-Control-Allow-Origin": "*",

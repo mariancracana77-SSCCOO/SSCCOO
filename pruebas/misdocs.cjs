@@ -1,4 +1,4 @@
-// Prueba de «Mis documentos» (v265): añadir, colores, banda en Inicio, calendario .ics, foto, copia en archivo y recuperar.
+// Prueba de «Mis documentos» (v265): botones rápidos, añadir, colores, banda en Inicio, calendario .ics, foto y PDF, copia en archivo y recuperar.
 // Uso: servidor en el 8765 y NODE_PATH=$(npm root -g) node pruebas/misdocs.cjs [carpeta para capturas]
 const { chromium } = require("playwright"); const fs = require("fs"); const path = require("path");
 const MOCK = fs.readFileSync(path.join(__dirname, "mock-supabase.js"), "utf8");
@@ -32,36 +32,58 @@ const iso = (k) => { const f = new Date(); f.setDate(f.getDate() + k); return `$
   ok(JSON.stringify(cu.nAv) === '["rojo","naranja","verde","naranja"]' && cu.avMalo === 30, "el color sigue el aviso elegido; un aviso raro vuelve a 1 mes");
   ok(cu.pronto === 1, "la banda solo saca lo que ya está dentro de su aviso");
   // Pantalla vacía
-  ok(await p.isVisible("#md-vacio") && await p.isDisabled("#md-cal"), "vacía: mensaje y botón de calendario apagado");
-  // Sin fecha no deja
+  ok(/Aún no has apuntado/.test(await t("#md-vacio")) && await p.isDisabled("#md-cal") && !(await p.isVisible("#md-form")), "vacía: mensaje, calendario apagado y sin formulario a la vista");
+  ok((await p.$$("#md-rapidos [data-md-nuevo]")).length === 10 && /Mi carnet de conducir/.test(await t("#md-rapidos")), "botones rápidos «Mi carnet…»");
+  // Elegir uno abre el formulario con su título; sin fecha no deja
+  await p.click('[data-md-nuevo="tacografo"]');
+  ok(await p.isVisible("#md-form") && !(await p.isVisible("#md-rapidos")) && /Añadir: Tarjeta de tacógrafo/.test(await t("#md-form-t")), "el formulario sale con «Añadir: Tarjeta de tacógrafo»");
+  ok(!(await p.isVisible("#md-ayuda")) && await p.isVisible("#md-ayuda-caja summary"), "la ayuda va plegada");
   await p.click("#md-guardar"); ok(/fecha de caducidad/.test(await t("#md-msg")), "sin fecha avisa");
+  await p.click("#md-cancelar"); ok(!(await p.isVisible("#md-form")) && await p.isVisible("#md-rapidos"), "«Cancelar» vuelve a los botones");
+  // Foto desde el formulario (lo pidió el padre)
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==", "base64");
+  fs.writeFileSync(OUT + "md-foto.png", png);
+  fs.writeFileSync(OUT + "md-doc.pdf", "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
+  fs.writeFileSync(OUT + "md-falso.pdf", "esto no es un pdf");
   // Añadir tres
-  const anade = async (tipo, cad, nombre = "", nota = "", aviso) => { await p.selectOption("#md-tipo", tipo); await p.fill("#md-nombre", nombre); await p.fill("#md-cad", cad); await p.fill("#md-nota", nota); if (aviso) await p.selectOption("#md-aviso", aviso); await p.click("#md-guardar"); await p.waitForTimeout(150); };
-  await anade("tacografo", iso(20), "", "Pedir en Industria");
+  const anade = async (tipo, cad, nombre = "", nota = "", aviso, archivo) => { await p.click(`[data-md-nuevo="${tipo}"]`); await p.fill("#md-nombre", nombre); await p.fill("#md-cad", cad); await p.fill("#md-nota", nota); if (aviso) await p.selectOption("#md-aviso", aviso);
+    if (archivo) { const [fc] = await Promise.all([p.waitForEvent("filechooser"), p.click("#md-elegir")]); await fc.setFiles(archivo); await p.waitForSelector("#md-adj-ver:not([hidden])"); }
+    await p.click("#md-guardar"); await p.waitForTimeout(250); };
+  await p.click('[data-md-nuevo="tacografo"]');
+  const [fc0] = await Promise.all([p.waitForEvent("filechooser"), p.click("#md-elegir")]); await fc0.setFiles(OUT + "md-falso.pdf"); await p.waitForTimeout(600);
+  ok(/no es un PDF/.test(await t("#md-msg")) && !(await p.isVisible("#md-adj-ver")), "un archivo que no es PDF no se acepta");
+  const [fc1] = await Promise.all([p.waitForEvent("filechooser"), p.click("#md-elegir")]); await fc1.setFiles(OUT + "md-foto.png"); await p.waitForSelector("#md-adj-ver:not([hidden])");
+  ok(/Foto lista/.test(await t("#md-adj-ver")) && await p.$("#md-adj-ver img.md-mini[src^='blob:']"), "la foto elegida se ve antes de guardar");
+  await p.click("#md-cancelar");
+  await anade("tacografo", iso(20), "", "Pedir en Industria", undefined, OUT + "md-foto.png");
+  ok(/Con su foto/.test(await t("#md-msg")) && await p.$("#md-lista img.md-foto[src^='blob:']"), "guardado con su foto y se ve");
   await anade("carnet", iso(60), "C+E", "", "90");
-  ok(await p.inputValue("#md-aviso") === "30", "tras guardar, el formulario vuelve a «1 mes antes»");
-  await anade("otro", iso(400), "Seguro <b>del camión</b>");
+  await p.click('[data-md-nuevo="cap"]'); ok(await p.inputValue("#md-aviso") === "30", "al añadir otro, vuelve a «1 mes antes»"); await p.click("#md-cancelar");
+  await anade("otro", iso(400), "Seguro <b>del camión</b>", "", undefined, OUT + "md-doc.pdf");
+  ok(/Con su PDF/.test(await t("#md-msg")) && await p.$("#md-lista a[download][href^='blob:']"), "guardado con su PDF y botón «Ver el PDF»");
+  ok(/Ya apuntado/.test(await t('[data-md-nuevo="tacografo"]')) && !/Ya apuntado/.test(await t('[data-md-nuevo="otro"]')), "los botones marcan «Ya apuntado»");
   const docs = await p.$$eval("#md-lista .md-doc", l => l.map(x => x.className + " | " + x.textContent.replace(/\s+/g, " ").trim()));
   console.log(docs.join("\n"));
   ok(docs.length === 3 && /md-rojo/.test(docs[0]) && /Tarjeta de tacógrafo/.test(docs[0]) && /md-rojo/.test(docs[1]) && /Te aviso 3 meses antes/.test(docs[1]) && /Te aviso 1 mes antes/.test(docs[0]) && /md-verde/.test(docs[2]), "ordenados por fecha, con su color según el aviso elegido");
   ok(/Seguro <b>del camión<\/b>/.test(docs[2]) && !(await p.$("#md-lista b b")), "lo escrito sale como texto (sin HTML)");
-  ok(/Caduca en 20 días/.test(docs[0]) && /15 días hábiles/.test(docs[0]), "días que faltan y ayuda del tacógrafo");
+  ok(/Caduca en 20 días/.test(docs[0]) && /15 días hábiles/.test(docs[0]) && await p.$("#md-lista .md-doc:nth-child(1) details.md-info:not([open])"), "días que faltan y ayuda del tacógrafo (plegada)");
   ok(/caducan pronto/.test(await t("#md-resumen")) || /caduca pronto/.test(await t("#md-resumen")), "resumen arriba en rojo");
   const g = await p.evaluate(() => JSON.parse(localStorage.getItem("ccoo-misdocs")));
   ok(g.v === 1 && g.docs.length === 3 && g.seq === 3, "guardado en el móvil (ccoo-misdocs)");
   await p.screenshot({ path: OUT + "misdocs-lista.png", fullPage: true });
   // Cambiar
   await p.click('#md-lista .md-doc:nth-child(2) [data-md-edita]');
-  ok(await p.inputValue("#md-nombre") === "C+E" && await p.isVisible("#md-cancelar"), "«Cambiar» rellena el formulario");
+  ok(await p.inputValue("#md-nombre") === "C+E" && await p.isVisible("#md-cancelar") && /Cambiar: Carnet/.test(await t("#md-form-t")), "«Cambiar» rellena el formulario");
   await p.fill("#md-cad", iso(200)); await p.click("#md-guardar"); await p.waitForTimeout(150);
   ok((await p.$$("#md-lista .md-doc")).length === 3 && /md-verde/.test(await p.getAttribute("#md-lista .md-doc:nth-child(2)", "class")), "cambiado sin duplicar, ahora en verde");
-  // Foto
-  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==", "base64");
-  fs.writeFileSync(OUT + "md-foto.png", png);
-  const [fc] = await Promise.all([p.waitForEvent("filechooser"), p.click('#md-lista .md-doc:nth-child(1) [data-md-foto]')]);
-  await fc.setFiles(OUT + "md-foto.png"); await p.waitForTimeout(800);
-  ok(/Foto guardada/.test(await t("#md-msg")) && await p.$("#md-lista img.md-foto[src^='blob:']"), "foto guardada y se ve");
+  // Cambiar la foto: el de la foto avisa que ya tiene; se puede quitar
+  await p.click('#md-lista .md-doc:nth-child(1) [data-md-edita]');
+  ok(/Ya tiene una foto/.test(await t("#md-adj-ver")), "al cambiar, dice que ya tiene foto");
+  await p.click("#md-cancelar");
   // Calendario
+  ok(!(await p.isVisible("#md-cal")), "el calendario va plegado");
+  const abreTodo = () => p.evaluate(() => document.querySelectorAll("#v-misdocs details.panel").forEach(d => { d.open = true; }));
+  await abreTodo();
   const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#md-cal")]);
   const icsT = fs.readFileSync(await dl.path(), "utf8");
   ok(dl.suggestedFilename() === "mis-documentos.ics" && (icsT.match(/BEGIN:VEVENT/g) || []).length >= 7, "archivo de calendario con los avisos que aún no han pasado");
@@ -73,10 +95,11 @@ const iso = (k) => { const f = new Date(); f.setDate(f.getDate() + k); return `$
   await ir("inicio"); ok(!(await p.$("#md-banda")), "y no vuelve hoy");
   // Copia en archivo, borrar todo y recuperar
   await ir("misdocs");
+  await abreTodo();
   const [d2] = await Promise.all([p.waitForEvent("download"), p.click("#md-archivo")]);
   const ruta = OUT + "md-copia.json"; await d2.saveAs(ruta);
   const js = JSON.parse(fs.readFileSync(ruta, "utf8"));
-  ok(js.app === "ccoo-misdocs" && js.docs.length === 3 && Object.keys(js.fotos).length === 1, "copia con 3 documentos y 1 foto");
+  ok(js.app === "ccoo-misdocs" && js.docs.length === 3 && Object.keys(js.fotos).length === 2 && Object.values(js.fotos).some(x => x.startsWith("data:application/pdf")), "copia con 3 documentos, la foto y el PDF");
   ok(/Última copia en archivo/.test(await t("#md-copia-txt")), "apunta la última copia");
   // Borrar con confirmación en la página
   await p.click('#md-lista .md-doc:nth-child(3) [data-md-borra]');
@@ -85,8 +108,9 @@ const iso = (k) => { const f = new Date(); f.setDate(f.getDate() + k); return `$
   await p.evaluate(async () => { localStorage.removeItem("ccoo-misdocs"); await new Promise(r => { const q = indexedDB.deleteDatabase("ccoo-misdocs-fotos"); q.onsuccess = q.onerror = q.onblocked = () => r(); }); });
   await ir("misdocs"); await p.reload({ waitUntil: "load" }); await p.waitForTimeout(1000);
   ok((await p.$$("#md-lista .md-doc")).length === 0, "móvil vacío");
+  await abreTodo();
   await p.setInputFiles("#md-trae-in", ruta); await p.waitForTimeout(1200);
-  ok(/3 documentos y 1 fotos/.test(await t("#md-msg")) && (await p.$$("#md-lista .md-doc")).length === 3 && await p.$("#md-lista img.md-foto[src^='blob:']"), "recuperado todo, foto incluida");
+  ok(/3 documentos y 2 fotos o PDF/.test(await t("#md-msg")) && (await p.$$("#md-lista .md-doc")).length === 3 && await p.$("#md-lista img.md-foto[src^='blob:']") && await p.$("#md-lista a[download][href^='blob:']"), "recuperado todo, foto y PDF incluidos");
   await p.setInputFiles("#md-trae-in", ruta); await p.waitForTimeout(800);
   ok(/0 documentos/.test(await t("#md-msg")) && (await p.$$("#md-lista .md-doc")).length === 3, "recuperar otra vez no duplica");
   await p.click('#md-lista .md-doc:nth-child(1) [data-md-borra]'); await p.click("[data-md-si]"); await p.waitForTimeout(300);
