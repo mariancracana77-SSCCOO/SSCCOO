@@ -3955,11 +3955,15 @@ body.rg-mapa-abierto { overflow: hidden; }
 .md-adjunto { border: 1px solid var(--linea); border-radius: 10px; padding: 8px 12px 12px; margin: 12px 0; min-width: 0; }
 .md-adjunto legend { font-weight: 700; padding: 0 4px; }
 .md-adjunto .md-acc { margin-top: 4px; }
-.md-adj-ver { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: var(--verde-suave); overflow-wrap: anywhere; }
-.md-adj-ver[hidden], .md-form[hidden], #md-anadir[hidden] { display: none; }
-.md-adj-ver > span { flex: 1 1 140px; font-weight: 700; }
-.md-adj-ver .btn { width: auto; margin: 0; }
-.md-adj-ver > .icono { width: 28px; height: 28px; flex: none; }
+.md-adj-ver[hidden], .md-form[hidden], #md-anadir[hidden], #md-adj-botones[hidden] { display: none; }
+.md-adj-ver { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.md-adj-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--verde-suave); overflow-wrap: anywhere; }
+.md-adj-fila > span { flex: 1 1 140px; font-weight: 700; }
+.md-adj-fila .btn { width: auto; margin: 0; }
+.md-adj-fila > .icono { width: 28px; height: 28px; flex: none; }
+.md-fotos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.md-fotos a { flex: 1 1 130px; min-width: 0; }
+.md-fotos .md-foto { margin: 0; width: 100%; object-fit: contain; background: var(--fondo); }
 .md-mini { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--linea); flex: none; }
 .md-plega > summary { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; list-style: none; font-weight: 800; }
 .md-plega > summary::-webkit-details-marker { display: none; }

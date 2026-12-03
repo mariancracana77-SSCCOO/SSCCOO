@@ -149,7 +149,9 @@
 
   if (!$("v-misdocs")) return;
   // ---------- Fotos y PDF (IndexedDB, opcionales; clave = id del documento) ----------
-  const ADJ = new Map(), URLS = new Map(); // id -> "foto" | "pdf"
+  // Hasta 2 por documento (lo pensamos por el carnet y el DNI: delante y detrás). Clave en IndexedDB: id (la 1.ª) e id + "-2" (la 2.ª).
+  const ADJ = new Map(), URLS = new Map(); // clave -> "foto" | "pdf"
+  const CARAS = [1, 2], clave = (id, n) => n === 1 ? id : id + "-2", deClave = (k) => String(k).replace(/-2$/, "");
   const PDF_MAX = 5 * 1024 * 1024;
   let fotoBD = null;
   function bd() {
@@ -185,7 +187,7 @@
         c.onsuccess = () => { const k = c.result; if (k) { out.push([k.key, clase(k.value)]); k.continue(); } };
         tx.oncomplete = () => ok(out); tx.onerror = () => mal(tx.error); tx.onabort = () => mal(tx.error);
       });
-      ADJ.clear(); (todo || []).forEach(([id, c]) => { if (st.docs.some(d => d.id === id)) ADJ.set(id, c); });
+      ADJ.clear(); (todo || []).forEach(([k, c]) => { if (st.docs.some(d => d.id === deClave(k))) ADJ.set(k, c); });
     } catch (e) { ADJ.clear(); }
   }
   function reduce(archivo, lado = 1600, calidad = 0.85) {
@@ -221,8 +223,9 @@
   // ---------- Pantalla ----------
   const msg = (t, mal) => { const m = $("md-msg"); m.textContent = t; m.classList.toggle("zc-error", !!mal); };
   let editando = null, borrando = null, tipoSel = "carnet";
-  // Lo elegido en el formulario y aún sin guardar: {blob, clase, nombre} o null; quitarAdj = quitar el que ya tenía
-  let nuevoAdj = null, quitarAdj = false, vistaPrevia = null;
+  // Lo elegido en el formulario y aún sin guardar, por cara: {blob, clase, nombre}; quitar[n] = quitar la que ya tenía
+  let nuevo = { 1: null, 2: null }, quitar = { 1: false, 2: false }, vistas = [];
+  const tiene = (n) => !!nuevo[n] || (!!editando && ADJ.has(clave(editando, n)) && !quitar[n]);
   function pintaRapidos() {
     $("md-rapidos").innerHTML = TIPOS.map(([id, , , boton, ic]) => {
       const ya = id !== "otro" && st.docs.some(d => d.tipo === id);
@@ -238,20 +241,25 @@
   }
   function pintaAdj() {
     const v = $("md-adj-ver");
-    if (vistaPrevia) { URL.revokeObjectURL(vistaPrevia); vistaPrevia = null; }
-    const tenia = editando && ADJ.has(editando) && !quitarAdj;
-    if (nuevoAdj) {
-      if (nuevoAdj.clase === "foto") vistaPrevia = URL.createObjectURL(nuevoAdj.blob);
-      v.innerHTML = (nuevoAdj.clase === "foto" ? `<img class="md-mini" alt="${esc(T("Foto elegida"))}">` : `${icono("pdf")}`) +
-        `<span>${esc(nuevoAdj.clase === "foto" ? T("Foto lista") : T("PDF listo: {n}", { n: nuevoAdj.nombre }))} (${esc(kb(nuevoAdj.blob.size))})</span><button type="button" class="btn sec" data-md-sinadj>${esc(T("Quitar"))}</button>`;
-      if (vistaPrevia) v.querySelector("img").src = vistaPrevia;
-    } else if (tenia) {
-      v.innerHTML = `${icono(ADJ.get(editando) === "pdf" ? "pdf" : "imagen")}<span>${esc(ADJ.get(editando) === "pdf" ? T("Ya tiene un PDF. Si eliges otro, se cambia.") : T("Ya tiene una foto. Si eliges otra, se cambia."))}</span><button type="button" class="btn sec" data-md-sinadj>${esc(T("Quitar"))}</button>`;
-    } else v.innerHTML = "";
-    v.hidden = !v.innerHTML;
+    vistas.forEach(u => URL.revokeObjectURL(u)); vistas = [];
+    const filas = CARAS.filter(tiene).map(n => {
+      const x = nuevo[n], c = x ? x.clase : ADJ.get(clave(editando, n));
+      const quien = n === 1 ? T("1.ª") : T("2.ª");
+      const texto = x ? (c === "foto" ? T("{q} foto lista", { q: quien }) : T("{q}: PDF listo ({n})", { q: quien, n: x.nombre })) + " · " + kb(x.blob.size)
+        : (c === "pdf" ? T("{q}: ya tiene un PDF", { q: quien }) : T("{q}: ya tiene una foto", { q: quien }));
+      let img = "";
+      if (x && c === "foto") { const u = URL.createObjectURL(x.blob); vistas.push(u); img = `<img class="md-mini" data-vista="${vistas.length - 1}" alt="${esc(T("Foto elegida"))}">`; }
+      return `<div class="md-adj-fila">${img || icono(c === "pdf" ? "pdf" : "imagen")}<span>${esc(texto)}</span><button type="button" class="btn sec" data-md-sinadj="${n}">${esc(T("Quitar"))}</button></div>`;
+    });
+    v.innerHTML = filas.join("");
+    v.querySelectorAll("img[data-vista]").forEach(i => { i.src = vistas[+i.dataset.vista]; });
+    v.hidden = !filas.length;
+    const llenas = CARAS.filter(tiene).length;
+    $("md-adj-botones").hidden = llenas >= 2;
+    $("md-adj-pista").textContent = llenas === 0 ? T("Puedes poner hasta 2: por ejemplo, delante y detrás.") : llenas === 1 ? T("Si quieres, añade la otra cara (la de detrás).") : T("Ya tiene las 2. Para cambiar una, quítala primero.");
   }
   function abre(t, id) {
-    editando = id || null; tipoSel = t; nuevoAdj = null; quitarAdj = false;
+    editando = id || null; tipoSel = t; nuevo = { 1: null, 2: null }; quitar = { 1: false, 2: false };
     const d = id ? st.docs.find(x => x.id === id) : null;
     $("md-nombre").value = d ? d.nombre : ""; $("md-cad").value = d ? d.cad : ""; $("md-nota").value = d ? d.nota : ""; $("md-aviso").value = String(d ? avisoDe(d) : AVISO_DEF);
     $("md-guardar").querySelector("span").textContent = d ? T("Guardar los cambios") : T("Guardar documento");
@@ -262,7 +270,7 @@
     (t === "otro" && !d ? $("md-nombre") : $("md-cad")).focus();
   }
   function cierra() {
-    editando = null; nuevoAdj = null; quitarAdj = false; pintaAdj();
+    editando = null; nuevo = { 1: null, 2: null }; quitar = { 1: false, 2: false }; pintaAdj();
     $("md-form").hidden = true; $("md-anadir").hidden = false;
   }
   function pinta() {
@@ -270,17 +278,17 @@
     $("md-vacio").textContent = l.length ? T("Toca el que quieras añadir.") : T("Aún no has apuntado ningún documento. Toca el que quieras añadir.");
     $("md-cal").disabled = !l.length; $("md-archivo").disabled = !l.length;
     $("md-lista").innerHTML = l.map(d => {
-      const n = dias(d.cad), av = avisoDe(d), nv = nivel(n, av), t = tipo(d.tipo), a = ADJ.get(d.id);
+      const n = dias(d.cad), av = avisoDe(d), nv = nivel(n, av), t = tipo(d.tipo), caras = CARAS.filter(c => ADJ.has(clave(d.id, c)));
       const conf = borrando === d.id ? `<div class="md-confirma" role="alert"><p>${esc(T("¿Seguro que quieres borrar «{d}»? No se puede deshacer.", { d: nombreDe(d) }))}</p>
         <button type="button" class="btn zc-btn" data-md-si="${esc(d.id)}">${esc(T("Sí, borrar"))}</button> <button type="button" class="btn sec" data-md-no>${esc(T("No"))}</button></div>` : "";
       return `<li class="md-doc md-${nv}" id="md-${esc(d.id)}">
         <div class="md-cab"><span class="md-punto" aria-hidden="true"></span><div><b translate="no">${esc(nombreDe(d))}</b>
           <span class="md-cuando">${esc(cuanto(n))}</span><small>${esc(T("Caduca el {f}", { f: aFecha(d.cad).toLocaleDateString(loc(), { day: "numeric", month: "long", year: "numeric" }) }))}</small><small class="md-aviso">${icono("campana", "p")}${esc(T("Te aviso {c}", { c: avisoTxt(av) }))}</small></div></div>
         ${d.nota ? `<p class="md-nota" translate="no">${esc(d.nota)}</p>` : ""}
-        ${a === "foto" ? `<img class="md-foto" data-foto-de="${esc(d.id)}" alt="${esc(T("Foto de {d}", { d: nombreDe(d) }))}">` : ""}
+        ${caras.some(c => ADJ.get(clave(d.id, c)) === "foto") ? `<div class="md-fotos">${caras.filter(c => ADJ.get(clave(d.id, c)) === "foto").map(c => `<a data-foto-de="${esc(clave(d.id, c))}" target="_blank" rel="noopener"><img class="md-foto" data-foto-de="${esc(clave(d.id, c))}" alt="${esc(T("Foto de {d}", { d: nombreDe(d) }))}"></a>`).join("")}</div>` : ""}
         ${n <= Math.max(90, av) && t[2] ? `<details class="md-plega md-info"><summary>${esc(T("Cómo se renueva"))}</summary><p class="zc-pista">${esc(T(t[2]))}</p></details>` : ""}
         <div class="md-acc">
-          ${a === "pdf" ? `<a class="btn sec" data-foto-de="${esc(d.id)}" download="${esc((nombreDe(d).replace(/[^\p{L}\p{N} .+-]/gu, "").trim() || "documento") + ".pdf")}" target="_blank" rel="noopener">${icono("pdf", "p")}${esc(T("Ver el PDF"))}</a>` : ""}
+          ${caras.filter(c => ADJ.get(clave(d.id, c)) === "pdf").map((c, i, l) => `<a class="btn sec" data-foto-de="${esc(clave(d.id, c))}" download="${esc((nombreDe(d).replace(/[^\p{L}\p{N} .+-]/gu, "").trim() || "documento") + (c === 2 ? " 2" : "") + ".pdf")}" target="_blank" rel="noopener">${icono("pdf", "p")}${esc(l.length > 1 ? T("Ver el PDF {n}", { n: i + 1 }) : T("Ver el PDF"))}</a>`).join("")}
           <button type="button" class="btn sec" data-md-edita="${esc(d.id)}">${icono("editar", "p")}${esc(T("Cambiar"))}</button>
           <button type="button" class="btn sec" data-md-borra="${esc(d.id)}">${icono("borrar", "p")}${esc(T("Borrar"))}</button>
         </div>${conf}</li>`;
@@ -293,7 +301,7 @@
     $("md-resumen").hidden = !l.length;
     pintaRapidos(); pintaCopia(); pintaFotos(); banda();
   }
-  repinta = () => { pinta(); if (!$("md-form").hidden) { ayudaTipo(); pintaAdj(); } };
+  repinta = () => { pinta(); ayudaTipo(); pintaAdj(); };
   function pintaCopia() {
     $("md-copia-txt").textContent = st.archivo
       ? T("Última copia en archivo: {f}.", { f: new Date(st.archivo).toLocaleString(loc(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) })
@@ -306,21 +314,29 @@
   async function eligeArchivo(inp) {
     const a = inp.files && inp.files[0]; inp.value = "";
     if (!a) return;
+    const n = CARAS.find(c => !tiene(c));
+    if (!n) { msg(T("Ya tiene las 2. Para cambiar una, quítala primero."), true); return; }
     const pdf = a.type === "application/pdf" || /\.pdf$/i.test(a.name || "");
     if (pdf) {
       if (a.size > PDF_MAX) { msg(T("Ese PDF es muy grande (más de 5 MB). Prueba con una foto del documento."), true); return; }
       if (!(await esPdf(a))) { msg(T("Ese archivo no es un PDF."), true); return; }
-      nuevoAdj = { blob: new Blob([a], { type: "application/pdf" }), clase: "pdf", nombre: txt(a.name, 60) || "documento.pdf" };
+      nuevo[n] = { blob: new Blob([a], { type: "application/pdf" }), clase: "pdf", nombre: txt(a.name, 60) || "documento.pdf" };
     } else {
       if (!/^image\//.test(a.type || "image/")) { msg(T("Solo valen fotos o PDF."), true); return; }
       msg(T("Preparando la foto…"));
-      try { nuevoAdj = { blob: await reduce(a), clase: "foto", nombre: "" }; } catch (e) { msg(T("No se ha podido abrir esa foto. Prueba con otra."), true); return; }
+      try { nuevo[n] = { blob: await reduce(a), clase: "foto", nombre: "" }; } catch (e) { msg(T("No se ha podido abrir esa foto. Prueba con otra."), true); return; }
     }
-    quitarAdj = false; msg(""); pintaAdj();
+    quitar[n] = false; msg(""); pintaAdj();
   }
   $("md-cam-in").addEventListener("change", () => eligeArchivo($("md-cam-in")));
   $("md-adj-in").addEventListener("change", () => eligeArchivo($("md-adj-in")));
-  $("md-adj-ver").addEventListener("click", (ev) => { if (ev.target.closest("[data-md-sinadj]")) { if (nuevoAdj) nuevoAdj = null; else quitarAdj = true; pintaAdj(); $("md-elegir").focus(); } });
+  $("md-adj-ver").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-md-sinadj]"); if (!b) return;
+    const n = +b.dataset.mdSinadj; if (nuevo[n]) nuevo[n] = null; else quitar[n] = true;
+    // Si se quita la 1.ª y queda la 2.ª nueva, pasa a ser la 1.ª
+    if (n === 1 && !tiene(1) && nuevo[2] && !(editando && ADJ.has(clave(editando, 1)) && !quitar[1])) { nuevo[1] = nuevo[2]; nuevo[2] = null; }
+    pintaAdj(); $("md-elegir").focus();
+  });
   $("md-form").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const cad = $("md-cad").value;
@@ -333,13 +349,21 @@
     else st.docs.push(d);
     if (!guarda()) { st.docs = antes; msg(T("No se ha podido guardar en este móvil. Mira si el navegador está en modo privado o sin espacio."), true); return; }
     try { navigator.storage?.persist?.(); } catch (e) { /* no pasa nada */ }
-    let extra = "", mal = false;
-    if (nuevoAdj) {
-      try { await fotoPon(d.id, nuevoAdj.blob); soltar(d.id); ADJ.set(d.id, nuevoAdj.clase); extra = nuevoAdj.clase === "pdf" ? T(" Con su PDF.") : T(" Con su foto."); }
-      catch (e) { mal = true; extra = T(" Pero la foto o el PDF no se ha podido guardar (¿modo privado o sin espacio?)."); }
-    } else if (quitarAdj && ADJ.has(d.id)) {
-      try { await fotoQuita(d.id); soltar(d.id); ADJ.delete(d.id); } catch (e) { /* se queda */ }
+    let extra = "", mal = false, puestas = 0;
+    for (const n of CARAS) {
+      const k = clave(d.id, n);
+      if (nuevo[n]) {
+        try { await fotoPon(k, nuevo[n].blob); soltar(k); ADJ.set(k, nuevo[n].clase); puestas++; }
+        catch (e) { mal = true; }
+      } else if (quitar[n] && ADJ.has(k)) {
+        try { await fotoQuita(k); soltar(k); ADJ.delete(k); } catch (e) { /* se queda */ }
+      }
     }
+    // Si quedó solo la 2.ª, se pasa a la 1.ª para que no haya huecos
+    const k1 = clave(d.id, 1), k2 = clave(d.id, 2);
+    if (!ADJ.has(k1) && ADJ.has(k2)) { try { const bl = await fotoLee(k2); await fotoPon(k1, bl); await fotoQuita(k2); soltar(k1); soltar(k2); ADJ.set(k1, ADJ.get(k2)); ADJ.delete(k2); } catch (e) { /* se queda como está */ } }
+    if (mal) extra = T(" Pero la foto o el PDF no se ha podido guardar (¿modo privado o sin espacio?).");
+    else if (puestas) extra = puestas === 2 ? T(" Con sus 2 fotos o PDF.") : T(" Con su foto o PDF.");
     msg((era ? T("Cambiado: {d}.", { d: nombreDe(d) }) : T("Guardado: {d}.", { d: nombreDe(d) })) + " " + cuanto(dias(d.cad)) + "." + extra, mal);
     cierra(); pinta();
     $("md-" + d.id)?.scrollIntoView({ block: "nearest" });
@@ -354,8 +378,8 @@
       const id = b.dataset.mdSi, antes = st.docs.slice(), d = st.docs.find(x => x.id === id);
       st.docs = st.docs.filter(x => x.id !== id); borrando = null;
       if (!guarda()) { st.docs = antes; msg(T("No se ha podido borrar. Prueba otra vez."), true); pinta(); return; }
-      try { await fotoQuita(id); } catch (e) { /* sin foto */ }
-      soltar(id); ADJ.delete(id); if (editando === id) cierra();
+      for (const n of CARAS) { const k = clave(id, n); try { await fotoQuita(k); } catch (e) { /* sin foto */ } soltar(k); ADJ.delete(k); }
+      if (editando === id) cierra();
       msg(T("Borrado: {d}.", { d: d ? nombreDe(d) : T("documento") })); pinta();
     }
   });
@@ -399,13 +423,13 @@
     st.docs = r.docs;
     if (!guarda()) { st.docs = antes; msg(T("No se ha podido guardar en este móvil."), true); return; }
     let nf = 0;
-    for (const d of r.nuevos) {
-      const t = g.fotos && g.fotos[d.id];
+    for (const d of r.nuevos) for (const n of CARAS) {
+      const k = clave(d.id, n), t = g.fotos && g.fotos[k];
       if (typeof t !== "string" || !/^data:(image\/(jpeg|png|webp)|application\/pdf);base64,/.test(t) || t.length > 8e6) continue;
       try {
         const crudo = await deTexto(t), pdf = crudo.type === "application/pdf";
         if (pdf && (crudo.size > PDF_MAX || !(await esPdf(crudo)))) continue;
-        await fotoPon(d.id, pdf ? crudo : await reduce(crudo)); ADJ.set(d.id, pdf ? "pdf" : "foto"); nf++;
+        await fotoPon(k, pdf ? crudo : await reduce(crudo)); ADJ.set(k, pdf ? "pdf" : "foto"); nf++;
       } catch (e) { /* ese archivo no */ }
     }
     msg(T("Recuperado: {n} documentos y {f} fotos o PDF. Lo que ya tenías no se ha tocado.", { n: r.nuevos.length, f: nf }));

@@ -53,14 +53,18 @@ const iso = (k) => { const f = new Date(); f.setDate(f.getDate() + k); return `$
   const [fc0] = await Promise.all([p.waitForEvent("filechooser"), p.click("#md-elegir")]); await fc0.setFiles(OUT + "md-falso.pdf"); await p.waitForTimeout(600);
   ok(/no es un PDF/.test(await t("#md-msg")) && !(await p.isVisible("#md-adj-ver")), "un archivo que no es PDF no se acepta");
   const [fc1] = await Promise.all([p.waitForEvent("filechooser"), p.click("#md-elegir")]); await fc1.setFiles(OUT + "md-foto.png"); await p.waitForSelector("#md-adj-ver:not([hidden])");
-  ok(/Foto lista/.test(await t("#md-adj-ver")) && await p.$("#md-adj-ver img.md-mini[src^='blob:']"), "la foto elegida se ve antes de guardar");
-  await p.click("#md-cancelar");
-  await anade("tacografo", iso(20), "", "Pedir en Industria", undefined, OUT + "md-foto.png");
-  ok(/Con su foto/.test(await t("#md-msg")) && await p.$("#md-lista img.md-foto[src^='blob:']"), "guardado con su foto y se ve");
+  ok(/1.ª foto lista/.test(await t("#md-adj-ver")) && await p.$("#md-adj-ver img.md-mini[src^='blob:']"), "la foto elegida se ve antes de guardar");
+  const [fc2] = await Promise.all([p.waitForEvent("filechooser"), p.click("#md-elegir")]); await fc2.setFiles(OUT + "md-foto.png"); await p.waitForTimeout(500);
+  ok(/2.ª foto lista/.test(await t("#md-adj-ver")) && !(await p.isVisible("#md-elegir")) && /Ya tiene las 2/.test(await t("#md-adj-pista")), "2 fotos (delante y detrás) y no deja más");
+  await p.click('[data-md-sinadj="1"]'); await p.waitForTimeout(200);
+  ok((await p.$$("#md-adj-ver .md-adj-fila")).length === 1 && /1.ª foto lista/.test(await t("#md-adj-ver")) && await p.isVisible("#md-elegir"), "quitar la 1.ª: la otra pasa a ser la 1.ª y se puede añadir otra");
+  const [fc3] = await Promise.all([p.waitForEvent("filechooser"), p.click("#md-elegir")]); await fc3.setFiles(OUT + "md-foto.png"); await p.waitForTimeout(500);
+  await p.fill("#md-cad", iso(20)); await p.fill("#md-nota", "Pedir en Industria"); await p.click("#md-guardar"); await p.waitForTimeout(400);
+  ok(/Con sus 2 fotos/.test(await t("#md-msg")) && (await p.$$("#md-lista img.md-foto[src^='blob:']")).length === 2, "guardado con sus 2 fotos y se ven");
   await anade("carnet", iso(60), "C+E", "", "90");
   await p.click('[data-md-nuevo="cap"]'); ok(await p.inputValue("#md-aviso") === "30", "al añadir otro, vuelve a «1 mes antes»"); await p.click("#md-cancelar");
   await anade("otro", iso(400), "Seguro <b>del camión</b>", "", undefined, OUT + "md-doc.pdf");
-  ok(/Con su PDF/.test(await t("#md-msg")) && await p.$("#md-lista a[download][href^='blob:']"), "guardado con su PDF y botón «Ver el PDF»");
+  ok(/Con su foto o PDF/.test(await t("#md-msg")) && await p.$("#md-lista a[download][href^='blob:']"), "guardado con su PDF y botón «Ver el PDF»");
   ok(/Ya apuntado/.test(await t('[data-md-nuevo="tacografo"]')) && !/Ya apuntado/.test(await t('[data-md-nuevo="otro"]')), "los botones marcan «Ya apuntado»");
   const docs = await p.$$eval("#md-lista .md-doc", l => l.map(x => x.className + " | " + x.textContent.replace(/\s+/g, " ").trim()));
   console.log(docs.join("\n"));
@@ -78,8 +82,9 @@ const iso = (k) => { const f = new Date(); f.setDate(f.getDate() + k); return `$
   ok((await p.$$("#md-lista .md-doc")).length === 3 && /md-verde/.test(await p.getAttribute("#md-lista .md-doc:nth-child(2)", "class")), "cambiado sin duplicar, ahora en verde");
   // Cambiar la foto: el de la foto avisa que ya tiene; se puede quitar
   await p.click('#md-lista .md-doc:nth-child(1) [data-md-edita]');
-  ok(/Ya tiene una foto/.test(await t("#md-adj-ver")), "al cambiar, dice que ya tiene foto");
-  await p.click("#md-cancelar");
+  ok(/1.ª: ya tiene una foto/.test(await t("#md-adj-ver")) && /2.ª: ya tiene una foto/.test(await t("#md-adj-ver")), "al cambiar, dice que ya tiene las 2 fotos");
+  await p.click('[data-md-sinadj="1"]'); await p.click("#md-guardar"); await p.waitForTimeout(400);
+  ok((await p.$$("#md-lista .md-doc:nth-child(1) img.md-foto")).length === 1 && await p.evaluate(() => new Promise(r => { const q = indexedDB.open("ccoo-misdocs-fotos"); q.onsuccess = () => { const g = q.result.transaction("fotos").objectStore("fotos").getAllKeys(); g.onsuccess = () => r(!g.result.some(k => /-2$/.test(k))); }; })), "quitar una al cambiar: queda una, sin hueco");
   // Calendario
   ok(!(await p.isVisible("#md-cal")), "el calendario va plegado");
   const abreTodo = () => p.evaluate(() => document.querySelectorAll("#v-misdocs details.panel").forEach(d => { d.open = true; }));
