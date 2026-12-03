@@ -1,0 +1,52 @@
+// Prueba de «Mi carpeta de pruebas»: node pruebas/carpeta-pruebas.cjs <carpeta de salida> <foto.jpg> (con el servidor en 8765)
+const { chromium } = require('playwright'); const fs = require('fs');
+const S = process.argv[2], FOTO = process.argv[3];
+(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 360, height: 760 }, acceptDownloads: true, deviceScaleFactor: 1 });
+  const p = await ctx.newPage(); const err = [];
+  p.on('pageerror', e => err.push('JS ' + e.message)); p.on('console', m => m.type() === 'error' && err.push(m.text()));
+  await p.addInitScript(() => { try { localStorage.setItem('ccoo-bienvenida', '1'); } catch (_) {} });
+  await p.goto('http://localhost:8765/index.html#pruebas'); await p.waitForTimeout(6500);
+  const c = p.locator('text=Entendido'); if (await c.count()) await c.first().click().catch(() => {});
+  await p.screenshot({ path: S + '/1-vacio.png', fullPage: true });
+  await p.click('#pr-nuevo');
+  await p.fill('#pr-asunto', 'Control de la Guardia Civil en la A-2');
+  await p.click('[data-pr-tipo="control"]');
+  await p.fill('#pr-lugar', 'A-2, km 712, Fornells');
+  await p.fill('#pr-texto', 'Me pararon a las 10:15. Revisaron tacógrafo y papeles. Todo bien, 40 minutos parado.');
+  await p.setInputFiles('#pr-elegir', [FOTO]); await p.waitForTimeout(1000);
+  await p.screenshot({ path: S + '/2-form.png', fullPage: true });
+  await p.click('#pr-guardar'); await p.waitForTimeout(800);
+  await p.click('#pr-nuevo'); await p.click('[data-pr-tipo="muelle"]'); await p.click('#pr-guardar'); await p.waitForTimeout(800);
+  const tipoRecordado = await (async () => { await p.click('#pr-nuevo'); const t = await p.getAttribute('[data-pr-tipo="muelle"]', 'aria-pressed'); await p.click('#pr-cancelar'); return t; })();
+  for (let i = 0; i < 4; i++) { await p.setInputFiles('#pr-rapida', [FOTO]); await p.waitForTimeout(900); }
+  const rapidaMsg = await p.textContent('#pr-msg');
+  const n = await p.locator('.pr-item').count();
+  await p.waitForTimeout(500);
+  const img = await p.evaluate(() => { const i = document.querySelector('.pr-mini img'); return i && i.complete && i.naturalWidth; });
+  await p.screenshot({ path: S + '/3-lista.png', fullPage: true });
+  await p.click('.pr-mas-filtros summary'); await p.selectOption('#pr-f-tipo', 'muelle'); await p.waitForTimeout(300);
+  const filtrado = await p.locator('.pr-item').count(); await p.selectOption('#pr-f-tipo', ''); await p.waitForTimeout(300);
+  await p.click('.pr-mini'); await p.waitForTimeout(500); await p.screenshot({ path: S + '/4-visor.png' }); await p.keyboard.press('Escape');
+  const bajar = async (sel, dest) => { let d = null; const f = (x) => { d = x; }; p.on('download', f); await p.click(sel); for (let i = 0; i < 60 && !d; i++) await p.waitForTimeout(500); p.off('download', f); if (!d) throw new Error('sin descarga ' + sel + ' ' + await p.textContent('#pr-msg')); await d.saveAs(dest); };
+  await bajar('#pr-pdf', S + '/salida.pdf');
+  await p.reload(); await p.waitForTimeout(6500); { const c2 = p.locator('text=Entendido'); if (await c2.count()) await c2.first().click().catch(() => {}); }
+  await bajar('#pr-copia', S + '/copia.json');
+  const js = JSON.parse(fs.readFileSync(S + '/copia.json'));
+  await p.locator('[data-pr-borra]').first().click(); await p.locator('[data-pr-borra-si]').click(); await p.waitForTimeout(600);
+  const trasBorrar = await p.locator('.pr-item').count();
+  await p.setInputFiles('#pr-recupera-f', S + '/copia.json'); await p.waitForTimeout(1200);
+  const trasRecuperar = await p.locator('.pr-item').count();
+  await p.setInputFiles('#pr-recupera-f', S + '/copia.json'); await p.waitForTimeout(800);
+  const otraVez = await p.locator('.pr-item').count();
+  await p.emulateMedia({ colorScheme: 'dark' }); await p.screenshot({ path: S + '/5-oscuro.png', fullPage: true });
+  await p.locator('[data-pr-edita]').first().click(); await p.fill('#pr-lugar', 'Lugar cambiado'); await p.click('#pr-guardar'); await p.waitForTimeout(700);
+  const cambiado = await p.locator('.pr-meta', { hasText: 'cambiado' }).count();
+  const estado = await p.textContent('#pr-estado');
+  const ancho = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  await p.setViewportSize({ width: 1280, height: 900 }); await p.emulateMedia({ colorScheme: 'light' }); await p.waitForTimeout(400);
+  await p.screenshot({ path: S + '/6-pc.png', fullPage: false });
+  const recuerda = await p.locator('.pr-recuerda').count();
+  console.log(JSON.stringify({ n, tipoRecordado, rapidaMsg, recuerda, img, filtrado, pdf: fs.statSync(S + '/salida.pdf').size, copiaNotas: js.notas.length, copiaArch: js.archivos.length, huella: (js.notas.find(x => x.archivos.length) || { archivos: [{}] }).archivos[0].huella, estado, trasBorrar, trasRecuperar, otraVez, cambiado, scrollLateral: ancho, err }));
+  await b.close();
+})();

@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 268: Mi carpeta de pruebas
+En Zona Conductores > Utilidades en ruta, «Mi carpeta de pruebas» (`pruebas.js`, lo pidió Lorena): fotos, papeles y notas de lo que pasa en el trabajo con fecha, hora y tipo. «Foto rápida» guarda al momento; «Sacar PDF para enseñar» con las fotos; copia de seguridad en un archivo que solo añade al cargarla; aviso si hay cosas sin copia. Todo solo en el móvil (IndexedDB «ccoo-pruebas»), nada al servidor. Prueba: `pruebas/carpeta-pruebas.cjs`.
+
 ## Versión 267: el mapa del Registro del conductor, como un GPS
 - «Salida y destino (si quieres)»: se ponen a mano tocando el mapa, con «Mi ubicación» o escribiendo el nombre (sin buscar en servicios de fuera). Salen en el mapa con la raya y los km en línea recta. Al abrir el mapa se ve dónde estás si ya hay permiso.
 - Mandos debajo del mapa: «Empezar la jornada» / «Terminar la jornada», «Descanso» (apunta descanso, para la ruta sin aviso de cierre; «Seguir» la reanuda) y «Guardar la ruta».
