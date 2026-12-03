@@ -3910,3 +3910,35 @@ body.rg-mapa-abierto { overflow: hidden; }
 .rg-guarda-msg:empty { display: none; }
 .rg-marcas label.rg-check { display: flex; gap: 10px; align-items: center; font-weight: 700; margin: 4px 0 12px; min-height: 44px; cursor: pointer; }
 .rg-marcas .rg-check input { width: 24px; height: 24px; min-height: 0; margin: 0; flex: none; accent-color: var(--cond-azul); }
+
+/* v265: «Mis documentos» (misdocs.js). Cada documento con un punto y un borde de su color: verde (más de 90 días),
+   naranja (90 o menos), rojo (30 o menos o caducado). La banda de Inicio sale si algo caduca en 30 días o menos. */
+.md-lista { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.md-doc { background: var(--tarjeta); border: 1px solid var(--linea); border-left: 6px solid var(--verde); border-radius: var(--radio); padding: 12px 14px; }
+.md-doc.md-naranja { border-left-color: var(--ambar); }
+.md-doc.md-rojo { border-left-color: var(--rojo); }
+.md-cab { display: flex; gap: 10px; align-items: flex-start; }
+.md-cab > div { min-width: 0; }
+.md-cab b { display: block; font-size: 1.08rem; overflow-wrap: anywhere; }
+.md-punto { flex: none; width: 14px; height: 14px; margin-top: 5px; border-radius: 50%; background: var(--verde); }
+.md-naranja .md-punto { background: var(--ambar); }
+.md-rojo .md-punto { background: var(--rojo); }
+.md-cuando { display: block; font-weight: 800; color: var(--verde); }
+.md-naranja .md-cuando { color: var(--ambar-rotulo); }
+.md-rojo .md-cuando { color: var(--rojo); }
+.md-cab small { display: block; color: var(--suave); font-size: .92rem; }
+.md-nota { margin: 8px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
+.md-foto { display: block; max-width: 100%; max-height: 260px; margin: 10px 0 0; border-radius: 8px; border: 1px solid var(--linea); }
+.md-acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.md-confirma { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--rojo-suave); }
+.md-confirma p { margin: 0 0 8px; }
+.md-resumen { display: flex; gap: 8px; align-items: flex-start; border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-weight: 700; }
+.md-resumen.md-verde { background: var(--verde-suave); }
+.md-resumen.md-rojo { background: var(--rojo-suave); }
+.md-form textarea { width: 100%; }
+.md-banda { background: var(--ambar-suave); border-left: 5px solid var(--ambar-rotulo); border-radius: 10px; padding: 12px 14px; margin: 0 0 14px; }
+.md-banda p { margin: 0; display: flex; gap: 6px; align-items: flex-start; }
+.md-banda ul { margin: 6px 0 0; padding-left: 22px; }
+.md-banda-acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.md-acc .btn, .md-banda-acc .btn { width: auto; flex: 1 1 170px; margin-top: 0; justify-content: center; text-align: center; }
+.md-banda-acc a.btn { text-decoration: none; }

@@ -26,11 +26,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="fuentes.css?v=264">
-<script src="lectura.js?v=264"></script>
-<link rel="stylesheet" href="styles.css?v=264">
-<link rel="stylesheet" href="social.css?v=264">
-<link rel="stylesheet" href="web-pc.css?v=264" media="(min-width: 1000px) and (display-mode: browser)">
+<link rel="stylesheet" href="fuentes.css?v=265">
+<script src="lectura.js?v=265"></script>
+<link rel="stylesheet" href="styles.css?v=265">
+<link rel="stylesheet" href="social.css?v=265">
+<link rel="stylesheet" href="web-pc.css?v=265" media="(min-width: 1000px) and (display-mode: browser)">
 </head>
 <body class="publica">
 
@@ -326,6 +326,52 @@
     </div>
   </section>
 
+  <!-- MIS DOCUMENTOS (Zona Conductores, junto a Mis descansos y Mis incentivos; v265, encargo del Coordinador pedido por Lorena): caducidades del conductor, solo en este móvil («ccoo-misdocs» y fotos en IndexedDB «ccoo-misdocs-fotos»; misdocs.js) -->
+  <section class="vista zc-herr" id="v-misdocs">
+    <h1 class="titulo-vista">Mis documentos</h1>
+    <p class="intro-vista">Apunta cuándo caduca cada papel (carnet, CAP, tarjeta del tacógrafo, reconocimiento médico…) y te digo cuánto le queda. Se guarda solo en este móvil.</p>
+    <p class="md-resumen" id="md-resumen" hidden></p>
+    <ul class="md-lista" id="md-lista"></ul>
+    <p class="zc-pista" id="md-vacio">Aún no has apuntado ningún documento. Empieza por el carnet o la tarjeta del tacógrafo.</p>
+    <input type="file" id="md-foto-in" accept="image/*" hidden>
+    <form class="panel zc-caja md-form" id="md-form" novalidate>
+      <h2 id="md-form-t">Añadir un documento</h2>
+      <label for="md-tipo">Qué documento</label>
+      <select id="md-tipo"></select>
+      <p class="zc-pista" id="md-ayuda" hidden></p>
+      <label for="md-nombre" id="md-nombre-l">Detalle (si quieres)</label>
+      <input id="md-nombre" type="text" maxlength="60" autocomplete="off">
+      <label for="md-cad">Fecha de caducidad</label>
+      <input id="md-cad" type="date" min="1990-01-01" max="2100-12-31">
+      <label for="md-nota">Nota (si quieres)</label>
+      <textarea id="md-nota" maxlength="300" rows="2" placeholder="Ej.: pedir cita en el centro de siempre"></textarea>
+      <p class="zc-pista">No hace falta poner el número del documento. Si quieres, después le puedes añadir una foto.</p>
+      <div class="md-acc">
+        <button type="submit" class="btn zc-btn" id="md-guardar"><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg><span>Guardar documento</span></button>
+        <button type="button" class="btn sec" id="md-cancelar" hidden>Cancelar</button>
+      </div>
+    </form>
+    <p class="msg" id="md-msg" role="status" aria-live="polite"></p>
+    <div class="panel zc-caja">
+      <h2><svg class="icono" aria-hidden="true"><use href="#i-calendario"/></svg>Que te avise el calendario del móvil</h2>
+      <p class="zc-pista">Esta web no puede avisarte si está cerrada. Tu calendario sí: este botón prepara un aviso 90, 30 y 7 días antes de cada caducidad y otro el mismo día. Ábrelo y elige tu calendario. Si cambias una fecha, vuelve a pulsarlo.</p>
+      <button type="button" class="btn zc-btn" id="md-cal" disabled><svg class="icono" aria-hidden="true"><use href="#i-calendario"/></svg><span>Añadir a mi calendario</span></button>
+      <p class="zc-pista">Además, al abrir esta web te sale arriba lo que caduca en 30 días o menos.</p>
+    </div>
+    <div class="panel zc-caja">
+      <h2><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>Que no se pierda nada</h2>
+      <p class="zc-pista">Si se borran los datos del navegador o cambias de móvil, se pierde lo apuntado. Guarda de vez en cuando una copia en un archivo, con las fotos, fuera del móvil.</p>
+      <p class="zc-pista" id="md-copia-txt"></p>
+      <div class="md-acc">
+        <button type="button" class="btn zc-btn" id="md-archivo" disabled><svg class="icono" aria-hidden="true"><use href="#i-descargar"/></svg><span>Guardar copia en un archivo</span></button>
+        <button type="button" class="btn sec" id="md-enviar" hidden><svg class="icono" aria-hidden="true"><use href="#i-compartir"/></svg><span>Enviarme la copia</span></button>
+        <button type="button" class="btn sec" id="md-trae"><svg class="icono" aria-hidden="true"><use href="#i-recuperar"/></svg><span>Recuperar de un archivo</span></button>
+      </div>
+      <input type="file" id="md-trae-in" accept=".json,application/json" hidden>
+      <p class="zc-pista">Recuperar solo añade lo que falte; no quita nada. La copia no se sube a ningún sitio.</p>
+    </div>
+    <p class="aviso-oficial"><svg class="icono p" aria-hidden="true"><use href="#i-alerta"/></svg><span>Los plazos de las ayudas son orientativos. Manda la fecha que pone tu documento.</span></p>
+  </section>
   <!-- MIS INCENTIVOS (Zona Conductores): dietas, suplementos y pluses, solo en este móvil (ganancias.js) -->
   <section class="vista" id="v-ganancias">
     <div class="desc-cab">
@@ -1571,43 +1617,44 @@
 <div class="barra-acciones" id="barra-acciones"></div>
 <button class="arriba-btn" id="arriba" type="button" aria-label="Volver arriba" title="Volver arriba"><svg class="arriba-aro" viewBox="0 0 52 52" aria-hidden="true"><circle class="aro-fondo" cx="26" cy="26" r="23"/><circle class="aro-prog" cx="26" cy="26" r="23" pathLength="100"/></svg><span data-i="arriba"></span></button>
 
-<script src="lib/supabase.js?v=264"></script>
-<script src="iconos.js?v=264"></script>
-<script src="config.js?v=264"></script>
-<script src="render.js?v=264"></script>
-<script src="app.js?v=264"></script>
-<script src="descansos.js?v=264"></script>
-<script src="ganancias.js?v=264"></script>
-<script src="ciudades.js?v=264"></script>
-<script src="aparcar.js?v=264"></script>
-<script src="zona-idioma.js?v=264"></script>
-<script src="convenio-girona.js?v=264"></script>
-<script src="finiquito.js?v=264"></script>
-<script src="adr.js?v=264"></script>
-<script src="hora.js?v=264"></script>
-<script src="nomina-lector.js?v=264"></script>
-<script src="jubilacion.js?v=264"></script>
-<script src="baja.js?v=264"></script>
-<script src="nomina.js?v=264"></script>
-<script src="tapar.js?v=264"></script>
-<script src="diccionario.js?v=264"></script>
-<script src="carga.js?v=264"></script>
-<script src="ejes.js?v=264"></script>
-<script src="multas.js?v=264"></script>
-<script src="sobresale.js?v=264"></script>
-<script src="conversor.js?v=264"></script>
-<script src="registro.js?v=264"></script>
-<script src="registro-copia.js?v=264"></script>
-<script src="ruta.js?v=264"></script>
-<script src="muelles.js?v=264"></script>
-<script src="ferry.js?v=264"></script>
-<script src="testigos-iconos.js?v=264"></script>
-<script src="testigos.js?v=264"></script>
-<script src="galibos-datos.js?v=264"></script>
-<script src="galibos.js?v=264"></script>
-<script src="companeros.js?v=264"></script>
-<script src="mercadillo.js?v=264"></script>
-<script src="mudanza.js?v=264"></script>
-<script src="web-pc.js?v=264"></script>
+<script src="lib/supabase.js?v=265"></script>
+<script src="iconos.js?v=265"></script>
+<script src="config.js?v=265"></script>
+<script src="render.js?v=265"></script>
+<script src="app.js?v=265"></script>
+<script src="descansos.js?v=265"></script>
+<script src="ganancias.js?v=265"></script>
+<script src="ciudades.js?v=265"></script>
+<script src="aparcar.js?v=265"></script>
+<script src="zona-idioma.js?v=265"></script>
+<script src="convenio-girona.js?v=265"></script>
+<script src="finiquito.js?v=265"></script>
+<script src="adr.js?v=265"></script>
+<script src="hora.js?v=265"></script>
+<script src="nomina-lector.js?v=265"></script>
+<script src="jubilacion.js?v=265"></script>
+<script src="baja.js?v=265"></script>
+<script src="nomina.js?v=265"></script>
+<script src="tapar.js?v=265"></script>
+<script src="diccionario.js?v=265"></script>
+<script src="carga.js?v=265"></script>
+<script src="ejes.js?v=265"></script>
+<script src="multas.js?v=265"></script>
+<script src="sobresale.js?v=265"></script>
+<script src="conversor.js?v=265"></script>
+<script src="registro.js?v=265"></script>
+<script src="registro-copia.js?v=265"></script>
+<script src="ruta.js?v=265"></script>
+<script src="muelles.js?v=265"></script>
+<script src="misdocs.js?v=265"></script>
+<script src="ferry.js?v=265"></script>
+<script src="testigos-iconos.js?v=265"></script>
+<script src="testigos.js?v=265"></script>
+<script src="galibos-datos.js?v=265"></script>
+<script src="galibos.js?v=265"></script>
+<script src="companeros.js?v=265"></script>
+<script src="mercadillo.js?v=265"></script>
+<script src="mudanza.js?v=265"></script>
+<script src="web-pc.js?v=265"></script>
 </body>
 </html>

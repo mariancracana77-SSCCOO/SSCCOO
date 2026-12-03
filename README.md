@@ -77,6 +77,13 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 265: Mis documentos
+Encargo del Coordinador, pedido por Lorena (3/12/2026). Pestaña nueva en Zona Conductores, junto a Mis descansos y Mis incentivos (`misdocs.js`).
+- Cada documento con su fecha de caducidad y en color: verde, naranja (90 días o menos) o rojo (30 o menos, o caducado). Ayuda corta de cada uno (carnet, CAP, tarjeta de tacógrafo, reconocimiento médico, ADR, DNI, pasaporte, ITV y revisión del tacógrafo del camión, y otros).
+- Foto opcional de cada documento. Todo solo en el móvil («ccoo-misdocs» y la base «ccoo-misdocs-fotos»); nada va al servidor.
+- Avisos: banda en Inicio si algo caduca en 30 días o menos, y «Añadir a mi calendario» (archivo .ics con avisos 90, 30 y 7 días antes y el día).
+- Copia en archivo con las fotos y recuperar (solo añade). Prueba: `pruebas/misdocs.cjs`.
+
 ## Versión 264: Registro del conductor como un tacógrafo, con ruta y mapa
 Lo pidió el padre, por Lorena y el Coordinador (petición n.º 96, 3/12/2026).
 - Cuentas como un tacógrafo: conducción seguida y lo que queda, jornada, semana y dos semanas, descansos diarios (normal, reducido, partido) y semanales (normal y reducido) con cuándo empezar el siguiente; datos dudosos marcados (hora corregida a mano, sin descanso conocido).
