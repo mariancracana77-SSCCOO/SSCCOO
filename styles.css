@@ -3926,6 +3926,7 @@ body.rg-mapa-abierto { overflow: hidden; }
 .md-cuando { display: block; font-weight: 800; color: var(--verde); }
 .md-naranja .md-cuando { color: var(--ambar-rotulo); }
 .md-rojo .md-cuando { color: var(--rojo); }
+.md-cab .md-aviso { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
 .md-cab small { display: block; color: var(--suave); font-size: .92rem; }
 .md-nota { margin: 8px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
 .md-foto { display: block; max-width: 100%; max-height: 260px; margin: 10px 0 0; border-radius: 8px; border: 1px solid var(--linea); }

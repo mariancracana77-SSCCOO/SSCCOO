@@ -19,24 +19,31 @@ const iso = (k) => { const f = new Date(); f.setDate(f.getDate() + k); return `$
   const cu = await p.evaluate(() => { const M = window.MisDocsCuentas, h = new Date(2026, 2, 28); return {
     d1: M.dias("2026-03-29", h), d2: M.dias("2026-03-27", h), cambioHora: M.dias("2026-04-28", h), malo: M.fechaOk("2026-02-30"), bueno: M.fechaOk("2028-02-29"),
     n: [M.nivel(-3), M.nivel(30), M.nivel(31), M.nivel(90), M.nivel(91)], otroSinNombre: M.limpia({ tipo: "otro", cad: "2027-01-01" }),
-    ics: M.ics([{ id: "dabc1", tipo: "tacografo", nombre: "", cad: "2026-05-10", nota: "" }], new Date(2026, 0, 1, 12)), icsPasado: M.ics([{ id: "dabc1", tipo: "tacografo", nombre: "", cad: "2026-05-10", nota: "" }], new Date(2026, 2, 1, 12)).eventos }; });
+    ics: M.ics([{ id: "dabc1", tipo: "tacografo", nombre: "", cad: "2026-05-10", nota: "", aviso: 90 }], new Date(2026, 0, 1, 12)), icsPasado: M.ics([{ id: "dabc1", tipo: "tacografo", nombre: "", cad: "2026-05-10", nota: "", aviso: 90 }], new Date(2026, 2, 1, 12)).eventos,
+    icsDef: M.ics([{ id: "dabc2", tipo: "cap", nombre: "", cad: "2026-05-10", nota: "" }], new Date(2026, 0, 1, 12)),
+    nAv: [M.nivel(50, 60), M.nivel(61, 60), M.nivel(121, 60), M.nivel(8, 7)], avMalo: M.limpia({ tipo: "cap", cad: "2027-01-01", aviso: 45 }).aviso,
+    pronto: M.pronto([{ id: "a1111", tipo: "cap", nombre: "", cad: "2026-05-10", nota: "", aviso: 60 }, { id: "a2222", tipo: "carnet", nombre: "", cad: "2026-05-10", nota: "", aviso: 7 }], h).length }; });
   ok(cu.d1 === 1 && cu.d2 === -1 && cu.cambioHora === 31, "días bien contados, también con el cambio de hora");
   ok(!cu.malo && cu.bueno, "fechas imposibles fuera (30 de febrero), bisiesto bien");
   ok(JSON.stringify(cu.n) === '["rojo","rojo","naranja","naranja","verde"]', "colores: rojo hasta 30, naranja hasta 90, verde más");
   ok(cu.otroSinNombre === null, "«Otro» sin nombre no se guarda");
-  ok(cu.ics.eventos === 4 && /DTSTART;VALUE=DATE:20260209/.test(cu.ics.texto) && /DTSTART;VALUE=DATE:20260510/.test(cu.ics.texto) && /\r\n/.test(cu.ics.texto) && /UID:misdocs-dabc1-30@/.test(cu.ics.texto) && cu.icsPasado === 3, "calendario: 4 avisos (90, 30, 7 días y el día) de día entero");
+  ok(cu.ics.eventos === 3 && /DTSTART;VALUE=DATE:20260209/.test(cu.ics.texto) && /DTSTART;VALUE=DATE:20260510/.test(cu.ics.texto) && /\r\n/.test(cu.ics.texto) && /UID:misdocs-dabc1-90@/.test(cu.ics.texto) && cu.icsPasado === 2, "calendario con aviso de 3 meses: 3 avisos (90 y 7 días y el día) de día entero");
+  ok(cu.icsDef.eventos === 3 && /UID:misdocs-dabc2-30@/.test(cu.icsDef.texto) && /caduca en 1 mes/.test(cu.icsDef.texto) && /TRIGGER;RELATED=START:PT9H/.test(cu.icsDef.texto), "sin elegir: aviso 1 mes antes, 1 semana antes y el día, con alarma a las 9");
+  ok(JSON.stringify(cu.nAv) === '["rojo","naranja","verde","naranja"]' && cu.avMalo === 30, "el color sigue el aviso elegido; un aviso raro vuelve a 1 mes");
+  ok(cu.pronto === 1, "la banda solo saca lo que ya está dentro de su aviso");
   // Pantalla vacía
   ok(await p.isVisible("#md-vacio") && await p.isDisabled("#md-cal"), "vacía: mensaje y botón de calendario apagado");
   // Sin fecha no deja
   await p.click("#md-guardar"); ok(/fecha de caducidad/.test(await t("#md-msg")), "sin fecha avisa");
   // Añadir tres
-  const anade = async (tipo, cad, nombre = "", nota = "") => { await p.selectOption("#md-tipo", tipo); await p.fill("#md-nombre", nombre); await p.fill("#md-cad", cad); await p.fill("#md-nota", nota); await p.click("#md-guardar"); await p.waitForTimeout(150); };
+  const anade = async (tipo, cad, nombre = "", nota = "", aviso) => { await p.selectOption("#md-tipo", tipo); await p.fill("#md-nombre", nombre); await p.fill("#md-cad", cad); await p.fill("#md-nota", nota); if (aviso) await p.selectOption("#md-aviso", aviso); await p.click("#md-guardar"); await p.waitForTimeout(150); };
   await anade("tacografo", iso(20), "", "Pedir en Industria");
-  await anade("carnet", iso(60), "C+E");
+  await anade("carnet", iso(60), "C+E", "", "90");
+  ok(await p.inputValue("#md-aviso") === "30", "tras guardar, el formulario vuelve a «1 mes antes»");
   await anade("otro", iso(400), "Seguro <b>del camión</b>");
   const docs = await p.$$eval("#md-lista .md-doc", l => l.map(x => x.className + " | " + x.textContent.replace(/\s+/g, " ").trim()));
   console.log(docs.join("\n"));
-  ok(docs.length === 3 && /md-rojo/.test(docs[0]) && /Tarjeta de tacógrafo/.test(docs[0]) && /md-naranja/.test(docs[1]) && /md-verde/.test(docs[2]), "ordenados por fecha y con su color");
+  ok(docs.length === 3 && /md-rojo/.test(docs[0]) && /Tarjeta de tacógrafo/.test(docs[0]) && /md-rojo/.test(docs[1]) && /Te aviso 3 meses antes/.test(docs[1]) && /Te aviso 1 mes antes/.test(docs[0]) && /md-verde/.test(docs[2]), "ordenados por fecha, con su color según el aviso elegido");
   ok(/Seguro <b>del camión<\/b>/.test(docs[2]) && !(await p.$("#md-lista b b")), "lo escrito sale como texto (sin HTML)");
   ok(/Caduca en 20 días/.test(docs[0]) && /15 días hábiles/.test(docs[0]), "días que faltan y ayuda del tacógrafo");
   ok(/caducan pronto/.test(await t("#md-resumen")) || /caduca pronto/.test(await t("#md-resumen")), "resumen arriba en rojo");

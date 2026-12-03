@@ -2,12 +2,13 @@
 // Lorena el 3/12/2026). Caducidades del conductor: carnet, CAP, tarjeta de tacógrafo, reconocimiento médico, DNI,
 // pasaporte, ADR, ITV y revisión del tacógrafo del camión, y otros con nombre libre.
 // Todo se guarda SOLO en este móvil: la lista en localStorage «ccoo-misdocs» {v: 1, seq, docs: [{id, tipo, nombre,
-// cad: "AAAA-MM-DD", nota, creado}], archivo} y la foto de cada documento (opcional) en IndexedDB «ccoo-misdocs-fotos»
+// cad: "AAAA-MM-DD", aviso (días antes: 7, 15, 30, 60, 90 o 180; por defecto 30), nota, creado}], archivo} y la foto de cada documento (opcional) en IndexedDB «ccoo-misdocs-fotos»
 // (almacén «fotos», clave = id), reducida con un canvas (también quita los datos de la foto: EXIF, posición). Nada va
 // a Supabase.
-// Avisos: sin servidor la web no puede avisar con la app cerrada. Por eso: (1) al abrir la web, si algo caduca en 30
-// días o ya ha caducado, sale una banda arriba en Inicio (se puede cerrar hasta el día siguiente); (2) «Añadir a mi
-// calendario» hace un archivo .ics con eventos de día entero 90, 30 y 7 días antes y el mismo día, y el calendario
+// Avisos: sin servidor la web no puede avisar con la app cerrada. Por eso: (1) al abrir la web, si algo está dentro del
+// aviso que eligió el conductor o ya ha caducado, sale una banda arriba en Inicio (se puede cerrar hasta el día siguiente); (2) «Añadir a mi
+// calendario» hace un archivo .ics con eventos de día entero el día del aviso elegido, una semana antes y el mismo día (con
+// alarma a las 9), y el calendario
 // del móvil avisa aunque la web esté cerrada. Copia en archivo (JSON con las fotos) y recuperar (solo añade).
 // Todo lo escrito por el conductor se pinta con esc() y lleva translate="no". Cuentas sin pantalla en «MisDocsCuentas»
 // (las prueba pruebas/misdocs.cjs).
@@ -26,7 +27,11 @@
     ["revtaco", "Revisión del tacógrafo del camión", "Mira la fecha en la placa del tacógrafo (suele estar en la puerta o junto al aparato)."],
     ["otro", "Otro documento", ""],
   ];
-  const AVISOS = [90, 30, 7, 0];
+  // Cuánto antes avisa (lo elige el conductor en cada documento; lo pidió el padre: «pongo yo cuánto tiempo antes»)
+  const AVISO_OPC = [[7, "1 semana antes"], [15, "15 días antes"], [30, "1 mes antes"], [60, "2 meses antes"], [90, "3 meses antes"], [180, "6 meses antes"]];
+  const AVISO_DEF = 30;
+  const avisoDe = (d) => AVISO_OPC.some(o => o[0] === +(d && d.aviso)) ? +d.aviso : AVISO_DEF;
+  const avisoTxt = (n) => (AVISO_OPC.find(o => o[0] === n) || AVISO_OPC[2])[1];
   const LARGO = { nombre: 60, nota: 300 };
   const txt = (x, n) => String(x ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, n);
   const tipo = (id) => TIPOS.find(t => t[0] === id) || TIPOS[TIPOS.length - 1];
@@ -40,8 +45,8 @@
     const a = aFecha(cad), b = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
     return Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5);
   }
-  // nivel: rojo (caducado o 30 días o menos), naranja (90 o menos), verde
-  function nivel(n) { return n <= 30 ? "rojo" : n <= 90 ? "naranja" : "verde"; }
+  // nivel: rojo (caducado o ya dentro del aviso elegido), naranja (se acerca), verde
+  function nivel(n, av = AVISO_DEF) { return n <= av ? "rojo" : n <= Math.max(90, 2 * av) ? "naranja" : "verde"; }
   function cuanto(n) {
     if (n < 0) return n === -1 ? "Caducó ayer" : `Caducó hace ${-n} días`;
     if (n === 0) return "Caduca hoy";
@@ -57,12 +62,14 @@
     const id = /^[a-z0-9]{4,30}$/.test(String(d.id || "")) ? d.id : nuevoId();
     const nombre = txt(d.nombre, LARGO.nombre);
     if (t === "otro" && !nombre) return null;
-    return { id, tipo: t, nombre, cad: d.cad, nota: txt(d.nota, LARGO.nota), creado: Number.isFinite(d.creado) ? d.creado : Date.now() };
+    return { id, tipo: t, nombre, cad: d.cad, aviso: avisoDe(d), nota: txt(d.nota, LARGO.nota), creado: Number.isFinite(d.creado) ? d.creado : Date.now() };
   }
   const ordena = (l) => l.slice().sort((a, b) => a.cad < b.cad ? -1 : a.cad > b.cad ? 1 : nombreDe(a).localeCompare(nombreDe(b), "es"));
-  // Lo que caduca pronto (30 días o menos, o ya caducado), para la banda de Inicio
-  const pronto = (l, hoy) => ordena(l).filter(d => dias(d.cad, hoy) <= 30);
-  // Calendario .ics: eventos de día entero 90, 30 y 7 días antes y el día (solo los que aún no han pasado)
+  // Lo que ya está dentro del aviso elegido (o caducado), para la banda de Inicio
+  const pronto = (l, hoy) => ordena(l).filter(d => dias(d.cad, hoy) <= avisoDe(d));
+  // Días antes en que avisa el calendario: el elegido, una semana antes y el mismo día
+  const avisosDe = (d) => [...new Set([avisoDe(d), 7, 0])].sort((a, b) => b - a);
+  // Calendario .ics: eventos de día entero con aviso a las 9 de la mañana (solo los que aún no han pasado)
   const escI = (t) => String(t || "").replace(/([,;\\])/g, "\\$1").replace(/\r?\n/g, "\\n");
   const diaIcs = (f) => iso(f).replace(/-/g, "");
   function ics(l, ahora = new Date()) {
@@ -71,11 +78,11 @@
     let n = 0;
     for (const d of ordena(l)) {
       const cad = aFecha(d.cad), nom = nombreDe(d);
-      for (const a of AVISOS) {
+      for (const a of avisosDe(d)) {
         const f = new Date(cad.getFullYear(), cad.getMonth(), cad.getDate() - a);
         if (dias(iso(f), ahora) < 0) continue;
         const sig = new Date(f.getFullYear(), f.getMonth(), f.getDate() + 1);
-        const t = a === 0 ? `Hoy caduca: ${nom}` : `${nom}: caduca en ${a} días`;
+        const t = a === 0 ? `Hoy caduca: ${nom}` : `${nom}: caduca en ${a === 7 ? "1 semana" : a % 30 === 0 ? (a === 30 ? "1 mes" : `${a / 30} meses`) : `${a} días`}`;
         out.push("BEGIN:VEVENT", `UID:misdocs-${d.id}-${a}@derechoenruta.app`, `DTSTAMP:${sello}`, `DTSTART;VALUE=DATE:${diaIcs(f)}`, `DTEND;VALUE=DATE:${diaIcs(sig)}`,
           `SUMMARY:${escI(t)}`, `DESCRIPTION:${escI(`Caduca el ${cad.toLocaleDateString("es-ES")}. ${tipo(d.tipo)[2] || ""}`.trim())}`, "TRANSP:TRANSPARENT",
           "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${escI(t)}`, "TRIGGER;RELATED=START:PT9H", "END:VALARM", "END:VEVENT");
@@ -93,7 +100,7 @@
     for (const x of Array.isArray(traidos) ? traidos : []) { const d = limpia(x); if (d && !ids.has(d.id)) { ids.add(d.id); nuevos.push(d); } }
     return { docs: actual.concat(nuevos).slice(0, TOPE), nuevos };
   }
-  window.MisDocsCuentas = { TIPOS, dias, nivel, cuanto, limpia, pronto, ics, junta, fechaOk };
+  window.MisDocsCuentas = { TIPOS, AVISO_OPC, avisoDe, avisosDe, dias, nivel, cuanto, limpia, pronto, ics, junta, fechaOk };
 
   const $ = (i) => document.getElementById(i);
   // ---------- Datos ----------
@@ -199,7 +206,7 @@
   }
   sel.addEventListener("change", ayudaTipo);
   function vacia() {
-    editando = null; sel.value = "carnet"; $("md-nombre").value = ""; $("md-cad").value = ""; $("md-nota").value = "";
+    editando = null; sel.value = "carnet"; $("md-nombre").value = ""; $("md-cad").value = ""; $("md-nota").value = ""; $("md-aviso").value = String(AVISO_DEF);
     $("md-guardar").querySelector("span").textContent = "Guardar documento"; $("md-cancelar").hidden = true; $("md-form-t").textContent = "Añadir un documento";
     ayudaTipo();
   }
@@ -208,14 +215,14 @@
     $("md-vacio").hidden = !!l.length;
     $("md-cal").disabled = !l.length; $("md-archivo").disabled = !l.length;
     $("md-lista").innerHTML = l.map(d => {
-      const n = dias(d.cad), nv = nivel(n), t = tipo(d.tipo);
+      const n = dias(d.cad), av = avisoDe(d), nv = nivel(n, av), t = tipo(d.tipo);
       const conf = borrando === d.id ? `<div class="md-confirma" role="alert"><p>¿Seguro que quieres borrar <b translate="no">${esc(nombreDe(d))}</b>${FOTOS.has(d.id) ? " y su foto" : ""}? No se puede deshacer.</p>
         <button type="button" class="btn zc-btn" data-md-si="${esc(d.id)}">Sí, borrar</button> <button type="button" class="btn sec" data-md-no>No</button></div>` : "";
       return `<li class="md-doc md-${nv}" id="md-${esc(d.id)}">
         <div class="md-cab"><span class="md-punto" aria-hidden="true"></span><div><b translate="no">${esc(nombreDe(d))}</b>
-          <span class="md-cuando">${esc(cuanto(n))}</span><small>Caduca el ${esc(aFecha(d.cad).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }))}</small></div></div>
+          <span class="md-cuando">${esc(cuanto(n))}</span><small>Caduca el ${esc(aFecha(d.cad).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }))}</small><small class="md-aviso">${icono("campana", "p")}Te aviso ${esc(avisoTxt(av).replace(" antes", ""))} antes</small></div></div>
         ${d.nota ? `<p class="md-nota" translate="no">${esc(d.nota)}</p>` : ""}
-        ${n <= 90 && t[2] ? `<p class="zc-pista">${esc(t[2])}</p>` : ""}
+        ${n <= Math.max(90, av) && t[2] ? `<p class="zc-pista">${esc(t[2])}</p>` : ""}
         ${FOTOS.has(d.id) ? `<img class="md-foto" data-foto-de="${esc(d.id)}" alt="Foto de ${esc(nombreDe(d))}">` : ""}
         <div class="md-acc">
           <button type="button" class="btn sec" data-md-edita="${esc(d.id)}">${icono("editar", "p")}Cambiar</button>
@@ -227,7 +234,7 @@
     const p = pronto(st.docs);
     $("md-resumen").innerHTML = !l.length ? "" : p.length
       ? `${icono("alerta", "p")}<span>${p.length === 1 ? "Uno caduca pronto o ya ha caducado." : `${p.length} caducan pronto o ya han caducado.`} Míralo cuanto antes.</span>`
-      : `${icono("check", "p")}<span>Todo al día: nada caduca en los próximos 30 días.</span>`;
+      : `${icono("check", "p")}<span>Todo al día: nada está dentro del aviso que has elegido.</span>`;
     $("md-resumen").className = "md-resumen " + (p.length ? "md-rojo" : "md-verde");
     $("md-resumen").hidden = !l.length;
     pintaCopia();
@@ -245,7 +252,7 @@
     if (!fechaOk(cad)) { msg("Pon la fecha de caducidad (la que viene en el documento).", true); $("md-cad").focus(); return; }
     if (sel.value === "otro" && !txt($("md-nombre").value, LARGO.nombre)) { msg("Escribe el nombre del documento.", true); $("md-nombre").focus(); return; }
     if (!editando && st.docs.length >= TOPE) { msg(`Como mucho caben ${TOPE} documentos.`, true); return; }
-    const d = limpia({ id: editando || nuevoId(), tipo: sel.value, nombre: $("md-nombre").value, cad, nota: $("md-nota").value, creado: Date.now() });
+    const d = limpia({ id: editando || nuevoId(), tipo: sel.value, nombre: $("md-nombre").value, cad, aviso: +$("md-aviso").value, nota: $("md-nota").value, creado: Date.now() });
     const antes = st.docs.slice();
     if (editando) { const i = st.docs.findIndex(x => x.id === editando); if (i >= 0) { d.creado = st.docs[i].creado; st.docs[i] = d; } }
     else st.docs.push(d);
@@ -260,7 +267,7 @@
     const b = ev.target.closest("button"); if (!b) return;
     if (b.dataset.mdEdita) {
       const d = st.docs.find(x => x.id === b.dataset.mdEdita); if (!d) return;
-      editando = d.id; sel.value = d.tipo; ayudaTipo(); $("md-nombre").value = d.nombre; $("md-cad").value = d.cad; $("md-nota").value = d.nota;
+      editando = d.id; sel.value = d.tipo; ayudaTipo(); $("md-nombre").value = d.nombre; $("md-cad").value = d.cad; $("md-nota").value = d.nota; $("md-aviso").value = String(avisoDe(d));
       $("md-guardar").querySelector("span").textContent = "Guardar los cambios"; $("md-cancelar").hidden = false; $("md-form-t").textContent = "Cambiar: " + nombreDe(d);
       $("md-form").scrollIntoView({ block: "start" }); $("md-cad").focus(); return;
     }
