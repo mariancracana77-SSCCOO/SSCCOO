@@ -43,7 +43,7 @@ let mal = 0; const ok = (c, t) => { if (!c) { mal++; console.log("FALLA:", t); }
   await dl.saveAs(OUT + "escrito.pdf"); ok(fs.statSync(OUT + "escrito.pdf").size > 2000, "el PDF sale sin mapa ni ubicación");
   await p.evaluate(() => document.getElementById("rg-ruta-mapa").click()); await p.waitForTimeout(1500);
   ok(/No se ha podido cargar el mapa/.test(await t(".rg-mapa-msg")), "si el mapa no carga, lo dice y no rompe nada");
-  await p.click(".rg-mapa-x"); await p.waitForTimeout(200);
+  // v265: el mapa se queda en la página (la X solo sale en grande)
   await p.click('[data-k="o"]'); await p.waitForTimeout(200); ok(/Otros trabajos/.test(await t("#rg-que")), "tras el mapa roto, se sigue apuntando");
   ok(!errs.length, "sin errores de consola: " + JSON.stringify(errs.slice(0, 4)));
   await p.evaluate(() => scrollTo(0, document.getElementById("rg-marcas").getBoundingClientRect().top + scrollY - 140)); await p.screenshot({ path: OUT + "escrito-marcas.png" });

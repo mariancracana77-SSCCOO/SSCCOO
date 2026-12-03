@@ -77,9 +77,11 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
-## Versión 265: Registro del conductor, modo automático o modo mapa
-Lo pidió Lorena (3/12/2026): «el texto arriba y abajo modo automático o modo mapa, en el mismo apartado; no hace falta quitar nada».
-- Arriba sigue todo lo escrito igual. Abajo, en «Extra: ruta por ubicación y mapa», dos botones: «Modo automático» (apuntar la ruta al conducir, como antes) y «Modo mapa» (el mapa sale ahí mismo, en la página, con «Ver en grande» para pantalla completa).
+## Versión 265: Registro del conductor, modo ruta y modo automático
+Lo pidió Lorena (3/12/2026): «arriba lo escrito con las mejoras; abajo modo ruta con el mapa y un botón de modo automático que llene solo otro registro como el de arriba». No se quita nada.
+- Arriba, todo lo escrito igual. Abajo, «Modo ruta»: el mapa siempre en la página (se carga al llegar; «Ver en grande» a pantalla completa).
+- Botón «Modo automático» al lado del mapa (`auto.js`): mientras vas en ruta apunta solo Conducción (en marcha 1 min a 10 km/h o más) y, parado 2 min, lo que elijas (pausa, otros trabajos o disponibilidad), en un registro aparte con las mismas cuentas, avisos y lista que el de arriba. «Pasarlo a lo escrito de arriba» lo añade allí (se puede deshacer). Guarda solo en el móvil (`ccoo-registro-auto`, con segunda copia y en el archivo de copia).
+- Prueba: `pruebas/registro-auto.cjs`.
 
 ## Versión 264: Registro del conductor como un tacógrafo, con ruta y mapa
 Lo pidió el padre, por Lorena y el Coordinador (petición n.º 96, 3/12/2026).

@@ -314,7 +314,7 @@
   // v264 (petición n.º 96: «como suelen ser los tacógrafos»): los tiempos en tres grupos, como la pantalla del aparato.
   // Cada fila: lo que llevas, el máximo y lo que queda (en rojo si te pasas). Lo dudoso sale marcado.
   const cuando = (t, now) => (inicioDia(t) === inicioDia(now) ? T("hoy") : inicioDia(t) === diaSiguiente(now) ? T("mañana") : dia(t)) + " " + T("a las") + " " + hora(t);
-  function cifras(c, now) {
+  function cifras(c, now, log = st.log) {
     const fila = (n, v, max, extra, mal) => `<div class="rg-cf${mal ? " rg-mal" : ""}"><span>${esc(T(n))}</span><b>${esc(v)}${max ? ` <small>/ ${esc(max)}</small>` : ""}</b>${extra ? `<small class="rg-cf-x">${esc(extra)}</small>` : ""}</div>`;
     const queda = (q, v, max) => v > max ? T("te pasas {x}", { x: dur(v - max) }) : T("quedan {x}", { x: dur(Math.ceil(q / M) * M) }); // lo usado se redondea hacia abajo y lo que queda hacia arriba: siempre suman el límite
     const tope = c.tope / H + ":00";
@@ -328,7 +328,7 @@
     const dd = c.diario;
     h += `<section class="rg-grupo rg-gr"><h3>${ico("cama")}${esc(T("Descansos"))}</h3><div class="rg-filas">`;
     if (c.enDescanso) {
-      const u = st.log[st.log.length - 1], d = now - u.s;
+      const u = log[log.length - 1], d = now - u.s;
       const ya = d >= 45 * H ? "ya vale como descanso semanal normal" : d >= 24 * H ? "ya vale como descanso semanal reducido (24 h)" : d >= 11 * H ? "ya vale como descanso diario normal (11 h)"
         : d >= 9 * H ? "ya vale como descanso diario reducido (9 h)" : d >= 45 * M ? "ya vale como pausa (45 min)" : "aún no llega a pausa (45 min)";
       h += fila("Descansando desde las " + hora(u.s), dur(d), "", T(ya));
@@ -698,6 +698,7 @@
     if (nuevos.length) { cambia("recuperar de un archivo", () => { st.log = st.log.concat(nuevos).sort((a, b) => a.s - b.s); }); sincroniza(); }
     return nuevos.length;
   }
-  window.RegistroPantalla = { relee, mezcla, refresca: () => { const f = $("rg-km-form"); if (diaVer == null && !(f && !f.hidden)) rutaDia(inicioDia(Date.now()), diaSiguiente(Date.now())); }, actual: () => st.log[st.log.length - 1] || null };
+  // Lorena (3/12/2026): el registro automático (auto.js) pinta sus cifras igual que las de arriba, con su propio log
+  window.RegistroPantalla = { cifras: (log, now) => cifras(calcula(log, now), now, log), relee, mezcla, refresca: () => { const f = $("rg-km-form"); if (diaVer == null && !(f && !f.hidden)) rutaDia(inicioDia(Date.now()), diaSiguiente(Date.now())); }, actual: () => st.log[st.log.length - 1] || null };
   todo();
 })();

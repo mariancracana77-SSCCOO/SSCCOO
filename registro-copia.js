@@ -14,7 +14,7 @@
   const T = (x, o) => o ? String(x).replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m)) : x;
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ico = (n) => `<svg class="icono" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-  const KEYS = ["ccoo-registro", "ccoo-registro-marcas", "ccoo-registro-km", "ccoo-registro-ruta", "ccoo-registro-marcas-pais"];
+  const KEYS = ["ccoo-registro", "ccoo-registro-marcas", "ccoo-registro-km", "ccoo-registro-ruta", "ccoo-registro-marcas-pais", "ccoo-registro-auto"];
   const ARCHIVO_KEY = "ccoo-registro-archivo", APP = "ccoo-registro-copia";
   const fecha = (t) => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} ${hora(t)}`; };
   const lee = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
@@ -87,7 +87,7 @@
         if (falta) {
           try { localStorage.setItem(k, ct); } catch (_) { /* no se puede escribir: se usa la copia en pantalla */ }
           if (k === "ccoo-registro" && window.RegistroPantalla && window.RegistroPantalla.relee) window.RegistroPantalla.relee(ct);
-          if (k === "ccoo-registro") rec.push(T("actividades")); else if (k === "ccoo-registro-marcas") rec.push(T("marcas de lugar")); else if (k === "ccoo-registro-km") rec.push(T("distancias corregidas")); else if (k === "ccoo-registro-ruta") rec.push(T("ajuste de la ruta"));
+          if (k === "ccoo-registro") rec.push(T("actividades")); else if (k === "ccoo-registro-marcas") rec.push(T("marcas de lugar")); else if (k === "ccoo-registro-km") rec.push(T("distancias corregidas")); else if (k === "ccoo-registro-ruta") rec.push(T("ajuste de la ruta")); else if (k === "ccoo-registro-auto") { rec.push(T("registro automático")); if (window.RegistroAuto) window.RegistroAuto.relee(ct); }
         } else if (m != null && m !== ct && sano(k, m)) await guarda(k, m); // la copia se pone al día (o se crea la primera vez)
       }
     }
@@ -189,6 +189,19 @@
       let ya = []; try { ya = JSON.parse(lee("ccoo-registro-marcas") || "[]"); if (!Array.isArray(ya)) ya = []; } catch (_) { ya = []; }
       const s = new Set(ya.map(x => x && x.t + "|" + x.que)), nuevas = mm.filter(x => x && isFinite(x.t) && typeof x.que === "string" && !s.has(x.t + "|" + x.que));
       if (nuevas.length) { const l = ya.concat(nuevas).sort((a, b) => a.t - b.t), t = JSON.stringify(l); try { localStorage.setItem("ccoo-registro-marcas", t); } catch (_) { /* nada */ } guarda("ccoo-registro-marcas", t); r.m = nuevas.length; }
+    }
+    // Modo automático (v265): se añade lo que falte (misma hora y actividad = ya está); se queda apagado
+    const au = js("ccoo-registro-auto", null);
+    if (au && Array.isArray(au.log) && au.log.length) {
+      let ya = null; try { ya = JSON.parse(lee("ccoo-registro-auto") || "null"); } catch (_) { ya = null; }
+      if (!ya || !Array.isArray(ya.log)) ya = { v: 1, on: false, parado: "r", log: [], marcas: [] };
+      const s = new Set(ya.log.map(x => x && x.s + "|" + x.k)), nuevos = au.log.filter(x => x && RC.K[x.k] && isFinite(x.s) && x.s > 0 && !s.has(x.s + "|" + x.k)).map(x => ({ k: x.k, s: +x.s }));
+      if (nuevos.length) {
+        ya.log = ya.log.concat(nuevos).sort((a, b) => a.s - b.s);
+        const t = JSON.stringify(ya); try { localStorage.setItem("ccoo-registro-auto", t); } catch (_) { /* nada */ } guarda("ccoo-registro-auto", t);
+        if (window.RegistroAuto) window.RegistroAuto.relee(t);
+        r.a += nuevos.length;
+      }
     }
     const kk = js("ccoo-registro-km", null);
     if (kk && kk.v === 1) {

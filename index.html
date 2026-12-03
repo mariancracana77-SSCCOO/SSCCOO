@@ -1086,14 +1086,38 @@
     </div>
     <!-- v264 (petición n.º 96): extra aparte: ruta por ubicación y mapa (ruta.js). Si falla o no hay permiso, lo escrito sigue igual -->
     <div class="panel zc-caja rg-ruta" id="rg-ruta">
-      <h2><svg class="icono" aria-hidden="true"><use href="#i-mapa"/></svg>Extra: ruta por ubicación y mapa</h2>
-      <!-- Lorena (3/12/2026): «abajo modo automático o modo mapa, en el mismo apartado». El mapa sale aquí mismo; «Ver en grande» lo pone a pantalla completa -->
-      <div class="rg-modos" role="group" aria-label="Modo">
-        <button type="button" class="rg-modo" id="rg-modo-auto" aria-pressed="true"><svg class="icono p" aria-hidden="true"><use href="#i-lugar"/></svg><span>Modo automático</span></button>
-        <button type="button" class="rg-modo" id="rg-modo-mapa" aria-pressed="false"><svg class="icono p" aria-hidden="true"><use href="#i-mapa"/></svg><span>Modo mapa</span></button>
+      <h2><svg class="icono" aria-hidden="true"><use href="#i-mapa"/></svg>Modo ruta: mapa y apuntado automático</h2>
+      <!-- Lorena (3/12/2026): abajo «modo ruta» con el mapa y, al lado, un botón «Modo automático» que llena solo, debajo, un registro como el de arriba (auto.js) -->
+      <div class="rg-mapa-sitio" id="rg-mapa-sitio"></div>
+      <div class="rg-auto-pon" id="rg-auto-pon">
+        <button type="button" class="btn zc-btn rg-auto-btn" id="rg-auto-btn" aria-pressed="false"><svg class="icono" aria-hidden="true"><use href="#i-volante"/></svg><span>Modo automático: empezar la jornada</span></button>
+        <p class="zc-pista">Con el modo automático, mientras vas en ruta se apunta solo: si el camión se mueve, Conducción; si está parado unos minutos, lo que elijas abajo. Se llena en un registro aparte, debajo, con las mismas cuentas que el de arriba. Lo de arriba no se toca.</p>
       </div>
-      <div class="rg-mapa-sitio" id="rg-mapa-sitio" hidden></div>
-      <div id="rg-modo-auto-caja">
+      <div class="rg-pregunta" id="rg-auto-pide-fin" role="alert" hidden>
+        <p>¿Terminar la jornada? Se apunta el fin de jornada y empieza el descanso. El modo automático se apaga.</p>
+        <div class="rg-acc"><button type="button" class="btn rg-si" id="rg-auto-si-fin">Sí, terminar la jornada</button><button type="button" class="btn sec" id="rg-auto-no-fin">No, seguir</button></div>
+      </div>
+      <div class="rg-auto" id="rg-auto" hidden>
+        <h3 class="rg-auto-tit"><svg class="icono" aria-hidden="true"><use href="#i-reloj"/></svg>Registro automático</h3>
+        <p class="rg-auto-estado" id="rg-auto-estado" aria-live="polite"></p>
+        <div class="rg-ahora" id="rg-auto-ahora"><p class="rg-que" id="rg-auto-que"></p><p class="rg-tiempo" id="rg-auto-tiempo" translate="no">0:00:00</p><p class="rg-desde" id="rg-auto-desde"></p></div>
+        <label class="rg-auto-parado"><span>Cuando estás parado, apuntar como</span>
+          <select id="rg-auto-parado"><option value="r">Pausa o descanso</option><option value="o">Otros trabajos</option><option value="d">Disponibilidad</option></select></label>
+        <div id="rg-auto-avisos" class="rg-avisos"></div>
+        <div class="rg-cifras rg-auto-cifras" id="rg-auto-cifras"></div>
+        <h3>Lo apuntado solo</h3>
+        <ul class="rg-lista" id="rg-auto-lista"></ul>
+        <div class="rg-acc">
+          <button type="button" class="btn sec" id="rg-auto-pasa"><svg class="icono" aria-hidden="true"><use href="#i-copia"/></svg><span>Pasarlo a lo escrito de arriba</span></button>
+          <button type="button" class="btn sec rg-peligro" id="rg-auto-borra"><svg class="icono" aria-hidden="true"><use href="#i-borrar"/></svg><span>Borrar lo automático</span></button>
+        </div>
+        <div class="rg-pregunta" id="rg-auto-pide-borra" role="alert" hidden>
+          <p>¿Borrar todo el registro automático? Lo de arriba no se toca. No se puede deshacer.</p>
+          <div class="rg-acc"><button type="button" class="btn rg-si" id="rg-auto-si-borra">Sí, borrar</button><button type="button" class="btn sec" id="rg-auto-no-borra">No</button></div>
+        </div>
+        <p class="rg-auto-msg" id="rg-auto-msg" role="status" aria-live="polite"></p>
+      </div>
+      <h3 class="rg-ruta-sub">La ruta del mapa</h3>
       <p class="rg-ruta-estado" id="rg-ruta-estado" aria-live="polite">Cargando…</p>
       <div class="rg-pregunta rg-azul" id="rg-ruta-pide" hidden>
         <p>¿Apunto la ruta mientras conduces? El móvil te pedirá permiso de ubicación una vez. La ruta se guarda solo en este móvil: no se manda a ningún sitio.</p>
@@ -1108,8 +1132,7 @@
         <p>¿Borrar TODA la ruta guardada? No se puede deshacer. Si la quieres guardar, saca antes el PDF.</p>
         <div class="rg-acc"><button type="button" class="btn rg-si" id="rg-ruta-si-borra">Sí, borrar la ruta</button><button type="button" class="btn sec" id="rg-ruta-no-borra">No</button></div>
       </div>
-      <p class="zc-pista">La ruta empieza sola al pulsar Conducción (o al marcar «Empiezo la jornada aquí») y para con las demás actividades. Solo funciona con la pantalla encendida y esta web delante: deja el móvil en el soporte y cargando. Si la pantalla se apaga o cambias de app, se queda un hueco marcado (no se inventa el camino).</p>
-      </div>
+      <p class="zc-pista">La ruta empieza sola al pulsar Conducción (o al marcar «Empiezo la jornada aquí», o con el modo automático) y para con las demás actividades. Solo funciona con la pantalla encendida y esta web delante: deja el móvil en el soporte y cargando. Si la pantalla se apaga o cambias de app, se queda un hueco marcado (no se inventa el camino).</p>
     </div>
     <p class="aviso-oficial"><svg class="icono p" aria-hidden="true"><use href="#i-alerta"/></svg><span>Herramienta de apoyo para cuando el tacógrafo no funciona. No sustituye al registro oficial: anota también a mano (impresión o hoja) y avisa a la empresa del fallo. Límites según el Reglamento (CE) 561/2006. Se guarda solo en este móvil.</span></p>
   </section>
@@ -1607,6 +1630,7 @@
 <script src="registro.js?v=265"></script>
 <script src="registro-copia.js?v=265"></script>
 <script src="ruta.js?v=265"></script>
+<script src="auto.js?v=265"></script>
 <script src="muelles.js?v=265"></script>
 <script src="ferry.js?v=265"></script>
 <script src="testigos-iconos.js?v=265"></script>

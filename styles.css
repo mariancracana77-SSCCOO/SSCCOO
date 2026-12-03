@@ -3911,13 +3911,23 @@ body.rg-mapa-abierto { overflow: hidden; }
 .rg-marcas label.rg-check { display: flex; gap: 10px; align-items: center; font-weight: 700; margin: 4px 0 12px; min-height: 44px; cursor: pointer; }
 .rg-marcas .rg-check input { width: 24px; height: 24px; min-height: 0; margin: 0; flex: none; accent-color: var(--cond-azul); }
 
-/* Lorena (3/12/2026): «Modo automático» o «Modo mapa» abajo, en el mismo apartado del Registro del conductor. El mapa sale
-   dentro de la página (.rg-mapa-sitio); «Ver en grande» (.rg-mapa-grande) lo pone a pantalla completa como antes. */
-.rg-modos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 12px; padding: 4px; border-radius: 12px; background: var(--fondo); border: 1px solid var(--linea); }
-.rg-modo { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 6px 8px; border: 0; border-radius: 9px; background: transparent; color: var(--tinta); font: inherit; font-weight: 800; cursor: pointer; text-align: center; }
-.rg-modo[aria-pressed="true"] { background: var(--cond-azul); color: #fff; }
-.rg-modo:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
-.rg-mapa-sitio[hidden], #rg-modo-auto-caja[hidden] { display: none; }
+/* Lorena (3/12/2026): abajo, «Modo ruta» con el mapa siempre en la página (.rg-mapa-sitio; «Ver en grande» lo pone a pantalla
+   completa y la X solo sale entonces) y el botón «Modo automático», que llena solo un registro aparte (#rg-auto, auto.js). */
+.rg-mapa-sitio { margin: 0 0 12px; }
+.rg-mapa-sitio .rg-mapa-capa:not(.rg-mapa-grande) .rg-mapa-x { display: none; }
+.rg-auto-pon { margin: 0 0 12px; }
+.btn.zc-btn.rg-auto-btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 0; min-height: 56px; font-size: 1.05em; }
+.btn.zc-btn.rg-auto-btn[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); }
+.rg-auto { border: 2px solid var(--cond-azul); border-radius: var(--radio-g); padding: 12px; margin: 0 0 16px; }
+.rg-auto-tit { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.rg-auto-estado { font-weight: 700; margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--fondo-2, rgba(127,127,127,.1)); }
+.rg-auto-estado.rg-ok { background: var(--verde-suave); border-left: 5px solid var(--verde); }
+.rg-auto-estado.rg-wa { border-left: 5px solid var(--ambar); }
+.rg-auto-parado { display: grid; gap: 4px; font-weight: 700; margin: 0 0 12px; }
+.rg-auto-parado select { min-height: 48px; font: inherit; }
+.rg-auto-msg { font-weight: 700; margin: 8px 0 0; }
+.rg-auto-msg:empty { display: none; }
+.rg-ruta-sub { margin: 16px 0 8px; }
 .rg-mapa-sitio .rg-mapa-capa:not(.rg-mapa-grande) { position: relative; inset: auto; z-index: auto; border: 1px solid var(--linea); border-radius: 12px; overflow: hidden; }
 .rg-mapa-sitio .rg-mapa-capa:not(.rg-mapa-grande) .rg-mapa-caja { flex: none; height: min(60vh, 440px); min-height: 330px; }
 .rg-mapa-sitio .rg-mapa-capa:not(.rg-mapa-grande) .rg-mapa-res { max-height: none; }
