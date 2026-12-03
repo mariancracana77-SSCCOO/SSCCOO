@@ -77,6 +77,22 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 264: Registro del conductor como un tacógrafo, con ruta y mapa
+Lo pidió el padre, por Lorena y el Coordinador (petición n.º 96, 3/12/2026).
+- Cuentas como un tacógrafo: conducción seguida y lo que queda, jornada, semana y dos semanas, descansos diarios (normal, reducido, partido) y semanales (normal y reducido) con cuándo empezar el siguiente; datos dudosos marcados (hora corregida a mano, sin descanso conocido).
+- Día a día con barra de 24 h, totales por tipo, descansos y actividades; se puede ir a días anteriores.
+- Ruta por ubicación (`ruta.js`): opcional, pregunta una vez al pulsar Conducción; se apunta solo mientras se conduce, con la pantalla encendida; se guarda solo en el móvil (IndexedDB `ccoo-ruta`), no se manda a ningún servidor; los huecos se marcan, no se inventan. Mapa con zoom, mi ubicación, modo oscuro, horas y días; el fondo es de OpenStreetMap y solo se pide la zona que se mira.
+- PDF de lo que se elija (hoy, ayer, semanas, 7 días, todo o entre dos horas) con el mismo detalle que la pantalla y dibujo de la ruta.
+- Lugares: dónde empieza y acaba la jornada y dónde se para o cambia de actividad (coordenadas con hora, sin nombre de calle), en la pantalla, el mapa y el PDF; si no hay punto cerca sale «sin ubicación».
+- Como el tacógrafo inteligente (Reg. 165/2014, art. 8 y 34.7): posición cada 3 h de conducción acumulada, y botones para apuntar a mano el inicio y el fin de la jornada y la entrada en otro país, con el país y la ubicación si el móvil la da (localStorage `ccoo-registro-marcas`); «Empiezo la jornada aquí» también empieza la ruta.
+- Distancia y velocidad media y máxima calculadas con la ruta (haversine, sin puntos imprecisos ni saltos, los huecos no suman), marcadas «calculado»; la distancia del día o de un tramo se puede corregir a mano (localStorage `ccoo-registro-km`, guarda la calculada) y volver a la calculada.
+- Que no se pierda nada (`registro-copia.js`, lo pidió Lorena): cada actividad, punto, marca y corrección se guarda al momento en su sitio y en una segunda copia aparte (IndexedDB `ccoo-registro-copia`); al abrir se comprueba que no falte nada y se recupera con aviso; se pide al navegador que no borre los datos solo; si la grabación de la ruta se para (web cerrada, pantalla apagada, móvil reiniciado, sin permiso), aviso al volver con el hueco y sigue sola; copia en un archivo (guardar o enviar) y «Recuperar de un archivo», que solo añade. El registro ya no quita las actividades más viejas a las 3000 (ahora 50000).
+- Prueba de las cuentas: `node pruebas/registro-v264.cjs`; de que no se pierda nada (con navegador): `node pruebas/registro-copia.cjs`; de que lo escrito va sin mapa ni ubicación: `node pruebas/registro-escrito.cjs`.
+
+## Versión 263: Registro del conductor en PDF
+Lo pidió el padre, por Lorena (petición n.º 96, 3/12/2026).
+- Botones «Guardar en PDF» y «Mandar el PDF» (este solo si el móvil deja compartir archivos) en el Registro del conductor. El PDF lleva el logo y el rojo de la sección, el resumen (conducción seguida, de la jornada, de la semana y de dos semanas, jornadas de 10 h), lo de esta semana por actividad, los avisos, todas las actividades día a día con inicio, fin, duración y total del día (cada tipo con su color), y el aviso de que no sustituye al registro oficial. No cambia nada de lo guardado.
+
 ## Versión 262: Registro del conductor
 Lo pidió el padre, por Lorena (petición n.º 95, 3/12/2026, con su borrador «registro-del-conductor.html»).
 - Pantalla nueva dentro de «Utilidades en ruta» (la primera de la lista; lo pidió el padre por Lorena): para apuntar la actividad cuando el tacógrafo no funciona. Seis botones grandes (conducción, carga, descarga, otros trabajos, disponibilidad, descanso), la actividad de ahora y su tiempo en grande.

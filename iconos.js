@@ -77,6 +77,14 @@
     nominas: '<rect x="3" y="5" width="10" height="15" rx="1.5"/><path d="M7 5V3.5A1.5 1.5 0 0 1 8.5 2h11A1.5 1.5 0 0 1 21 3.5v13a1.5 1.5 0 0 1-1.5 1.5H13"/><path d="M6 10h4M6 13.5h4M6 17h2"/>',
     salud: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 7.5v9M7.5 12h9"/>',
     muelle: '<path d="M2.5 21V9.5L12 4l9.5 5.5V21"/><path d="M6.5 21v-8h11v8"/><path d="M6.5 16.5h11"/><path d="M9.5 9.5h5"/>',
+    // v264 (petición n.º 96): los símbolos de actividad del tacógrafo (volante, martillos, cuadro con raya, cama), mi ubicación y menos
+    volante: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M3.8 10.5 10 12M20.2 10.5 14 12M12 14v6.5"/>',
+    martillos: '<path d="m4 20 9-9M20 20l-9-9"/><path d="m11.5 4.5 4 4 2.5-2.5-4-4zM12.5 4.5l-4 4L6 6l4-4z"/>',
+    dispon: '<rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 20.5 20.5 3.5"/>',
+    cama: '<path d="M3 6v13M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="2"/>',
+    diana: '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+    menos: '<path d="M5 12h14"/>',
+    luna: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
   };
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" style="display:none">' +
     Object.entries(p).map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join("") + "</svg>";

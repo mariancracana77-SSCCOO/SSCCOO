@@ -3790,3 +3790,123 @@ html.con-cab-app #cab-instalar { display: none !important; }
 .rg-b span { overflow-wrap: normal; word-break: normal; hyphens: auto; }
 .rg-antes { margin-top: 10px; }
 .rg-antes[hidden] { display: none; }
+
+/* v264 (petición n.º 96): Registro como un tacógrafo (símbolos, tiempos en grupos), día a día, ruta y mapa a pantalla completa */
+.rg-que { display: inline-flex; align-items: center; gap: 10px; justify-content: center; }
+.rg-que .icono { width: 34px; height: 34px; }
+.rg-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.rg-grupo { min-width: 0; border-left: 4px solid var(--cond-azul); padding-left: 12px; }
+.rg-grupo.rg-gr { border-color: var(--verde); }
+.rg-grupo.rg-go { border-color: var(--ej-naranja-b); }
+.rg-grupo h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 1.15rem; color: var(--tinta); }
+.rg-filas { display: grid; gap: 10px; }
+.rg-cf { min-width: 0; color: var(--suave); font-size: .95rem; }
+.rg-cf > span { display: block; }
+.rg-cf b { display: block; color: var(--tinta); font-size: 1.3rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rg-cf small { color: var(--suave); font-weight: 400; font-size: .9rem; }
+.rg-cf .rg-cf-x { display: block; }
+.rg-cf.rg-mal b, .rg-cf.rg-mal .rg-cf-x { color: var(--rojo-ic); }
+.rg-cf.rg-mal { border-left: 4px solid var(--rojo); padding-left: 8px; }
+.rg-dudoso { color: var(--ej-naranja); font-weight: 700; }
+:root[data-theme="dark"] .rg-dudoso, :root[data-theme="dark"] .rg-mapa-msg { color: var(--ej-naranja-b); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rg-dudoso, :root:not([data-theme="light"]) .rg-mapa-msg { color: var(--ej-naranja-b); } }
+.rg-ruta h2, .rg-dias h2, .rg-pdfc h2 { display: flex; align-items: center; gap: 8px; }
+.rg-ruta-estado { font-weight: 700; margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--fondo-2, rgba(127,127,127,.1)); }
+.rg-ruta-estado.rg-ok { background: var(--verde-suave); border-left: 5px solid var(--verde); }
+.rg-ruta-estado.rg-er { background: var(--rojo-suave); border-left: 5px solid var(--rojo); }
+.rg-pregunta.rg-azul { border-color: var(--cond-azul); background: var(--azul-suave); }
+.rg-ruta .rg-pregunta[hidden], .rg-ruta .btn[hidden], .rg-dhoy[hidden], .rg-entre[hidden] { display: none; }
+.rg-dnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.rg-dnav b { flex: 1 1 10rem; text-align: center; font-size: 1.1rem; }
+.rg-dnav .btn { display: inline-flex; align-items: center; gap: 4px; }
+.rg-dhoy { margin: 0 0 8px; }
+.rg-barra { position: relative; height: 56px; background: var(--fondo-2, rgba(127,127,127,.12)); border-radius: 6px; overflow: hidden; margin: 8px 0 2px; }
+.rg-bs { position: absolute; bottom: 0; }
+.rg-bs.rg-c { background: var(--cond-azul); } .rg-bs.rg-o { background: var(--ej-naranja-b); } .rg-bs.rg-d { background: var(--morado); } .rg-bs.rg-r { background: var(--verde); }
+.rg-escala { display: flex; justify-content: space-between; color: var(--suave); font-size: .85rem; margin: 0 0 10px; }
+.rg-tot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 8px; margin: 0 0 10px; }
+.rg-tot > div { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; padding: 8px 10px; border-radius: 10px; background: var(--fondo-2, rgba(127,127,127,.1)); border-left: 4px solid var(--cond-azul); min-width: 0; }
+.rg-tot > div .icono { grid-row: span 2; width: 26px; height: 26px; }
+.rg-tot > div span { color: var(--suave); font-size: .9rem; overflow-wrap: anywhere; }
+.rg-tot > div b { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.rg-tot .rg-tot-o { border-color: var(--ej-naranja-b); } .rg-tot .rg-tot-d { border-color: var(--morado); } .rg-tot .rg-tot-r { border-color: var(--verde); }
+.rg-h3 { display: flex; align-items: center; gap: 6px; font-size: 1.05rem; margin: 12px 0 6px; }
+.rg-dlista { list-style: none; margin: 0; padding: 0; }
+.rg-dlista li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--linea); min-width: 0; }
+.rg-dlista li > span { min-width: 0; overflow-wrap: anywhere; }
+.rg-dlista li > b { min-width: 0; }
+.rg-dlista li:not(.rg-da) { flex-direction: column; gap: 0; }
+.rg-dlista small { display: block; }
+.rg-dia-ruta p { margin: 0 0 8px; }
+.rg-dia-ruta .btn, .rg-ruta .btn, .rg-pdfc .btn { display: inline-flex; align-items: center; gap: 6px; }
+.rg-marcas select, .rg-marcas input[type="time"], .rg-km-form input, .rg-pdfc select, .rg-pdfc input { box-sizing: border-box; width: 100%; max-width: 26rem; min-height: 48px; font: inherit; font-size: 1.05rem; padding: 6px 10px; color: var(--tinta); background: var(--tarjeta); border: 1px solid var(--linea); border-radius: var(--radio); margin: 4px 0 10px; }
+.rg-pdfc label { display: block; font-weight: 700; }
+/* Mapa de la ruta a pantalla completa */
+body.rg-mapa-abierto { overflow: hidden; }
+.rg-mapa-capa { position: fixed; inset: 0; z-index: 3000; display: flex; flex-direction: column; background: var(--fondo); color: var(--tinta); }
+.rg-mapa-capa[hidden] { display: none; }
+.rg-mapa-barra { display: flex; align-items: center; gap: 6px; padding: 8px; background: var(--cond-azul); color: #fff; }
+.rg-mapa-tit { flex: 1; text-align: center; font-size: 1.1rem; min-width: 0; overflow-wrap: anywhere; }
+.rg-mb { min-width: 52px; min-height: 52px; border-radius: 12px; border: 2px solid var(--linea); background: var(--tarjeta); color: var(--tinta); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.rg-mb .icono { width: 26px; height: 26px; }
+.rg-mb:disabled { opacity: .4; cursor: default; }
+.rg-mapa-barra .rg-mb { background: transparent; border-color: rgba(255,255,255,.5); color: #fff; }
+.rg-mapa-barra .rg-mapa-x { background: #fff; color: #111; border-color: #fff; }
+.rg-mb:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+.rg-mapa-horas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 10px; }
+.rg-mapa-horas label { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.rg-mapa-horas select, .rg-mapa-horas input { min-height: 44px; font: inherit; font-size: 1rem; padding: 4px 8px; color: var(--tinta); background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 10px; max-width: 100%; }
+.rg-mapa-entre[hidden] { display: none; }
+.rg-mapa-caja { position: relative; flex: 1; min-height: 200px; }
+.rg-mapa, .rg-mapa-caja .rg-mapa.leaflet-container { position: absolute; inset: 0; } /* leaflet.css lo pone en relative */
+.rg-mapa-bot { position: absolute; right: 10px; top: 10px; z-index: 500; display: flex; flex-direction: column; gap: 8px; }
+.rg-mapa-msg { margin: 0; padding: 0 10px; font-weight: 700; color: var(--ej-naranja); }
+.rg-mapa-msg:empty { display: none; }
+.rg-mapa-res { max-height: 28vh; overflow: auto; padding: 6px 10px 10px; font-size: .95rem; }
+.rg-mapa-res p, .rg-mapa-res ul { margin: 0 0 4px; }
+.rg-mapa-res ul { padding-left: 1.1rem; }
+.rg-mapa-res li.rg-r { color: var(--verde); } .rg-mapa-res li.rg-o { color: var(--ej-naranja); } .rg-mapa-res li.rg-d { color: var(--morado); }
+/* Pantalla oscura: el mapa oscurecido y todo en negro (gasta menos en las pantallas OLED) */
+.rg-mapa-capa.rg-oscuro { background: #000; color: #ddd; }
+.rg-mapa-capa.rg-oscuro .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.6) contrast(.9); }
+.rg-mapa-capa.rg-oscuro .leaflet-container { background: #000; }
+.rg-mapa-capa.rg-oscuro .rg-mapa-barra { background: #111; }
+.rg-mapa-capa.rg-oscuro .rg-mb { background: #111; color: #ddd; border-color: #444; }
+.rg-mapa-capa.rg-oscuro .rg-mapa-x { background: #ddd; color: #000; }
+.rg-mapa-capa.rg-oscuro .rg-mb[data-m="oscuro"] { border-color: var(--ambar); }
+/* v264 (petición 96): distancia, velocidad, correcciones a mano y lugares */
+.rg-calc { font-size: .85em; color: var(--texto-suave, #5b5b5b); }
+.rg-km-bot { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.rg-km-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; padding: 10px; border: 2px solid #1e4f9c; border-radius: 10px; }
+.rg-km-form[hidden] { display: none; }
+.rg-km-form label { flex-basis: 100%; font-weight: 700; }
+.rg-km-form input { width: 9em; margin: 0; }
+.rg-km-form .zc-error { flex-basis: 100%; margin: 0; }
+.rg-km-form .zc-error:empty { display: none; }
+.rg-tramos summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+.rg-lugares .rg-l-inicio b { color: #1b7f3b; }
+.rg-lugares .rg-l-fin b { color: #ab1012; }
+:root[data-theme="dark"] .rg-lugares .rg-l-inicio b { color: #5fd38a; }
+:root[data-theme="dark"] .rg-lugares .rg-l-fin b { color: #ff7a7c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rg-lugares .rg-l-inicio b { color: #5fd38a; } :root:not([data-theme="light"]) .rg-lugares .rg-l-fin b { color: #ff7a7c; } }
+.rg-tramos .rg-dlista li, .rg-lugares li { flex-direction: column; gap: 2px; }
+/* v264: lugar a mano, como en el tacógrafo */
+.rg-marcas { margin: 0 0 16px; }
+.rg-marcas label { display: block; font-weight: 700; margin: 6px 0 4px; }
+.rg-marca-msg { margin: 6px 0; font-weight: 700; }
+.rg-marca-msg:empty { display: none; }
+#rg-marca-quita[hidden] { display: none; }
+
+/* v264 (Lorena): que no se pierda nada (registro-copia.js) */
+.rg-alerta[hidden], .rg-guarda input[hidden] { display: none; }
+.rg-alerta .rg-al p { margin: 0 0 8px; }
+.rg-alerta .rg-al .btn { margin: 0; }
+.rg-guarda-estado { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.rg-guarda-estado li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; }
+.rg-guarda-estado li .icono { flex: none; margin-top: 2px; }
+.rg-guarda-estado li.rg-ok { background: var(--verde-suave); border-left: 5px solid var(--verde); }
+.rg-guarda-estado li.rg-wa { background: var(--ambar-suave); border-left: 5px solid var(--ambar); }
+.rg-guarda-msg { margin: 8px 0; font-weight: 700; overflow-wrap: anywhere; }
+.rg-guarda-msg:empty { display: none; }
+.rg-marcas label.rg-check { display: flex; gap: 10px; align-items: center; font-weight: 700; margin: 4px 0 12px; min-height: 44px; cursor: pointer; }
+.rg-marcas .rg-check input { width: 24px; height: 24px; min-height: 0; margin: 0; flex: none; accent-color: var(--cond-azul); }

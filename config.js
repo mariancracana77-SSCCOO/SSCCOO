@@ -3,7 +3,7 @@
 window.SUPABASE_URL = "https://kdfedwcskymaitvpryvg.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_RLt0HuAMskXkKl2hxhUF2w_sCexGznp";
 window.sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
-window.VERSION_WEB = "262"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
+window.VERSION_WEB = "264"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
 // v250 (lo pidió Lorena): los enlaces que se comparten (WhatsApp, copiar, encuestas, cartel) van siempre a la dirección
 // nueva, aunque se comparta desde github.io. El aviso «Pasar mis datos» de github.io sigue igual (mudanza.js).
 window.WEB_URL = "https://derechoenruta.app/";
@@ -306,6 +306,9 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
     if (ln && !Array.isArray(ln) && ln.fila) { renglones.push({ fila: ln.fila, alto: ln.alto || 20, fondo: ln.fondo || null, linea: ln.linea || null, junto: ln.junto || 0 }); return; }
     // v246: { salto: true } = empezar página nueva (si la de ahora ya tiene algo); junto = alto que tiene que caber con esa fila (para que una cabecera no se quede sola al pie)
     if (ln && !Array.isArray(ln) && ln.salto) { renglones.push({ salto: true }); return; }
+    // v264 (Registro del conductor): { barra: [{ a, b, h, color }], alto } = barra de 24 h como la del tacógrafo (a y b de 0 a 1,
+    // h = altura de 0 a 1); { dibujo: { trozos: [[[x, y]…]], marcas: [{ p: [x, y], color }] }, alto } = la ruta dibujada en un recuadro
+    if (ln && !Array.isArray(ln) && (ln.barra || ln.dibujo)) { renglones.push({ ...ln, alto: ln.alto || 30, junto: ln.junto || 0 }); return; }
     const [t, tam = 10, neg = false, x = 0, color = null] = ln;
     const max = Math.floor((ANCHO - x) / (tam * 0.5)); let resto = String(t);
     if (!resto) { renglones.push(["", tam, neg, x, color]); return; }
@@ -314,7 +317,7 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
   });
   const paginas = [[]]; let y = 800;
   renglones.forEach(r => { if (r.salto) { if (paginas[paginas.length - 1].length) { paginas.push([]); y = 800; } return; }
-    const alto = r.fila ? r.alto : r.banda ? r.tam * 2.2 : r[1] * 1.45; if (y - Math.max(alto, r.junto || 0) < 50) { paginas.push([]); y = 800; } y -= alto; paginas[paginas.length - 1].push(r.banda || r.fila ? { ...r, y } : [...r, y]); });
+    const alto = r.fila || r.barra || r.dibujo ? r.alto : r.banda ? r.tam * 2.2 : r[1] * 1.45; if (y - Math.max(alto, r.junto || 0) < 50) { paginas.push([]); y = 800; } y -= alto; paginas[paginas.length - 1].push(r.banda || r.fila || r.barra || r.dibujo ? { ...r, y } : [...r, y]); });
   // Ancho aproximado de un texto en Helvetica (para alinear a la derecha los importes): cifras 0,556 em; espacio, coma y punto 0,278
   const LT = op.letra && op.letra.regular && op.letra.bold ? op.letra : null; // v244: letra metida en el PDF (ver letraPDF)
   const ancho = (t, tam, neg) => LT ? [...cp(String(t)).replace(/\\([0-7]{3})/g, (m, o) => String.fromCharCode(parseInt(o, 8))).replace(/\\([\\()])/g, "$1")].reduce((s, ch) => s + (LT[neg ? "bold" : "regular"].anchos[ch.charCodeAt(0)] || 0), 0) / 1000 * tam
@@ -345,6 +348,16 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
     const n = base + i * 2, cont = (logo && i === 0 ? "q 58 0 0 58 40 744 cm /Im1 Do Q\n" : "") + ls.map(r => {
       if (r.fila) return (r.fondo ? `q ${rgb(r.fondo)} rg 40 ${r.y.toFixed(1)} ${ANCHO} ${r.alto} re f Q\n` : "") + (r.linea ? `q ${rgb(r.linea)} RG 0.6 w 40 ${r.y.toFixed(1)} m ${40 + ANCHO} ${r.y.toFixed(1)} l S Q\n` : "")
         + r.fila.filter(k => k && k.t).map(k => { const tam = k.tam || 10, x = 40 + (k.a === "r" ? (k.x ?? ANCHO) - ancho(k.t, tam, k.neg) : (k.x || 0)) ; return `BT /${k.neg ? "F2" : "F1"} ${tam} Tf ${k.blanco ? "1 1 1" : rgb(k.color)} rg ${x.toFixed(1)} ${(r.y + (r.alto - tam * 0.72) / 2).toFixed(1)} Td (${cp(k.t)}) Tj ET`; }).join("\n");
+      if (r.barra) { // fondo gris, cada actividad con su alto y color, y las marcas de 0, 6, 12, 18 y 24 h debajo
+        const x0 = 48, W = ANCHO - 16, y0 = r.y + 10, h = r.alto - 12;
+        return `q 0.93 0.93 0.94 rg ${x0} ${y0.toFixed(1)} ${W} ${h} re f Q\n` + r.barra.map(g => `q ${rgb(g.color)} rg ${(x0 + g.a * W).toFixed(2)} ${y0.toFixed(1)} ${Math.max(0.6, (g.b - g.a) * W).toFixed(2)} ${(h * (g.h || 1)).toFixed(1)} re f Q`).join("\n")
+          + [0, 6, 12, 18, 24].map(i => `\nq 0.42 0.42 0.42 RG 0.5 w ${(x0 + i / 24 * W).toFixed(1)} ${y0.toFixed(1)} m ${(x0 + i / 24 * W).toFixed(1)} ${(y0 - 3).toFixed(1)} l S Q BT /F1 7 Tf 0.42 0.42 0.42 rg ${(x0 + i / 24 * W - (i < 10 ? 2 : 4)).toFixed(1)} ${(r.y + 0.5).toFixed(1)} Td (${i}) Tj ET`).join("");
+      }
+      if (r.dibujo) { // recuadro, la ruta en azul (cada trozo por separado: los huecos no se unen) y las marcas
+        const x0 = 48, y0 = r.y + 3, w = ANCHO - 16, h = r.alto - 6, d = r.dibujo;
+        return `q 0.85 0.85 0.87 RG 0.6 w ${x0} ${y0.toFixed(1)} ${w} ${h} re S Q\n` + (d.trozos || []).filter(t => t.length > 1).map(t => `q 0.118 0.31 0.612 RG 1.8 w 1 J 1 j ` + t.map((p, i) => `${(x0 + p[0]).toFixed(2)} ${(y0 + p[1]).toFixed(2)} ${i ? "l" : "m"}`).join(" ") + " S Q").join("\n")
+          + (d.marcas || []).map(m => `\nq ${rgb(m.color)} rg ${(x0 + m.p[0] - 3.5).toFixed(2)} ${(y0 + m.p[1] - 3.5).toFixed(2)} 7 7 re f Q`).join("");
+      }
       if (r.banda) return `q ${rgb(r.color)} rg ${40 + r.x} ${(r.y - r.tam * 0.55).toFixed(1)} ${ANCHO - r.x} ${(r.tam * 2).toFixed(1)} re f Q BT /F2 ${r.tam} Tf 1 1 1 rg ${50 + r.x} ${(r.y + r.tam * 0.1).toFixed(1)} Td (${cp(r.banda)}) Tj ET`;
       const [t, tam, neg, x, color, yy] = r; return t ? `BT /${neg ? "F2" : "F1"} ${tam} Tf ${rgb(color)} rg ${40 + x} ${yy.toFixed(1)} Td (${cp(t)}) Tj ET` : "";
     }).filter(Boolean).join("\n")

@@ -16,31 +16,51 @@
 (function () {
   const H = 3600000, M = 60000;
   /* textos */
+  // v264: «ti» = el símbolo del tacógrafo (volante, martillos, cuadro con raya, cama); carga y descarga son «otros trabajos»
   const K = {
-    c: { n: "Conducción", ic: "mapa", t: "c" },
+    c: { n: "Conducción", ic: "volante", t: "c" },
     ca: { n: "Carga", ic: "descargar", t: "o" },
     de: { n: "Descarga", ic: "subir", t: "o" },
-    o: { n: "Otros trabajos", ic: "ajustes", t: "o" },
-    d: { n: "Disponibilidad", ic: "arena", t: "d" },
-    r: { n: "Descanso", ic: "reloj", t: "r" },
+    o: { n: "Otros trabajos", ic: "martillos", t: "o" },
+    d: { n: "Disponibilidad", ic: "dispon", t: "d" },
+    r: { n: "Descanso", ic: "cama", t: "r" },
   };
+  const TIPO = { c: "Conducción", o: "Otros trabajos", d: "Disponibilidad", r: "Pausa o descanso" };
   /* fin textos */
   const ORDEN = ["c", "ca", "de", "o", "d", "r"];
+  const DIA = 24 * H;
 
   // Lunes 00:00 (hora del móvil) de la semana de «t»
   function lunes(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
   function semanaAntes(l) { const d = new Date(l); d.setDate(d.getDate() - 7); return d.getTime(); }
+  // Medianoche del día de «t» y del día siguiente (con el cambio de hora un día puede tener 23 o 25 h)
+  function inicioDia(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  function diaSiguiente(t) { const d = new Date(inicioDia(t)); d.setDate(d.getDate() + 1); return d.getTime(); }
+  function diaAnterior(t) { const d = new Date(inicioDia(t)); d.setDate(d.getDate() - 1); return d.getTime(); }
   // Lo que cae de [s, e] dentro de [a, b]
   const dentro = (s, e, a, b) => Math.max(0, Math.min(e, b) - Math.max(s, a));
+  // Cada actividad con su fin (el inicio de la siguiente, o ahora). m = hora corregida a mano
   function tramos(log, now) {
-    return log.map((x, i) => ({ k: x.k, t: (K[x.k] || K.o).t, s: x.s, e: i + 1 < log.length ? log[i + 1].s : Math.max(x.s, now) }));
+    return log.map((x, i) => ({ k: x.k, t: (K[x.k] || K.o).t, s: x.s, e: i + 1 < log.length ? log[i + 1].s : Math.max(x.s, now), m: !!x.m, abierta: i === log.length - 1 }));
   }
-  // Las cuentas del Reglamento 561/2006
+  // Tramos seguidos del mismo tipo (p. ej. carga y luego descarga = otros trabajos) juntos en uno, para las cuentas
+  function bloques(log, now) {
+    const b = [];
+    tramos(log, now).forEach(g => { const u = b[b.length - 1]; if (u && u.t === g.t && u.e === g.s) { u.e = g.e; u.abierta = g.abierta; } else b.push({ t: g.t, s: g.s, e: g.e, abierta: g.abierta }); });
+    return b;
+  }
+  // Las cuentas del Reglamento (CE) 561/2006 (artículos 4, 6, 7 y 8; ver la nota de la petición 96 en el vault)
+  //  - pausa: 45 min tras 4 h 30, o 15 min y luego 30 min (art. 7). Solo cuenta el descanso (la disponibilidad no).
+  //  - descanso diario (art. 4 g): normal 11 h; partido 3 h + 9 h (en ese orden); reducido 9 h a 11 h (máx. 3 entre
+  //    dos semanales, art. 8.4). Tiene que estar hecho dentro de las 24 h desde el final del descanso anterior (art. 8.2).
+  //  - descanso semanal (art. 4 h): normal 45 h, reducido 24 h. Empezarlo antes de que acaben seis periodos de 24 h desde
+  //    el final del anterior (art. 8.6). Un descanso semanal también cierra la jornada.
   function calcula(log, now) {
     const sem = lunes(now), semAnt = semanaAntes(sem);
-    let cont = 0, parte15 = false, jd = 0, jw = 0, jIni = log.length ? log[0].s : now, wk = 0, pw = 0;
-    const jornadas = []; // jornadas ya cerradas con un descanso diario: {ini, cond}
-    tramos(log, now).forEach((g) => {
+    let cont = 0, parte15 = false, jd = 0, jw = 0, jdisp = 0, jIni = log.length ? log[0].s : now, jIniSeguro = false, wk = 0, pw = 0;
+    let parte3 = false, reducidos = 0, semanal = null;
+    const jornadas = [], descansos = []; // descansos: {s, e, tipo, abierta}
+    bloques(log, now).forEach((g) => {
       const d = g.e - g.s;
       if (g.t === "c") {
         cont += d; jd += d; jw += d;
@@ -48,24 +68,45 @@
         pw += dentro(g.s, g.e, semAnt, sem);
       } else if (g.t === "o") {
         jw += d;
+      } else if (g.t === "d") {
+        jdisp += d; // la disponibilidad no es pausa ni descanso: no cambia la conducción seguida
       } else if (g.t === "r") {
-        if (d >= 9 * H) { // descanso diario (11 h; 9 h reducido; o la parte de 9 h del partido 3 + 9)
-          if (jd > 0 || jw > 0) jornadas.push({ ini: jIni, cond: jd });
-          jd = 0; jw = 0; cont = 0; parte15 = false; jIni = g.e;
-        } else if (d >= 45 * M) { cont = 0; parte15 = false; }
-        else if (parte15 && d >= 30 * M) { cont = 0; parte15 = false; }
-        else if (!parte15 && d >= 15 * M) parte15 = true;
+        let tipo;
+        if (d >= 24 * H) tipo = d >= 45 * H ? "semanal" : "semanal-reducido";
+        else if (d >= 9 * H) tipo = d >= 11 * H ? "diario" : parte3 ? "diario-partido" : "diario-reducido";
+        else if (d >= 3 * H) tipo = "parte3";
+        else if (d >= 45 * M) tipo = "pausa";
+        else if (parte15 && d >= 30 * M) tipo = "pausa30";
+        else if (!parte15 && cont > 0 && d >= 15 * M) tipo = "pausa15";
+        else tipo = "corto";
+        if (tipo.startsWith("semanal") || tipo.startsWith("diario")) {
+          if (jd > 0 || jw > 0) jornadas.push({ ini: jIni, fin: g.s, cond: jd, trab: jw });
+          jd = 0; jw = 0; jdisp = 0; cont = 0; parte15 = false; parte3 = false; jIni = g.e; jIniSeguro = true;
+          if (tipo.startsWith("semanal")) { semanal = { s: g.s, e: g.e, reducido: tipo === "semanal-reducido", abierta: g.abierta }; reducidos = 0; }
+          else if (tipo === "diario-reducido") reducidos++;
+        } else if (tipo === "parte3" || tipo === "pausa" || tipo === "pausa30") { cont = 0; parte15 = false; if (tipo === "parte3") parte3 = true; }
+        else if (tipo === "pausa15") parte15 = true;
+        if (tipo !== "corto") descansos.push({ s: g.s, e: g.e, tipo, abierta: g.abierta });
       }
-      // La disponibilidad no es pausa ni descanso: no cambia nada
     });
     const ampliadas = jornadas.filter(j => j.ini >= sem && j.cond > 9 * H).length;
-    const ult = log[log.length - 1];
+    const ult = log[log.length - 1], enDescanso = !!ult && (K[ult.k] || K.o).t === "r";
+    const tope = ampliadas >= 2 ? 9 * H : jd > 9 * H ? 10 * H : 9 * H;
+    // Descanso diario: tiene que acabar dentro de las 24 h desde jIni → empezarlo como tarde a jIni + 24 h − 11 h (o − 9 h)
+    const diario = { limite: jIni + DIA, normalAntes: jIni + DIA - 11 * H, reducidoAntes: reducidos < 3 ? jIni + DIA - 9 * H : null, seguro: jIniSeguro };
+    // Descanso semanal: empezarlo como tarde al acabar seis periodos de 24 h desde el final del anterior
+    const semanalProx = semanal && !semanal.abierta ? { antes: semanal.e + 6 * DIA } : null;
     return {
-      cont, parte15, jd, jw, wk, pw, dos: wk + pw, ampliadas, jIni,
-      abierta: ult ? Math.max(0, now - ult.s) : 0,
-      enDescanso: !!ult && (K[ult.k] || K.o).t === "r",
+      cont, parte15, jd, jw, jdisp, wk, pw, dos: wk + pw, ampliadas, jIni, jIniSeguro, jornadas, descansos, reducidos, semanal, semanalProx, diario, tope,
+      quedaSeguida: Math.max(0, 4.5 * H - cont), quedaDia: Math.max(0, tope - jd),
+      quedaSemana: Math.max(0, Math.min(56 * H - wk, 90 * H - wk - pw)),
+      abierta: ult ? Math.max(0, now - ult.s) : 0, enDescanso,
     };
   }
+  // Nombre corto de cada tipo de descanso (para la lista, la vista por días y el PDF)
+  const NOMBRE_DESCANSO = { semanal: "Descanso semanal (45 h o más)", "semanal-reducido": "Descanso semanal reducido (24 h a 45 h)", diario: "Descanso diario (11 h o más)",
+    "diario-partido": "Descanso diario partido (segunda parte, 9 h o más)", "diario-reducido": "Descanso diario reducido (9 h a 11 h)", parte3: "Primera parte del descanso partido (3 h o más)",
+    pausa: "Pausa (45 min o más)", pausa30: "Segunda parte de la pausa (30 min o más)", pausa15: "Primera parte de la pausa (15 min o más)" };
   // Avisos: {n: "er" | "wa" | "ok", x: texto}
   function avisos(log, now) {
     const c = calcula(log, now), a = [], ult = log[log.length - 1];
@@ -87,8 +128,25 @@
       const lim = ult.k === "c" ? 6 * H : 8 * H;
       if (c.abierta > lim) a.push({ n: "wa", x: "Llevas mucho rato en la misma actividad. Si se te olvidó cambiarla, pulsa la que toca y luego «Corregir hora de inicio»." });
     }
+    if (c.semanalProx && !c.enDescanso) {
+      if (now > c.semanalProx.antes) a.push({ n: "er", x: "Ya han pasado seis periodos de 24 h desde el último descanso semanal: tenías que haber empezado otro." });
+      else if (c.semanalProx.antes - now < 12 * H) a.push({ n: "wa", x: "Quedan menos de 12 h para tener que empezar el descanso semanal." });
+    }
     if (!a.length) a.push({ n: "ok", x: "Dentro de los límites." });
     return a;
+  }
+  // Un día del calendario (de 00:00 a 24:00, como la impresión diaria del tacógrafo) o cualquier tramo [a, b]:
+  // actividades recortadas al tramo, totales por tipo y descansos que caen dentro. La pantalla y el PDF usan esto mismo.
+  function tramo(log, a, b, now) {
+    const tot = { c: 0, o: 0, d: 0, r: 0 }, acts = [];
+    tramos(log, now).forEach(g => {
+      const s = Math.max(g.s, a), e = Math.min(g.e, b);
+      if (e <= s && !(g.abierta && g.s >= a && g.s < b)) return;
+      tot[g.t] += Math.max(0, e - s);
+      acts.push({ k: g.k, t: g.t, s, e, sReal: g.s, eReal: g.e, viene: g.s < a, sigue: g.e > b, m: g.m, abierta: g.abierta && g.e <= b, abiertaReal: g.abierta });
+    });
+    const desc = calcula(log, now).descansos.filter(x => x.e > a && x.s < b);
+    return { a, b, tot, acts, descansos: desc };
   }
   // Hora de inicio corregida: «hh:mm» del día de hoy (o de ayer si aún no ha llegado). Devuelve {t} o {error}
   function corrige(log, hhmm, now) {
@@ -105,45 +163,129 @@
     return { t };
   }
   const dos = (n) => (n < 10 ? "0" : "") + n;
+  // Horas y minutos sin redondear hacia arriba (como el tacógrafo, que cuenta minutos enteros)
   function dur(ms, seg) { ms = Math.max(0, ms); const h = Math.floor(ms / H), m = Math.floor(ms % H / M), s = Math.floor(ms % M / 1000); return h + ":" + dos(m) + (seg ? ":" + dos(s) : ""); }
   function hora(t) { const d = new Date(t); return dos(d.getHours()) + ":" + dos(d.getMinutes()); }
   function dia(t) { const d = new Date(t); return d.getDate() + "/" + (d.getMonth() + 1); }
-  window.RegistroCuentas = { K, calcula, avisos, corrige, dur, lunes, KEY: "ccoo-registro" };
+  // Distancia en km entre dos puntos {la, lo} (fórmula del haversine)
+  function km(p, q) {
+    const R = 6371.0088, r = Math.PI / 180, dLa = (q.la - p.la) * r, dLo = (q.lo - p.lo) * r;
+    const x = Math.sin(dLa / 2) ** 2 + Math.cos(p.la * r) * Math.cos(q.la * r) * Math.sin(dLo / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(x)));
+  }
+  // La ruta partida en trozos: si entre dos puntos pasan más de HUECO (o hay una marca de parada), no se une con una
+  // línea (no se inventa el camino): es un hueco. Devuelve {trozos: [[p…]], huecos: [{s, e}], km}
+  const HUECO = 3 * M;
+  function trozosRuta(puntos) {
+    const trozos = [], huecos = []; let kmT = 0, t = null;
+    puntos.forEach(p => {
+      const u = t && t[t.length - 1];
+      if (!u || (p.n && p.t - u.t > M) || p.t - u.t > HUECO) { if (u) huecos.push({ s: u.t, e: p.t }); t = [p]; trozos.push(t); } // marca de trozo nuevo con más de 1 min sin datos, o más de HUECO
+      else { kmT += km(u, p); t.push(p); }
+    });
+    return { trozos, huecos, km: kmT };
+  }
+  // v264 (petición 96, Lorena): distancia y velocidad exactas con la ruta. Entre puntos, distancia sobre la esfera
+  // (haversine). No cuentan: los puntos con más de 100 m de error ni los saltos imposibles (más de 200 km/h desde el
+  // último bueno), y los huecos no suman nada. La velocidad máxima se mide en ratos de al menos 30 s (un punto suelto
+  // no la dispara). corr = correcciones a mano {d: {<día>: {km, orig}}, t: {<inicio del tramo>: {km, orig}}}.
+  const PRECISO = 100, SALTO = 200, VENTANA = 30000;
+  function distancias(puntos, dia0, corr, log, now) {
+    corr = corr || {}; const cd = corr.d || {}, ct = corr.t || {};
+    const r = trozosRuta(puntos), trozos = []; let descartados = 0;
+    r.trozos.forEach(t => {
+      let u = null, kmT = 0, ms = 0, vmax = 0, vk = 0, vms = 0;
+      t.forEach(p => {
+        if (!(p.ac <= PRECISO)) { descartados++; return; }
+        if (u) {
+          const d = km(u, p), h = (p.t - u.t) / H;
+          if (h <= 0 || d / h > SALTO) { descartados++; return; }
+          kmT += d; ms += p.t - u.t; vk += d; vms += p.t - u.t;
+          if (vms >= VENTANA) { vmax = Math.max(vmax, vk / (vms / H)); vk = 0; vms = 0; }
+        }
+        u = p;
+      });
+      const c = ct[t[0].t], mano = !!(c && isFinite(c.km));
+      trozos.push({ s: t[0].t, e: t[t.length - 1].t, km: mano ? +c.km : kmT, kmCalc: kmT, mano, ms, media: ms >= VENTANA ? kmT / (ms / H) : null, vmax: vmax || null, puntos: t.length });
+    });
+    const kmCalc = trozos.reduce((x, t) => x + t.kmCalc, 0), kmTrozos = trozos.reduce((x, t) => x + t.km, 0), ms = trozos.reduce((x, t) => x + t.ms, 0);
+    const c = dia0 != null ? cd[dia0] : null, mano = !!(c && isFinite(c.km));
+    const vmaxes = trozos.map(t => t.vmax).filter(Boolean);
+    return { trozos, huecos: log ? huecosConduciendo(r.huecos, log, now) : r.huecos, kmCalc, km: mano ? +c.km : kmTrozos, mano, manoTrozos: trozos.some(t => t.mano), ms, media: ms >= VENTANA ? kmCalc / (ms / H) : null, vmax: vmaxes.length ? vmaxes.reduce((m, z) => z > m ? z : m, 0) : null, descartados };
+  }
+  // v264 (petición 96, Lorena): dónde empieza y acaba la jornada y dónde se para o se cambia de actividad. El lugar es el
+  // punto guardado más cercano en el tiempo (hasta 5 min); si no hay, sale «sin ubicación» (no se inventa).
+  // Los huecos que importan son los que caen mientras se conducía (parado, la ruta no se apunta y no es un fallo)
+  function huecosConduciendo(huecos, log, now) {
+    const c = tramos(log, now).filter(g => g.t === "c");
+    return huecos.filter(h => c.some(g => Math.min(g.e, h.e) - Math.max(g.s, h.s) > HUECO));
+  }
+  const CERCA = 5 * M;
+  // Como el tacógrafo inteligente (Reg. 165/2014, art. 8): posición al empezar y acabar la jornada, en cargas y descargas,
+  // cada 3 h de conducción acumulada y al cruzar fronteras; y el país que apunta el conductor a mano (art. 34.7).
+  // marcas = las que apunta el conductor a mano: [{t, que: inicio|fin|frontera, pais, la, lo, ac}]
+  function lugares(log, a, b, puntos, now, marcas) {
+    const desc = calcula(log, now).descansos.filter(x => /^(diario|semanal)/.test(x.tipo));
+    const cerca = (t) => { let m = null, dm = CERCA + 1; puntos.forEach(q => { const d = Math.abs(q.t - t) - (q.s ? 1 : 0); if (d < dm) { dm = d; m = q; } }); return m; };
+    const kEn = (t) => { let k = null; log.forEach(x => { if (x.s <= t) k = x.k; }); return k; };
+    const out = log.filter(x => x.s >= a && x.s < b).map(x => {
+      const empieza = desc.find(d => d.s === x.s), acaba = desc.find(d => d.e === x.s && !d.abierta);
+      const que = acaba ? "inicio" : empieza ? "fin" : (x.k === "c" ? "sale" : "para");
+      return { t: x.s, k: x.k, que, p: cerca(x.s) };
+    });
+    // Cada 3 h de conducción acumulada (contando toda la conducción apuntada, como el tacógrafo del camión)
+    let acc = 0;
+    tramos(log, now).filter(g => g.t === "c").forEach(g => {
+      const d = g.e - g.s;
+      for (let n = Math.floor(acc / (3 * H)) + 1; n * 3 * H <= acc + d; n++) { const t = g.s + n * 3 * H - acc; if (t >= a && t < b) out.push({ t, k: "c", que: "tres", p: cerca(t) }); }
+      acc += d;
+    });
+    (marcas || []).filter(m => m && m.t >= a && m.t < b && QUE_LUGAR[m.que]).forEach(m => out.push({ t: m.t, k: kEn(m.t), que: m.que, mano: true, pais: m.pais || "", p: isFinite(m.la) && isFinite(m.lo) ? { t: m.t, la: m.la, lo: m.lo, ac: m.ac } : null }));
+    return out.sort((x, y) => x.t - y.t);
+  }
+  const lugarTxt = (x) => QUE_LUGAR[x.que] + (x.mano ? " (apuntado a mano)" : "") + (x.pais ? " · " + (PAISES[x.pais] || x.pais) : "") + (x.k && K[x.k] && !x.mano ? " · " + K[x.k].n : "");
+  // Países con su símbolo del tacógrafo (el conductor apunta dónde empieza y acaba la jornada y a qué país entra)
+  const PAISES = { E: "España", AND: "Andorra", F: "Francia", P: "Portugal", I: "Italia", D: "Alemania", B: "Bélgica", NL: "Países Bajos", L: "Luxemburgo", CH: "Suiza", A: "Austria", UK: "Reino Unido", IRL: "Irlanda", MC: "Mónaco", PL: "Polonia", CZ: "Chequia", SK: "Eslovaquia", H: "Hungría", SLO: "Eslovenia", HR: "Croacia", RO: "Rumanía", BG: "Bulgaria", DK: "Dinamarca", S: "Suecia", FIN: "Finlandia", N: "Noruega", GR: "Grecia", MA: "Marruecos" };
+  const QUE_LUGAR = { inicio: "Inicio de jornada", fin: "Fin de jornada", sale: "Sale (conducción)", para: "Parada", tres: "3 h de conducción acumulada", frontera: "Cruce de frontera" };
+  window.RegistroCuentas = { K, TIPO, NOMBRE_DESCANSO, calcula, avisos, tramo, tramos, corrige, dur, hora, lunes, inicioDia, diaSiguiente, diaAnterior, km, trozosRuta, distancias, lugares, lugarTxt, PAISES, huecosConduciendo, QUE_LUGAR, HUECO, KEY: "ccoo-registro", KEY_KM: "ccoo-registro-km" };
 
   const $ = (i) => document.getElementById(i);
   if (!$("v-registro")) return;
   // De momento solo en español: la función «traducir» aún no conoce el grupo «registro» (es del servidor, protegida).
   const T = (x, o) => o ? String(x).replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m)) : x;
-  const KEY = "ccoo-registro", MAX = 3000;
-  let st = { v: 1, log: [], deshacer: null, copia: null };
+  const KEY = "ccoo-registro", MAX = 50000; // v264: antes 3000 (se quitaban las más viejas sin avisar); 50000 son muchos años
+  let st = { v: 1, log: [], deshacer: null, copia: null, seq: 0 };
+  const copia = (k, texto) => { if (window.RegistroCopia) window.RegistroCopia.guarda(k, texto); }; // v264: segunda copia (registro-copia.js)
   let pide = null; // pregunta abierta en la página: {que: "uno", i} | {que: "todo"}
   let fallo = "";
-  try {
-    const g = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (g && Array.isArray(g.log)) {
-      st.log = g.log.filter(x => x && K[x.k] && isFinite(x.s)).sort((a, b) => a.s - b.s);
-      st.deshacer = g.deshacer && Array.isArray(g.deshacer.log) ? g.deshacer : null;
-      st.copia = g.copia && Array.isArray(g.copia.log) ? g.copia : null;
-    }
-  } catch (e) { /* sin datos o dañados: se empieza vacío, pero no se escribe encima hasta el primer cambio */ }
+  // seq: cuántas veces se ha guardado (la segunda copia lo usa para saber cuál de las dos está más al día)
+  const desde = (g) => (g && Array.isArray(g.log) ? { v: 1, log: g.log.filter(x => x && K[x.k] && isFinite(x.s)).sort((a, b) => a.s - b.s), deshacer: g.deshacer && Array.isArray(g.deshacer.log) ? g.deshacer : null, copia: g.copia && Array.isArray(g.copia.log) ? g.copia : null, seq: +g.seq || 0 } : null);
+  try { const g = desde(JSON.parse(localStorage.getItem(KEY) || "null")); if (g) st = g; } catch (e) { /* sin datos o dañados: se empieza vacío, pero no se escribe encima hasta el primer cambio (la segunda copia lo recupera al abrir) */ }
   function guarda() {
     if (st.log.length > MAX) st.log = st.log.slice(-MAX);
-    try { localStorage.setItem(KEY, JSON.stringify(st)); fallo = ""; }
-    catch (e) { fallo = "No se ha podido guardar en el móvil (¿memoria llena?). Apunta también a mano."; }
+    st.seq = (st.seq || 0) + 1;
+    const texto = JSON.stringify(st);
+    try { localStorage.setItem(KEY, texto); fallo = ""; }
+    catch (e) { fallo = "No se ha podido guardar en el móvil (¿memoria llena?). Queda en la segunda copia; guarda también una copia en un archivo."; }
+    copia(KEY, texto); // en el mismo momento, aparte
+    if (window.RegistroCopia) window.RegistroCopia.estado();
   }
   // Todo cambio deja «Deshacer» con lo de antes
   function cambia(que, fn) {
-    const antes = st.log.map(x => ({ k: x.k, s: x.s }));
+    const antes = st.log.map(x => ({ ...x }));
     fn();
     st.deshacer = { log: antes, que };
     pide = null;
     guarda(); todo();
   }
+  // v264: tras deshacer, borrar o recuperar, la ruta se pone de acuerdo con la última actividad
+  const sincroniza = () => { if (window.RegistroRuta && window.RegistroRuta.sincroniza) window.RegistroRuta.sincroniza(); };
   function empieza(k) {
     const u = st.log[st.log.length - 1];
     if (u && u.k === k) return;
     cambia("empezar " + K[k].n, () => st.log.push({ k, s: Date.now() }));
     $("rg-fix").hidden = true;
+    if (window.RegistroRuta) window.RegistroRuta.actividad(k); // v264: la ruta empieza sola con Conducción y para con lo demás
   }
 
   const ico = (n) => `<svg class="icono" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -154,7 +296,7 @@
   function reloj() {
     const now = Date.now(), u = st.log[st.log.length - 1];
     if (u) {
-      $("rg-que").textContent = T(K[u.k].n);
+      $("rg-que").innerHTML = ico(K[u.k].ic) + `<span>${esc(T(K[u.k].n))}</span>`;
       $("rg-desde").textContent = T("desde las {h} ({d})", { h: hora(u.s), d: dia(u.s) });
       $("rg-tiempo").textContent = dur(now - u.s, true);
     } else {
@@ -167,19 +309,51 @@
     const a = avisos(st.log, now);
     if (fallo) a.unshift({ n: "er", x: fallo });
     $("rg-avisos").innerHTML = a.map(x => `<p class="rg-al rg-${x.n}">${ico(x.n === "ok" ? "check" : "alerta")}<span>${esc(T(x.x))}</span></p>`).join("");
-    const c = calcula(st.log, now), tope = c.ampliadas >= 2 ? "9:00" : (c.jd > 9 * H ? "10:00" : "9:00");
-    const fila = (n, v, m) => `<div><span>${esc(T(n))}</span><b>${esc(dur(v))}${m ? ` <small>/ ${esc(m)}</small>` : ""}</b></div>`;
-    $("rg-cifras").innerHTML = fila("Conducción seguida", c.cont, "4:30") + fila("Conducción de la jornada", c.jd, tope)
-      + fila("Trabajo de la jornada", c.jw) + fila("Conducción esta semana", c.wk, "56:00")
-      + fila("Esta semana y la anterior", c.dos, "90:00")
-      + `<div><span>${esc(T("Jornadas de 10 h esta semana"))}</span><b>${c.ampliadas} <small>/ 2</small></b></div>`;
+    $("rg-cifras").innerHTML = cifras(calcula(st.log, now), now);
+  }
+  // v264 (petición n.º 96: «como suelen ser los tacógrafos»): los tiempos en tres grupos, como la pantalla del aparato.
+  // Cada fila: lo que llevas, el máximo y lo que queda (en rojo si te pasas). Lo dudoso sale marcado.
+  const cuando = (t, now) => (inicioDia(t) === inicioDia(now) ? T("hoy") : inicioDia(t) === diaSiguiente(now) ? T("mañana") : dia(t)) + " " + T("a las") + " " + hora(t);
+  function cifras(c, now) {
+    const fila = (n, v, max, extra, mal) => `<div class="rg-cf${mal ? " rg-mal" : ""}"><span>${esc(T(n))}</span><b>${esc(v)}${max ? ` <small>/ ${esc(max)}</small>` : ""}</b>${extra ? `<small class="rg-cf-x">${esc(extra)}</small>` : ""}</div>`;
+    const queda = (q, v, max) => v > max ? T("te pasas {x}", { x: dur(v - max) }) : T("quedan {x}", { x: dur(Math.ceil(q / M) * M) }); // lo usado se redondea hacia abajo y lo que queda hacia arriba: siempre suman el límite
+    const tope = c.tope / H + ":00";
+    let h = `<section class="rg-grupo"><h3>${ico("volante")}${esc(T("Conducción"))}</h3><div class="rg-filas">`
+      + fila("Seguida, desde la última pausa", dur(c.cont), "4:30", queda(c.quedaSeguida, c.cont, 4.5 * H) + (c.parte15 ? " · " + T("ya hiciste 15 min de pausa: falta la de 30") : ""), c.cont > 4.5 * H)
+      + fila("En la jornada", dur(c.jd), tope, queda(c.quedaDia, c.jd, c.tope) + (c.ampliadas < 2 && c.jd <= 9 * H ? " · " + T("hasta 10 h si te quedan jornadas de 10 h") : ""), c.jd > c.tope)
+      + fila("Esta semana (desde el lunes)", dur(c.wk), "56:00", queda(Math.max(0, 56 * H - c.wk), c.wk, 56 * H), c.wk > 56 * H)
+      + fila("Esta semana y la anterior", dur(c.dos), "90:00", queda(Math.max(0, 90 * H - c.dos), c.dos, 90 * H), c.dos > 90 * H)
+      + fila("Jornadas de 10 h esta semana", String(c.ampliadas), "2", c.ampliadas >= 2 ? T("ya no quedan: hoy, 9 h como mucho") : T("quedan {n}", { n: 2 - c.ampliadas }), c.ampliadas > 2)
+      + `</div></section>`;
+    const dd = c.diario;
+    h += `<section class="rg-grupo rg-gr"><h3>${ico("cama")}${esc(T("Descansos"))}</h3><div class="rg-filas">`;
+    if (c.enDescanso) {
+      const u = st.log[st.log.length - 1], d = now - u.s;
+      const ya = d >= 45 * H ? "ya vale como descanso semanal normal" : d >= 24 * H ? "ya vale como descanso semanal reducido (24 h)" : d >= 11 * H ? "ya vale como descanso diario normal (11 h)"
+        : d >= 9 * H ? "ya vale como descanso diario reducido (9 h)" : d >= 45 * M ? "ya vale como pausa (45 min)" : "aún no llega a pausa (45 min)";
+      h += fila("Descansando desde las " + hora(u.s), dur(d), "", T(ya));
+    } else {
+      h += fila("Desde el último descanso diario", dur(now - c.jIni), "", dd.seguro ? T("desde {c}", { c: cuando(c.jIni, now) }) : T("dato dudoso: no hay ningún descanso diario apuntado antes; se cuenta desde el primer apunte"), !dd.seguro ? false : now - c.jIni > 15 * H)
+        + fila("Empieza el descanso diario", T("antes de {c}", { c: cuando(dd.normalAntes, now) }), "", T("para hacer 11 h") + (dd.reducidoAntes ? " · " + T("o antes de {c} si es reducido de 9 h", { c: cuando(dd.reducidoAntes, now) }) : " · " + T("ya has hecho 3 reducidos: tiene que ser de 11 h")), now > (dd.reducidoAntes || dd.normalAntes));
+    }
+    h += fila("Descansos diarios reducidos", String(c.reducidos), "3", T("desde el último descanso semanal"), c.reducidos > 3);
+    if (c.semanal) {
+      const s = c.semanal, d = s.e - s.s;
+      h += fila(s.abierta ? "Descanso semanal (ahora)" : "Último descanso semanal", dur(d), "", (s.reducido ? T("reducido (menos de 45 h)") + " · " : "") + T("del {a} al {b}", { a: dia(s.s) + " " + hora(s.s), b: s.abierta ? T("ahora") : dia(s.e) + " " + hora(s.e) }));
+      if (c.semanalProx) h += fila("Empieza el descanso semanal", T("antes de {c}", { c: cuando(c.semanalProx.antes, now) }), "", T("seis periodos de 24 h desde el final del último"), now > c.semanalProx.antes);
+    } else h += fila("Descanso semanal", T("sin datos"), "", T("aún no hay ningún descanso de 24 h o más apuntado"));
+    h += `</div></section><section class="rg-grupo rg-go"><h3>${ico("martillos")}${esc(T("Jornada"))}</h3><div class="rg-filas">`
+      + fila("Trabajo (conducción y otros trabajos)", dur(c.jw), "", "")
+      + fila("Disponibilidad", dur(c.jdisp), "", "")
+      + `</div></section>`;
+    return h;
   }
   function lista() {
     const now = Date.now(), g = tramos(st.log, now), n = st.log.length;
     let h = "";
     for (let i = n - 1; i >= Math.max(0, n - 40); i--) {
       const x = g[i], ultimo = i === n - 1;
-      h += `<li class="rg-fila"><span class="rg-fq">${ico(K[x.k].ic)}<span><b>${esc(T(K[x.k].n))}</b><small>${esc(dia(x.s))} · ${esc(hora(x.s))} → ${esc(ultimo ? T("ahora") : hora(x.e))}</small></span></span><span class="rg-fd">${esc(dur(x.e - x.s))}<button type="button" class="rg-x" data-borra="${i}" aria-label="${esc(T("Borrar este registro"))}">${ico("borrar")}</button></span>`;
+      h += `<li class="rg-fila"><span class="rg-fq">${ico(K[x.k].ic)}<span><b>${esc(T(K[x.k].n))}</b><small>${esc(dia(x.s))} · ${esc(hora(x.s))} → ${esc(ultimo ? T("ahora") : hora(x.e))}${x.m ? ` · <span class="rg-dudoso">${esc(T("hora corregida a mano"))}</span>` : ""}</small></span></span><span class="rg-fd">${esc(dur(x.e - x.s))}<button type="button" class="rg-x" data-borra="${i}" aria-label="${esc(T("Borrar este registro"))}">${ico("borrar")}</button></span>`;
       if (pide && pide.que === "uno" && pide.i === i) {
         h += `<div class="rg-pregunta" role="alert"><p>${esc(T(i > 0 ? "¿Borrar este registro? Su tiempo pasa a la actividad de antes. Podrás deshacerlo." : "¿Borrar este registro? Podrás deshacerlo."))}</p><div class="rg-acc"><button type="button" class="btn rg-si" data-si-borra="${i}">${esc(T("Sí, borrar"))}</button><button type="button" class="btn sec" data-no>${esc(T("No"))}</button></div></div>`;
       }
@@ -193,32 +367,33 @@
     $("rg-borra-todo").hidden = !st.log.length;
     $("rg-fix-btn").disabled = !st.log.length;
     $("rg-copiar").disabled = !st.log.length;
+    $("rg-pdf").disabled = !st.log.length; $("rg-pdf-mandar").disabled = !st.log.length;
     $("rg-pide-todo").hidden = !(pide && pide.que === "todo");
   }
-  function todo() { botones(); reloj(); lista(); }
+  function todo() { botones(); reloj(); lista(); porDias(); }
 
   $("rg-botones").addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) empieza(b.dataset.k); });
   $("rg-lista").addEventListener("click", (e) => {
     const b = e.target.closest("[data-borra]"), si = e.target.closest("[data-si-borra]");
     if (si) {
       const i = +si.dataset.siBorra;
-      cambia("borrar un registro", () => { st.copia = { log: st.log.map(x => ({ ...x })), cuando: Date.now() }; st.log.splice(i, 1); });
+      cambia("borrar un registro", () => { st.copia = { log: st.log.map(x => ({ ...x })), cuando: Date.now() }; st.log.splice(i, 1); }); sincroniza();
     } else if (b) { pide = { que: "uno", i: +b.dataset.borra }; lista(); }
     else if (e.target.closest("[data-no]")) { pide = null; lista(); }
   });
   $("rg-deshacer").addEventListener("click", () => {
     if (!st.deshacer) return;
     st.log = st.deshacer.log; st.deshacer = null; pide = null;
-    guarda(); todo();
+    guarda(); todo(); sincroniza();
   });
   $("rg-borra-todo").addEventListener("click", () => { pide = { que: "todo" }; lista(); $("rg-pide-todo").scrollIntoView({ block: "nearest" }); });
   $("rg-no-todo").addEventListener("click", () => { pide = null; lista(); });
   $("rg-si-todo").addEventListener("click", () => {
-    cambia("borrar todo", () => { st.copia = { log: st.log.map(x => ({ ...x })), cuando: Date.now() }; st.log = []; });
+    cambia("borrar todo", () => { st.copia = { log: st.log.map(x => ({ ...x })), cuando: Date.now() }; st.log = []; }); sincroniza();
   });
   $("rg-recupera").addEventListener("click", () => {
     if (!st.copia) return;
-    cambia("recuperar lo borrado", () => { st.log = st.copia.log.map(x => ({ ...x })); });
+    cambia("recuperar lo borrado", () => { st.log = st.copia.log.map(x => ({ ...x })); }); sincroniza();
   });
   // Corregir la hora de inicio de la actividad de ahora (en la página, sin prompt)
   const abreFix = () => {
@@ -238,7 +413,7 @@
     e.preventDefault();
     const r = corrige(st.log, $("rg-fix-h").value, Date.now());
     if (r.error) { $("rg-fix-msg").textContent = T(r.error); return; }
-    cambia("corregir la hora", () => { st.log[st.log.length - 1].s = r.t; });
+    cambia("corregir la hora", () => { const u = st.log[st.log.length - 1]; u.s = r.t; u.m = 1; });
     $("rg-fix").hidden = true;
   });
   // Copiar el resumen; si el móvil no deja, se enseña el texto para copiarlo a mano
@@ -252,12 +427,259 @@
     try { navigator.clipboard.writeText(t).then(() => { caja.hidden = true; msg.textContent = T("Copiado. Ya puedes pegarlo en un mensaje."); }, aMano); }
     catch (e) { aMano(); }
   });
+  // ---------- Día a día (v264, petición n.º 96: «registrar por días en un sitio y ver lo que has hecho») ----------
+  // Un día de 00:00 a 24:00, como la impresión diaria del tacógrafo: barra de 24 h, totales, descansos, actividades y ruta.
+  const fechaLarga = (t) => { const s = new Date(t).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); return s.charAt(0).toUpperCase() + s.slice(1); };
+  const ALTO = { c: 100, o: 75, d: 50, r: 25 }; // en la barra, como en el tacógrafo: conducción la más alta, descanso la más baja
+  // Marcas de lo dudoso o recortado de cada actividad (la pantalla y el PDF dicen lo mismo)
+  function marcas(x) {
+    const m = [];
+    if (x.viene) m.push(T("empezó el {d} a las {h}", { d: dia(x.sReal), h: hora(x.sReal) }));
+    if (x.sigue) m.push(x.abiertaReal ? T("sigue ahora") : T("sigue hasta el {d} a las {h}", { d: dia(x.eReal), h: hora(x.eReal) }));
+    if (x.m) m.push(T("hora corregida a mano"));
+    return m;
+  }
+  function diaHTML(d, now) {
+    const largo = d.b - d.a;
+    if (!d.acts.length) return `<p class="zc-pista">${esc(T("Nada apuntado este día."))}</p>`;
+    const barra = d.acts.map(x => `<span class="rg-bs rg-${x.t}" style="left:${((x.s - d.a) / largo * 100).toFixed(3)}%;width:${Math.max(0.3, (x.e - x.s) / largo * 100).toFixed(3)}%;height:${ALTO[x.t]}%"></span>`).join("");
+    const resumen = ["c", "o", "d", "r"].map(t => `${T(TIPO[t])} ${dur(d.tot[t])}`).join(", ");
+    let h = `<div class="rg-barra" role="img" aria-label="${esc(T("Barra del día: {r}", { r: resumen }))}">${barra}</div><div class="rg-escala" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>`;
+    h += `<div class="rg-tot">${["c", "o", "d", "r"].map(t => `<div class="rg-tot-${t}">${ico({ c: "volante", o: "martillos", d: "dispon", r: "cama" }[t])}<span>${esc(T(TIPO[t]))}</span><b>${esc(dur(d.tot[t]))}</b></div>`).join("")}</div>`;
+    const ds = d.descansos.filter(x => !x.tipo.startsWith("pausa15"));
+    if (ds.length) h += `<h3 class="rg-h3">${esc(T("Descansos y pausas"))}</h3><ul class="rg-dlista">${ds.map(x => `<li><b>${esc(T(NOMBRE_DESCANSO[x.tipo]))}</b><span>${esc(dia(x.s) + " " + hora(x.s))} → ${esc(x.abierta ? T("ahora") : dia(x.e) + " " + hora(x.e))} · ${esc(dur(x.e - x.s))}${x.abierta ? " · " + esc(T("en curso")) : ""}</span></li>`).join("")}</ul>`;
+    h += `<h3 class="rg-h3">${esc(T("Actividades"))}</h3><ul class="rg-dlista">${d.acts.map(x => { const m = marcas(x);
+      return `<li class="rg-da rg-${x.t}">${ico(K[x.k].ic)}<span><b>${esc(T(K[x.k].n))}</b> ${esc(hora(x.s))} → ${esc(x.abierta && !x.sigue ? T("ahora") : (x.e === d.b ? "24:00" : hora(x.e)))} · <b>${esc(dur(x.e - x.s))}</b>${m.length ? `<small class="${x.m ? "rg-dudoso" : ""}">${esc(m.join(" · "))}</small>` : ""}</span></li>`; }).join("")}</ul>`;
+    return h + `<div id="rg-dia-ruta" class="rg-dia-ruta"></div>`;
+  }
+  let diaVer = null; // inicio del día que se mira (null = hoy)
+  function porDias() {
+    const now = Date.now(), hoy = inicioDia(now), a = diaVer == null ? hoy : diaVer, b = diaSiguiente(a);
+    const primero = st.log.length ? inicioDia(st.log[0].s) : hoy;
+    $("rg-dfecha").textContent = fechaLarga(a);
+    $("rg-dant").disabled = a <= primero; $("rg-dsig").disabled = a >= hoy; $("rg-dhoy").hidden = a === hoy;
+    $("rg-dia").innerHTML = diaHTML(tramo(st.log, a, b, now), now);
+    rutaDia(a, b);
+  }
+  // La ruta de ese día (la guarda ruta.js en el móvil). Se pinta cuando llega, si aún se mira el mismo día.
+  // v264: distancia y velocidad (calculadas, o corregidas a mano guardando la calculada) y los lugares de cada cambio.
+  const leeKm = () => { try { const g = JSON.parse(localStorage.getItem("ccoo-registro-km") || "null"); return g && g.v === 1 ? g : { v: 1, d: {}, t: {} }; } catch (_) { return { v: 1, d: {}, t: {} }; } };
+  const guardaKm = (g) => { const t = JSON.stringify(g); copia("ccoo-registro-km", t); try { localStorage.setItem("ccoo-registro-km", t); return true; } catch (_) { return false; } };
+  const fkm = (x) => x.toFixed(1).replace(".", ",");
+  const fvel = (v) => v == null ? "–" : Math.round(v) + " km/h";
+  const marcaKm = (x) => x.mano ? T("modificado a mano (calculado: {km} km)", { km: fkm(x.kmCalc) }) : T("calculado");
+  let diaRuta = null;
+  function rutaDia(a, b) {
+    const caja = $("rg-dia-ruta"), R = window.RegistroRuta;
+    if (!caja || !R) return;
+    diaRuta = { a, b };
+    R.puntos(a, b).then(p => {
+      if ($("rg-dia-ruta") !== caja) return;
+      const abierto = !!caja.querySelector(".rg-tramos[open]"); // que un punto nuevo del GPS no cierre la lista de tramos
+      const now = Date.now(), lu = lugares(st.log, a, b, p, now, R.marcas ? R.marcas() : []);
+      let h = "";
+      if (!p.length) h = ""; // sin ruta no se dice nada: la ruta es un extra (Lorena)
+      else {
+        const r = distancias(p, a, leeKm(), st.log, now);
+        h = `<h3 class="rg-h3">${ico("mapa")}${esc(T("Ruta"))}</h3>`
+          + `<p><b>${esc(T("Distancia: {km} km", { km: fkm(r.km) }))}</b> <span class="${r.mano ? "rg-dudoso" : "rg-calc"}">${esc(marcaKm(r))}</span>${r.huecos.length ? ` · <span class="rg-dudoso">${esc(huecosTxt(r.huecos.length))}</span>` : ""}</p>`
+          + `<p>${esc(T("Velocidad media: {m} · máxima: {x}", { m: fvel(r.media), x: fvel(r.vmax) }))} <span class="rg-calc">${esc(T("calculado"))}</span></p>`
+          + (r.descartados ? `<p class="zc-pista">${esc(T("{n} puntos imprecisos o con saltos no se han contado.", { n: r.descartados }))}</p>` : "")
+          + `<div class="rg-km-bot"><button type="button" class="btn zc-btn" data-km="d" data-km-id="${a}" data-km-val="${fkm(r.km)}">${esc(T("Corregir la distancia del día"))}</button>${r.mano ? `<button type="button" class="btn zc-btn" data-km-quita="d" data-km-id="${a}">${esc(T("Volver al calculado"))}</button>` : ""}</div>`
+          + `<details class="rg-tramos"${abierto ? " open" : ""}><summary>${esc(T("Tramos con ubicación ({n})", { n: r.trozos.filter(t => t.puntos > 1 || t.mano).length }))}</summary><ul class="rg-dlista">${r.trozos.filter(t => t.puntos > 1 || t.mano).map(t => `<li><b>${esc(hora(t.s))} – ${esc(hora(t.e))} · ${esc(fkm(t.km))} km</b><span>${esc(T("media {m} · máxima {x}", { m: fvel(t.media), x: fvel(t.vmax) }))} · <span class="${t.mano ? "rg-dudoso" : "rg-calc"}">${esc(marcaKm(t))}</span></span><span class="rg-km-bot"><button type="button" class="btn zc-btn" data-km="t" data-km-id="${t.s}" data-km-val="${fkm(t.km)}">${esc(T("Corregir"))}</button>${t.mano ? `<button type="button" class="btn zc-btn" data-km-quita="t" data-km-id="${t.s}">${esc(T("Volver al calculado"))}</button>` : ""}</span></li>`).join("")}</ul></details>`
+          + `<form class="rg-km-form" id="rg-km-form" hidden><label for="rg-km-in" id="rg-km-lab"></label><input id="rg-km-in" inputmode="decimal" autocomplete="off"><button type="submit" class="btn zc-btn">${esc(T("Guardar"))}</button><button type="button" class="btn zc-btn" id="rg-km-no">${esc(T("Cancelar"))}</button><p class="zc-error" id="rg-km-msg" role="alert"></p></form>`;
+      }
+      if (lu.length) h += `<h3 class="rg-h3">${esc(T("Lugares"))}</h3><ul class="rg-dlista rg-lugares">${lu.map(x => `<li class="rg-l-${x.que}"><b>${esc(hora(x.t))} · ${esc(T(lugarTxt(x)))}</b><span>${x.p ? esc(coord(x.p)) + (x.p.ac > 50 ? ` · <span class="rg-dudoso">${esc(T("ubicación imprecisa"))}</span>` : "") : `<span class="rg-dudoso">${esc(T("sin ubicación"))}</span>`}</span></li>`).join("")}</ul>`;
+      if (p.length) h += `<button type="button" class="btn zc-btn" data-mapa-dia="${a}">${ico("mapa")}<span>${esc(T("Ver la ruta de este día en el mapa"))}</span></button>`;
+      caja.innerHTML = h;
+    }, () => { caja.innerHTML = `<p class="zc-error">${esc(T("No se ha podido leer la ruta guardada."))}</p>`; });
+  }
+  // Corregir la distancia a mano (p. ej. con el cuentakilómetros): se guarda la calculada al lado y se puede volver a ella
+  let kmEdita = null;
+  $("rg-dia").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-km]"), q = e.target.closest("[data-km-quita]");
+    if (b) {
+      const f = $("rg-km-form"); if (!f) return;
+      kmEdita = { que: b.dataset.km, id: b.dataset.kmId };
+      $("rg-km-lab").textContent = b.dataset.km === "d" ? T("Kilómetros de todo el día") : T("Kilómetros de este tramo");
+      $("rg-km-in").value = b.dataset.kmVal; $("rg-km-msg").textContent = ""; f.hidden = false; $("rg-km-in").focus();
+    } else if (q) {
+      const g = leeKm(); delete (g[q.dataset.kmQuita] || {})[q.dataset.kmId];
+      if (!guardaKm(g)) return;
+      if (diaRuta) rutaDia(diaRuta.a, diaRuta.b);
+    } else if (e.target.id === "rg-km-no") { $("rg-km-form").hidden = true; kmEdita = null; }
+  });
+  $("rg-dia").addEventListener("submit", (e) => {
+    if (e.target.id !== "rg-km-form") return;
+    e.preventDefault();
+    const v = +String($("rg-km-in").value).trim().replace(",", ".");
+    if (!kmEdita || !isFinite(v) || v < 0 || v > 3000 || $("rg-km-in").value.trim() === "") { $("rg-km-msg").textContent = T("Escribe los kilómetros con números, por ejemplo 245,5."); return; }
+    guardaCorreccion(kmEdita, v);
+  });
+  function guardaCorreccion(ed, v) {
+    const R = window.RegistroRuta; if (!R || !diaRuta) return;
+    R.puntos(diaRuta.a, diaRuta.b).then(p => {
+      const g = leeKm(), r = distancias(p, diaRuta.a, {}), orig = ed.que === "d" ? r.kmCalc : (r.trozos.find(t => String(t.s) === ed.id) || {}).kmCalc;
+      g[ed.que] = g[ed.que] || {}; g[ed.que][ed.id] = { km: Math.round(v * 10) / 10, orig: orig == null ? null : Math.round(orig * 1000) / 1000, cuando: Date.now() };
+      if (!guardaKm(g)) { $("rg-km-msg").textContent = T("No se ha podido guardar en este móvil."); return; }
+      kmEdita = null; rutaDia(diaRuta.a, diaRuta.b);
+    });
+  }
+  const huecosTxt = (n) => n === 1 ? T("1 hueco sin datos") : T("{n} huecos sin datos", { n });
+  const coord = (p) => p.la.toFixed(4).replace(".", ",") + " / " + p.lo.toFixed(4).replace(".", ",");
+  $("rg-dant").addEventListener("click", () => { diaVer = diaAnterior(diaVer == null ? Date.now() : diaVer); porDias(); });
+  $("rg-dsig").addEventListener("click", () => { const s = diaSiguiente(diaVer == null ? Date.now() : diaVer); diaVer = s >= inicioDia(Date.now()) ? null : s; porDias(); });
+  $("rg-dhoy").addEventListener("click", () => { diaVer = null; porDias(); });
+  $("rg-dia").addEventListener("click", (e) => { const b = e.target.closest("[data-mapa-dia]"); if (b && window.RegistroRuta) window.RegistroRuta.abreMapa(+b.dataset.mapaDia); });
+
+  // ---------- PDF (v263; v264: elegir qué días u horas, día a día como la impresión del tacógrafo, y la ruta) ----------
+  // Hecho con pdfSencillo (config.js), como los de Mis descansos y Mis incentivos. No guarda ni cambia nada.
+  let LOGO = null;
+  if (typeof logoParaPDF === "function") logoParaPDF().then(l => { LOGO = l; });
+  const ROJO = [0.671, 0.063, 0.071], VERDE = [0.106, 0.498, 0.231], NARANJA = [0.78, 0.42, 0], AZUL = [0.118, 0.31, 0.612],
+    GRIS = [0.42, 0.42, 0.42], MORADO = [0.42, 0.29, 0.6], ASFALTO = [0.082, 0.098, 0.118], CLARO = [0.94, 0.94, 0.95], RAYA = [0.85, 0.85, 0.87];
+  const COLOR = { c: AZUL, o: NARANJA, d: MORADO, r: VERDE };
+  const fecha = (t, op) => new Date(t).toLocaleDateString("es-ES", op);
+  const LARGA = { day: "numeric", month: "long", year: "numeric" };
+  // Qué sacar: [a, b] según lo elegido. Devuelve {a, b} o {error}
+  function rangoPDF(que, now) {
+    const hoy = inicioDia(now), l = lunes(now);
+    if (que === "hoy") return { a: hoy, b: now };
+    if (que === "ayer") return { a: diaAnterior(now), b: hoy };
+    if (que === "semana") return { a: l, b: now };
+    if (que === "semana-ant") return { a: semanaAntes(l), b: l };
+    if (que === "7") { let a = hoy; for (let i = 0; i < 6; i++) a = diaAnterior(a); return { a, b: now }; }
+    if (que === "todo") return { a: st.log.length ? inicioDia(st.log[0].s) : hoy, b: now };
+    const a = new Date($("rg-pdf-a").value).getTime(), b = new Date($("rg-pdf-b").value).getTime();
+    if (!isFinite(a) || !isFinite(b)) return { error: "Pon el día y la hora de inicio y de fin." };
+    if (b <= a) return { error: "La hora de fin tiene que ser después de la de inicio." };
+    return { a, b: Math.min(b, now) };
+  }
+  // La ruta dibujada (sin mapa de fondo: no se manda nada fuera), dentro de un recuadro de ancho «w» y alto «h» puntos
+  function dibujoRuta(p, w, h) {
+    const r = trozosRuta(p), cos = Math.cos(p.reduce((s, q) => s + q.la, 0) / p.length * Math.PI / 180);
+    const xs = p.map(q => q.lo * cos), ys = p.map(q => q.la), mn = v => v.reduce((m, z) => z < m ? z : m, Infinity), mx = v => v.reduce((m, z) => z > m ? z : m, -Infinity), x0 = mn(xs), x1 = mx(xs), y0 = mn(ys), y1 = mx(ys);
+    const esc_ = Math.min((w - 20) / Math.max(1e-6, x1 - x0), (h - 20) / Math.max(1e-6, y1 - y0)), dx = (w - (x1 - x0) * esc_) / 2, dy = (h - (y1 - y0) * esc_) / 2;
+    const xy = (q) => [dx + (q.lo * cos - x0) * esc_, dy + (q.la - y0) * esc_];
+    return { trozos: r.trozos.map(t => t.map(xy)), marcas: [{ p: xy(p[0]), color: VERDE }, { p: xy(p[p.length - 1]), color: ROJO }] };
+  }
+  function hazPDF(now, a, b, puntos) {
+    const L = [], X = LOGO ? 70 : 0, conAhora = b >= now - M;
+    const B = (t) => L.push({ banda: t, color: ASFALTO, tam: 12 }, ["", 4]);
+    L.push({ banda: T("Registro del conductor · Sección Sindical CCOO Calsina Carré"), color: ROJO, tam: 13, x: X }, ["", 4]);
+    L.push([T("Registro del conductor"), 22, true, X, ROJO]);
+    L.push([T("Hecho el {f} a las {h}", { f: fecha(now, LARGA), h: hora(now) }), 9, false, X, GRIS]);
+    L.push([T("Del {a} a las {ha} al {b} a las {hb}. Apuntado a mano en este móvil.", { a: fecha(a, LARGA), ha: hora(a), b: fecha(b, LARGA), hb: hora(b) }), 9, true, X, ASFALTO], ["", 8]);
+    const par = (x, y) => L.push({ fila: [
+      { t: T(x[0]), x: 8, tam: 9, color: GRIS }, { t: x[1], x: 250, a: "r", tam: 12, neg: true, color: x[2] },
+      y && { t: T(y[0]), x: 272, tam: 9, color: GRIS }, y && { t: y[1], x: 507, a: "r", tam: 12, neg: true, color: y[2] },
+    ], alto: 24, fondo: CLARO }, ["", 3]);
+    if (conAhora) {
+      const c = calcula(st.log, now), col = (v, max) => v > max ? ROJO : AZUL;
+      B(T("Situación ahora"));
+      par(["Conducción seguida", dur(c.cont) + " / 4:30", col(c.cont, 4.5 * H)], ["Conducción de la jornada", dur(c.jd) + " / " + c.tope / H + ":00", col(c.jd, c.tope)]);
+      par(["Conducción esta semana", dur(c.wk) + " / 56:00", col(c.wk, 56 * H)], ["Esta semana y la anterior", dur(c.dos) + " / 90:00", col(c.dos, 90 * H)]);
+      par(["Trabajo de la jornada", dur(c.jw), ASFALTO], ["Jornadas de 10 h esta semana", c.ampliadas + " / 2", c.ampliadas > 2 ? ROJO : AZUL]);
+      par(["Disponibilidad de la jornada", dur(c.jdisp), ASFALTO], ["Descansos diarios reducidos", c.reducidos + " / 3", c.reducidos > 3 ? ROJO : AZUL]);
+      L.push(["", 4]);
+      if (!c.enDescanso) {
+        L.push([T("Descanso diario: empezarlo antes del {d} a las {h} (11 h)", { d: dia(c.diario.normalAntes), h: hora(c.diario.normalAntes) }) + (c.diario.reducidoAntes ? T(", o antes del {d} a las {h} si es reducido (9 h)", { d: dia(c.diario.reducidoAntes), h: hora(c.diario.reducidoAntes) }) : "") + ".", 10, true, 0, AZUL]);
+        if (!c.diario.seguro) L.push([T("Dato dudoso: no hay ningún descanso diario apuntado antes; la jornada se cuenta desde el primer apunte."), 9, false, 0, NARANJA]);
+      }
+      L.push([c.semanalProx ? T("Descanso semanal: empezarlo antes del {d} a las {h} (seis periodos de 24 h desde el final del último).", { d: dia(c.semanalProx.antes), h: hora(c.semanalProx.antes) })
+        : c.semanal ? T("Descanso semanal: en curso desde el {d} a las {h}.", { d: dia(c.semanal.s), h: hora(c.semanal.s) }) : T("Descanso semanal: sin datos (no hay ningún descanso de 24 h o más apuntado)."), 10, true, 0, AZUL], ["", 4]);
+      avisos(st.log, now).forEach(x => L.push(["- " + T(x.x), 10, x.n !== "ok", 6, x.n === "er" ? ROJO : x.n === "wa" ? NARANJA : VERDE]));
+      L.push(["", 8]);
+    }
+    // Totales de todo lo elegido
+    const tt = tramo(st.log, a, b, now);
+    B(T("Totales de lo elegido"));
+    par([TIPO.c, dur(tt.tot.c), AZUL], [TIPO.o, dur(tt.tot.o), NARANJA]);
+    par([TIPO.d, dur(tt.tot.d), MORADO], [TIPO.r, dur(tt.tot.r), VERDE]);
+    const corr = leeKm();
+    if (puntos.length) {
+      let kmT = 0, mano = false; for (let d0 = inicioDia(a); d0 < b; d0 = diaSiguiente(d0)) { const pd = puntos.filter(q => q.t >= Math.max(a, d0) && q.t < Math.min(b, diaSiguiente(d0))), entero = a <= d0 && b >= diaSiguiente(d0); if (pd.length) { const r = distancias(pd, entero ? d0 : null, entero ? corr : {}); kmT += r.km; mano = mano || r.mano || r.manoTrozos; } }
+      const r = distancias(puntos, null, {}, st.log, now);
+      L.push([T("Ruta: {km} km ({m}), {n} puntos{h}. Velocidad media {v}, máxima {x} (calculado).", { km: fkm(kmT), m: mano ? T("con distancias modificadas a mano") : T("calculado"), n: puntos.length, h: r.huecos.length ? ", " + huecosTxt(r.huecos.length) : "", v: fvel(r.media), x: fvel(r.vmax) }), 10, true, 0, ASFALTO]);
+    }
+    L.push(["", 8]);
+    // Día a día
+    B(T("Día a día"));
+    L.push([T("Barra de 24 h como la del tacógrafo: azul alto = conducción · naranja = otros trabajos (carga, descarga) · morado = disponibilidad · verde bajo = pausa o descanso."), 8, false, 0, GRIS], ["", 4]);
+    for (let d0 = inicioDia(a); d0 < b; d0 = diaSiguiente(d0)) {
+      const d1 = diaSiguiente(d0), d = tramo(st.log, Math.max(a, d0), Math.min(b, d1), now), largo = d1 - d0;
+      if (!d.acts.length) continue;
+      L.push({ fila: [{ t: fechaLarga(d0), x: 8, tam: 11, neg: true, color: ASFALTO }, (a > d0 || b < d1) ? { t: T("de {a} a {b}", { a: hora(d.a), b: d.b === d1 ? "24:00" : hora(d.b) }), x: 507, a: "r", tam: 9, color: GRIS } : null], alto: 20, fondo: CLARO, junto: 90 });
+      L.push({ barra: d.acts.map(x => ({ a: (x.s - d0) / largo, b: (x.e - d0) / largo, h: ALTO[x.t] / 100, color: COLOR[x.t] })), alto: 34 }, ["", 2]);
+      L.push({ fila: [{ t: T("Inicio"), x: 8, tam: 8, color: GRIS }, { t: T("Fin"), x: 62, tam: 8, color: GRIS }, { t: T("Actividad"), x: 116, tam: 8, color: GRIS }, { t: T("Duración"), x: 507, a: "r", tam: 8, color: GRIS }], alto: 14 });
+      d.acts.forEach(x => {
+        const m = marcas(x), fin = x.abierta && !x.sigue ? T("ahora") : x.e === d1 ? "24:00" : hora(x.e);
+        L.push({ fila: [{ t: hora(x.s), x: 8, tam: 10 }, { t: fin, x: 62, tam: 10 }, { t: T(K[x.k].n), x: 116, tam: 10, neg: true, color: COLOR[x.t] }, m.length ? { t: m.join(" · "), x: 220, tam: 8, color: x.m ? NARANJA : GRIS } : null, { t: dur(x.e - x.s), x: 507, a: "r", tam: 10, neg: true }], alto: 16, linea: RAYA });
+      });
+      L.push([T("Total del día: conducción {c} · otros trabajos {o} · disponibilidad {d} · pausa o descanso {r}", { c: dur(d.tot.c), o: dur(d.tot.o), d: dur(d.tot.d), r: dur(d.tot.r) }), 8, true, 8, ASFALTO]);
+      d.descansos.filter(x => !x.tipo.startsWith("pausa15")).forEach(x => L.push([T(NOMBRE_DESCANSO[x.tipo]) + ": " + dia(x.s) + " " + hora(x.s) + " – " + (x.abierta ? T("ahora") : dia(x.e) + " " + hora(x.e)) + " (" + dur(x.e - x.s) + ")", 8, false, 8, VERDE]));
+      const p = puntos.filter(q => q.t >= d.a && q.t < d.b);
+      const lu = lugares(st.log, d.a, d.b, p, now, window.RegistroRuta && window.RegistroRuta.marcas ? window.RegistroRuta.marcas() : []);
+      if (lu.some(x => x.p || x.mano)) {
+        L.push([T("Lugares (hora · qué · coordenadas), como los apunta el tacógrafo:"), 8, true, 8, ASFALTO]);
+        lu.forEach(x => L.push([hora(x.t) + " · " + T(lugarTxt(x)) + " · " + (x.p ? coord(x.p) + (x.p.ac > 50 ? " (" + T("ubicación imprecisa") + ")" : "") : T("sin ubicación")), 8, x.que === "inicio" || x.que === "fin", 16, x.p ? ASFALTO : NARANJA]));
+      }
+      if (p.length) {
+        const entero = d.a === d0 && d.b === d1, r = distancias(p, entero ? d0 : null, entero ? corr : {}, st.log, now);
+        L.push([T("Distancia: {km} km ({m}) · velocidad media {v} · máxima {x} (calculado)", { km: fkm(r.km), m: marcaKm(r), v: fvel(r.media), x: fvel(r.vmax) }), 8, true, 8, r.mano ? NARANJA : ASFALTO]);
+        r.trozos.filter(t => t.puntos > 1 || t.mano).forEach(t => L.push([T("Tramo {a}–{b}: {km} km ({m}) · media {v} · máxima {x}", { a: hora(t.s), b: hora(t.e), km: fkm(t.km), m: marcaKm(t), v: fvel(t.media), x: fvel(t.vmax) }), 8, false, 16, t.mano ? NARANJA : GRIS]));
+        if (r.descartados) L.push([T("{n} puntos imprecisos o con saltos no se han contado.", { n: r.descartados }), 8, false, 8, GRIS]);
+        if (r.huecos.length) L.push([T("Huecos sin datos de ubicación (pantalla apagada, sin señal o la web cerrada): ") + r.huecos.map(g => hora(g.s) + "–" + hora(g.e)).join(", "), 8, false, 8, NARANJA]);
+        if (p.length > 1) L.push({ dibujo: dibujoRuta(p, 499, 150), alto: 156 });
+      }
+      L.push(["", 8]);
+    }
+    L.push({ banda: T("Importante"), color: ROJO, tam: 11 }, ["", 4]);
+    L.push([T("No sustituye al registro oficial (tacógrafo, hoja de registro o certificado de actividades). Es una ayuda para apuntar tus tiempos mientras el tacógrafo no funciona o para tenerlos a mano."), 10, true, 0, ASFALTO]);
+    L.push([T("Los tiempos salen del reloj de este móvil. Lo dudoso va marcado: hora corregida a mano, jornada sin descanso anterior apuntado y huecos de la ruta. La ruta es la del GPS del móvil, solo con la pantalla encendida y la web abierta; no es un dato oficial."), 9, false, 0, GRIS]);
+    L.push([T("Límites del Reglamento (CE) 561/2006: 4 h 30 de conducción seguida y pausa de 45 min (o 15 + 30); 9 h de conducción al día (10 h dos veces por semana); 56 h a la semana; 90 h en dos semanas seguidas; descanso diario de 11 h (9 h reducido, tres veces entre dos semanales; o 3 h + 9 h) dentro de las 24 h; descanso semanal de 45 h (24 h reducido) como tarde al acabar seis periodos de 24 h."), 9, false, 0, GRIS]);
+    L.push([T("Los datos solo están en tu móvil: nadie más los ve. Herramienta de la Sección Sindical CCOO Calsina Carré · derechoenruta.app"), 9, false, 0, GRIS]);
+    return pdfSencillo(L, null, { logo: LOGO });
+  }
+  const nombrePDF = (a, b) => { const f = (t) => { const d = new Date(t); return d.getFullYear() + "-" + dos(d.getMonth() + 1) + "-" + dos(d.getDate()); }; return "registro-del-conductor-" + f(a) + (f(a) === f(b) ? "" : "-al-" + f(b - 1)) + ".pdf"; };
+  const puedeMandar = () => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([""], "a.pdf", { type: "application/pdf" })] })); } catch (_) { return false; } };
+  $("rg-pdf-mandar").hidden = !puedeMandar();
+  $("rg-pdf-que").addEventListener("change", () => {
+    const elegir = $("rg-pdf-que").value === "elegir";
+    $("rg-pdf-entre").hidden = !elegir;
+    if (elegir && !$("rg-pdf-a").value) { const t = (x) => { const d = new Date(x); return d.getFullYear() + "-" + dos(d.getMonth() + 1) + "-" + dos(d.getDate()) + "T" + hora(x); }; const now = Date.now(); $("rg-pdf-a").value = t(inicioDia(now)); $("rg-pdf-b").value = t(now); }
+  });
+  // Prepara el PDF de lo elegido (con la ruta, si hay). Devuelve {blob, nombre} o null (y dice por qué)
+  async function preparaPDF() {
+    const msg = $("rg-pdf-msg"), now = Date.now(), r = rangoPDF($("rg-pdf-que").value, now);
+    msg.textContent = "";
+    if (r.error) { msg.textContent = T(r.error); return null; }
+    if (!tramo(st.log, r.a, r.b, now).acts.length) { msg.textContent = T("No hay nada apuntado en esas fechas."); return null; }
+    let p = [];
+    try { if (window.RegistroRuta) p = await window.RegistroRuta.puntos(r.a, r.b); } catch (_) { p = []; }
+    try { return { blob: hazPDF(now, r.a, r.b, p), nombre: nombrePDF(r.a, r.b) }; } catch (e) { msg.textContent = T("No se ha podido hacer el PDF."); return null; }
+  }
+  $("rg-pdf").addEventListener("click", async () => {
+    if (!st.log.length) return;
+    const r = await preparaPDF(); if (!r) return;
+    const a = document.createElement("a"); a.href = URL.createObjectURL(r.blob);
+    a.download = r.nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    $("rg-pdf-msg").textContent = T("PDF guardado en Descargas.");
+  });
+  $("rg-pdf-mandar").addEventListener("click", async () => {
+    if (!st.log.length) return;
+    const r = await preparaPDF(); if (!r) return;
+    try { await navigator.share({ files: [new File([r.blob], r.nombre, { type: "application/pdf" })], title: r.nombre }); }
+    catch (e) { if (!e || e.name !== "AbortError") $("rg-pdf-msg").textContent = T("No se ha podido mandar. Prueba «Guardar en PDF»."); }
+  });
+
   // Cada segundo, solo la hora y los avisos (la lista, cada minuto, para no cerrar preguntas abiertas)
   let vuelta = 0;
   setInterval(() => {
     if (document.hidden || !$("v-registro").classList.contains("activa")) return;
     reloj();
     if (++vuelta % 60 === 0 && !pide && !$("rg-lista").contains(document.activeElement)) lista();
+    if (vuelta % 60 === 0 && diaVer == null && !$("rg-dias").contains(document.activeElement)) porDias();
   }, 1000);
   // Al volver a la app (bloqueo, otra app) se recalcula enseguida
   document.addEventListener("visibilitychange", () => { if (!document.hidden) todo(); });
@@ -265,7 +687,17 @@
   // Si se cambia en otra pestaña, se lee de nuevo
   addEventListener("storage", (e) => {
     if (e.key !== KEY) return;
-    try { const g = JSON.parse(e.newValue || "null"); if (g && Array.isArray(g.log)) { st = { v: 1, log: g.log.filter(x => x && K[x.k] && isFinite(x.s)).sort((a, b) => a.s - b.s), deshacer: g.deshacer || null, copia: g.copia || null }; todo(); } } catch (_) { /* nada */ }
+    relee(e.newValue);
   });
+  // Volver a leer lo guardado (otra pestaña, o lo recuperado de la segunda copia)
+  function relee(texto) { try { const g = desde(JSON.parse(texto || "null")); if (g) { st = g; pide = null; todo(); sincroniza(); } } catch (_) { /* nada */ } }
+  // Añadir lo de una copia en archivo: solo lo que falte (misma hora y actividad = ya está); se puede deshacer
+  function mezcla(log) {
+    const ya = new Set(st.log.map(x => x.s + "|" + x.k));
+    const nuevos = (Array.isArray(log) ? log : []).filter(x => x && K[x.k] && isFinite(x.s) && x.s > 0 && !ya.has(x.s + "|" + x.k)).map(x => (x.m ? { k: x.k, s: +x.s, m: 1 } : { k: x.k, s: +x.s }));
+    if (nuevos.length) { cambia("recuperar de un archivo", () => { st.log = st.log.concat(nuevos).sort((a, b) => a.s - b.s); }); sincroniza(); }
+    return nuevos.length;
+  }
+  window.RegistroPantalla = { relee, mezcla, refresca: () => { const f = $("rg-km-form"); if (diaVer == null && !(f && !f.hidden)) rutaDia(inicioDia(Date.now()), diaSiguiente(Date.now())); }, actual: () => st.log[st.log.length - 1] || null };
   todo();
 })();

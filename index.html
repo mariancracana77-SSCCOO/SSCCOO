@@ -26,11 +26,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="fuentes.css?v=262">
-<script src="lectura.js?v=262"></script>
-<link rel="stylesheet" href="styles.css?v=262">
-<link rel="stylesheet" href="social.css?v=262">
-<link rel="stylesheet" href="web-pc.css?v=262" media="(min-width: 1000px) and (display-mode: browser)">
+<link rel="stylesheet" href="fuentes.css?v=264">
+<script src="lectura.js?v=264"></script>
+<link rel="stylesheet" href="styles.css?v=264">
+<link rel="stylesheet" href="social.css?v=264">
+<link rel="stylesheet" href="web-pc.css?v=264" media="(min-width: 1000px) and (display-mode: browser)">
 </head>
 <body class="publica">
 
@@ -987,6 +987,7 @@
   <section class="vista zc-herr" id="v-registro">
     <h1 class="titulo-vista">Registro del conductor</h1>
     <p class="intro-vista">Para apuntar lo que haces mientras el tacógrafo no funciona. Pulsa la actividad al empezarla: sigue contando aunque bloquees el móvil o cierres la web.</p>
+    <div class="rg-alerta" id="rg-alerta" role="alert" hidden></div>
     <div class="rg-ahora" id="rg-ahora" aria-live="polite">
       <p class="rg-que" id="rg-que">Sin actividad</p>
       <p class="rg-tiempo" id="rg-tiempo" translate="no">0:00:00</p>
@@ -1002,6 +1003,23 @@
     <div class="rg-botones" id="rg-botones" role="group" aria-label="Actividad"></div>
     <div id="rg-avisos" class="rg-avisos"></div>
     <div class="panel zc-caja rg-cifras" id="rg-cifras"></div>
+    <!-- v264 (Lorena): apuntar a mano el inicio y el fin de la jornada y la entrada en otro país, como en el tacógrafo (ruta.js). Va por escrito: funciona sin ubicación y sin mapa -->
+    <div class="panel zc-caja rg-marcas" id="rg-marcas">
+      <h2><svg class="icono" aria-hidden="true"><use href="#i-lugar"/></svg>Inicio, fin de jornada y frontera</h2>
+      <p class="zc-pista">El tacógrafo pide el país al empezar y al acabar la jornada y al entrar en otro país. Aquí lo mismo: elige el país y pulsa. Se guarda la hora (o la que pongas si lo apuntas más tarde) y, si el móvil deja, dónde estás. Funciona aunque no haya ubicación. Solo en este móvil.</p>
+      <label for="rg-pais">País</label>
+      <select id="rg-pais"><option value="E">España (E)</option><option value="AND">Andorra (AND)</option><option value="F">Francia (F)</option><option value="P">Portugal (P)</option><option value="I">Italia (I)</option><option value="D">Alemania (D)</option><option value="B">Bélgica (B)</option><option value="NL">Países Bajos (NL)</option><option value="L">Luxemburgo (L)</option><option value="CH">Suiza (CH)</option><option value="A">Austria (A)</option><option value="UK">Reino Unido (UK)</option><option value="IRL">Irlanda (IRL)</option><option value="MC">Mónaco (MC)</option><option value="PL">Polonia (PL)</option><option value="CZ">Chequia (CZ)</option><option value="SK">Eslovaquia (SK)</option><option value="H">Hungría (H)</option><option value="SLO">Eslovenia (SLO)</option><option value="HR">Croacia (HR)</option><option value="RO">Rumanía (RO)</option><option value="BG">Bulgaria (BG)</option><option value="DK">Dinamarca (DK)</option><option value="S">Suecia (S)</option><option value="FIN">Finlandia (FIN)</option><option value="N">Noruega (N)</option><option value="GR">Grecia (GR)</option><option value="MA">Marruecos (MA)</option></select>
+      <label for="rg-marca-h">Hora (déjala vacía si es ahora)</label>
+      <input id="rg-marca-h" type="time">
+      <label class="rg-check"><input type="checkbox" id="rg-marca-sinubi"> No usar mi ubicación (solo la hora y el país)</label>
+      <div class="rg-acc">
+        <button type="button" class="btn zc-btn" data-marca="inicio"><span>Empiezo la jornada aquí</span></button>
+        <button type="button" class="btn zc-btn" data-marca="fin"><span>Acabo la jornada aquí</span></button>
+        <button type="button" class="btn sec" data-marca="frontera"><span>He entrado en este país</span></button>
+      </div>
+      <p class="rg-marca-msg" id="rg-marca-msg" role="status" aria-live="polite"></p>
+      <button type="button" class="btn sec" id="rg-marca-quita" hidden><span>Quitar la última marca</span></button>
+    </div>
     <div class="panel zc-caja">
       <div class="rg-acc">
         <button type="button" class="btn sec" id="rg-deshacer" hidden><svg class="icono" aria-hidden="true"><use href="#i-recuperar"/></svg><span>Deshacer el último cambio</span></button>
@@ -1018,6 +1036,72 @@
       <textarea id="rg-texto" class="rg-texto" rows="8" readonly hidden aria-label="Resumen para copiar"></textarea>
       <h2>Lo apuntado</h2>
       <ul class="rg-lista" id="rg-lista"></ul>
+    </div>
+    <div class="panel zc-caja rg-dias" id="rg-dias">
+      <h2><svg class="icono" aria-hidden="true"><use href="#i-calendario"/></svg>Día a día</h2>
+      <div class="rg-dnav">
+        <button type="button" class="btn sec" id="rg-dant" aria-label="Día anterior"><svg class="icono" aria-hidden="true"><use href="#i-izq"/></svg><span>Anterior</span></button>
+        <b id="rg-dfecha" aria-live="polite"></b>
+        <button type="button" class="btn sec" id="rg-dsig" aria-label="Día siguiente"><span>Siguiente</span><svg class="icono" aria-hidden="true"><use href="#i-der"/></svg></button>
+      </div>
+      <button type="button" class="btn-txt rg-dhoy" id="rg-dhoy" hidden>Volver a hoy</button>
+      <div id="rg-dia"></div>
+    </div>
+    <div class="panel zc-caja rg-pdfc">
+      <h2><svg class="icono" aria-hidden="true"><use href="#i-descargar"/></svg>Sacar en PDF</h2>
+      <label for="rg-pdf-que">Qué días</label>
+      <select id="rg-pdf-que">
+        <option value="hoy">Hoy</option>
+        <option value="ayer">Ayer</option>
+        <option value="semana">Esta semana (desde el lunes)</option>
+        <option value="semana-ant">La semana pasada</option>
+        <option value="7">Los últimos 7 días</option>
+        <option value="todo">Todo lo apuntado</option>
+        <option value="elegir">Elegir de qué hora a qué hora</option>
+      </select>
+      <div class="rg-entre" id="rg-pdf-entre" hidden>
+        <label for="rg-pdf-a">Desde</label><input id="rg-pdf-a" type="datetime-local">
+        <label for="rg-pdf-b">Hasta</label><input id="rg-pdf-b" type="datetime-local">
+      </div>
+      <div class="rg-acc">
+        <button type="button" class="btn zc-btn" id="rg-pdf"><svg class="icono" aria-hidden="true"><use href="#i-descargar"/></svg><span>Guardar en PDF</span></button>
+        <button type="button" class="btn sec" id="rg-pdf-mandar" hidden><svg class="icono" aria-hidden="true"><use href="#i-compartir"/></svg><span>Mandar el PDF</span></button>
+      </div>
+      <p class="zc-error" id="rg-pdf-msg" role="status"></p>
+    </div>
+    <!-- v264 (Lorena): que no se pierda nada (registro-copia.js): segunda copia, comprobación al abrir y copia en archivo -->
+    <div class="panel zc-caja rg-guarda" id="rg-guarda">
+      <h2><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>Que no se pierda nada</h2>
+      <p class="zc-pista">Cada actividad, cada punto de la ruta y cada marca se guardan en el móvil en el mismo momento, uno a uno, y además en una segunda copia aparte. Al abrir se comprueba que no falte nada y, si falta, se recupera y se avisa.</p>
+      <ul class="rg-guarda-estado" id="rg-guarda-estado" aria-live="polite"><li>Comprobando…</li></ul>
+      <div class="rg-acc">
+        <button type="button" class="btn zc-btn" id="rg-archivo"><svg class="icono" aria-hidden="true"><use href="#i-descargar"/></svg><span>Guardar copia en un archivo</span></button>
+        <button type="button" class="btn sec" id="rg-enviar" hidden><svg class="icono" aria-hidden="true"><use href="#i-compartir"/></svg><span>Enviarme la copia</span></button>
+        <button type="button" class="btn sec" id="rg-trae"><svg class="icono" aria-hidden="true"><use href="#i-recuperar"/></svg><span>Recuperar de un archivo</span></button>
+      </div>
+      <input type="file" id="rg-trae-in" accept=".json,application/json" hidden>
+      <p class="rg-guarda-msg" id="rg-guarda-msg" role="status" aria-live="polite"></p>
+      <p class="zc-pista">Recuperar de un archivo solo añade lo que falte; no quita nada. La copia no se sube a ningún sitio: tú decides dónde guardarla.</p>
+      <p class="zc-pista"><b>Lo que esta web no puede hacer:</b> apuntar la ruta con la pantalla apagada, con la web cerrada o con otra app delante (ese rato sale como hueco y se avisa al volver). El tiempo de las actividades sí sigue contando, porque se guarda la hora de inicio. Si se borran los datos del navegador o se desinstala la app, se pierden las dos copias del móvil: para eso está la copia en archivo.</p>
+    </div>
+    <!-- v264 (petición n.º 96): extra aparte: ruta por ubicación y mapa (ruta.js). Si falla o no hay permiso, lo escrito sigue igual -->
+    <div class="panel zc-caja rg-ruta" id="rg-ruta">
+      <h2><svg class="icono" aria-hidden="true"><use href="#i-mapa"/></svg>Extra: ruta por ubicación y mapa</h2>
+      <p class="rg-ruta-estado" id="rg-ruta-estado" aria-live="polite">Cargando…</p>
+      <div class="rg-pregunta rg-azul" id="rg-ruta-pide" hidden>
+        <p>¿Apunto la ruta mientras conduces? El móvil te pedirá permiso de ubicación una vez. La ruta se guarda solo en este móvil: no se manda a ningún sitio.</p>
+        <div class="rg-acc"><button type="button" class="btn" id="rg-ruta-si">Sí, apuntar la ruta</button><button type="button" class="btn sec" id="rg-ruta-no">Ahora no</button></div>
+      </div>
+      <div class="rg-acc">
+        <button type="button" class="btn zc-btn" id="rg-ruta-mapa"><svg class="icono" aria-hidden="true"><use href="#i-mapa"/></svg><span>Ver la ruta de hoy en el mapa</span></button>
+        <button type="button" class="btn sec" id="rg-ruta-onoff" aria-pressed="false"><span>Apuntar la ruta al conducir: No</span></button>
+        <button type="button" class="btn sec rg-peligro" id="rg-ruta-borra" hidden><svg class="icono" aria-hidden="true"><use href="#i-borrar"/></svg><span>Borrar toda la ruta</span></button>
+      </div>
+      <div class="rg-pregunta" id="rg-ruta-pide-borra" role="alert" hidden>
+        <p>¿Borrar TODA la ruta guardada? No se puede deshacer. Si la quieres guardar, saca antes el PDF.</p>
+        <div class="rg-acc"><button type="button" class="btn rg-si" id="rg-ruta-si-borra">Sí, borrar la ruta</button><button type="button" class="btn sec" id="rg-ruta-no-borra">No</button></div>
+      </div>
+      <p class="zc-pista">La ruta empieza sola al pulsar Conducción (o al marcar «Empiezo la jornada aquí») y para con las demás actividades. Solo funciona con la pantalla encendida y esta web delante: deja el móvil en el soporte y cargando. Si la pantalla se apaga o cambias de app, se queda un hueco marcado (no se inventa el camino).</p>
     </div>
     <p class="aviso-oficial"><svg class="icono p" aria-hidden="true"><use href="#i-alerta"/></svg><span>Herramienta de apoyo para cuando el tacógrafo no funciona. No sustituye al registro oficial: anota también a mano (impresión o hoja) y avisa a la empresa del fallo. Límites según el Reglamento (CE) 561/2006. Se guarda solo en este móvil.</span></p>
   </section>
@@ -1487,41 +1571,43 @@
 <div class="barra-acciones" id="barra-acciones"></div>
 <button class="arriba-btn" id="arriba" type="button" aria-label="Volver arriba" title="Volver arriba"><svg class="arriba-aro" viewBox="0 0 52 52" aria-hidden="true"><circle class="aro-fondo" cx="26" cy="26" r="23"/><circle class="aro-prog" cx="26" cy="26" r="23" pathLength="100"/></svg><span data-i="arriba"></span></button>
 
-<script src="lib/supabase.js?v=262"></script>
-<script src="iconos.js?v=262"></script>
-<script src="config.js?v=262"></script>
-<script src="render.js?v=262"></script>
-<script src="app.js?v=262"></script>
-<script src="descansos.js?v=262"></script>
-<script src="ganancias.js?v=262"></script>
-<script src="ciudades.js?v=262"></script>
-<script src="aparcar.js?v=262"></script>
-<script src="zona-idioma.js?v=262"></script>
-<script src="convenio-girona.js?v=262"></script>
-<script src="finiquito.js?v=262"></script>
-<script src="adr.js?v=262"></script>
-<script src="hora.js?v=262"></script>
-<script src="nomina-lector.js?v=262"></script>
-<script src="jubilacion.js?v=262"></script>
-<script src="baja.js?v=262"></script>
-<script src="nomina.js?v=262"></script>
-<script src="tapar.js?v=262"></script>
-<script src="diccionario.js?v=262"></script>
-<script src="carga.js?v=262"></script>
-<script src="ejes.js?v=262"></script>
-<script src="multas.js?v=262"></script>
-<script src="sobresale.js?v=262"></script>
-<script src="conversor.js?v=262"></script>
-<script src="registro.js?v=262"></script>
-<script src="muelles.js?v=262"></script>
-<script src="ferry.js?v=262"></script>
-<script src="testigos-iconos.js?v=262"></script>
-<script src="testigos.js?v=262"></script>
-<script src="galibos-datos.js?v=262"></script>
-<script src="galibos.js?v=262"></script>
-<script src="companeros.js?v=262"></script>
-<script src="mercadillo.js?v=262"></script>
-<script src="mudanza.js?v=262"></script>
-<script src="web-pc.js?v=262"></script>
+<script src="lib/supabase.js?v=264"></script>
+<script src="iconos.js?v=264"></script>
+<script src="config.js?v=264"></script>
+<script src="render.js?v=264"></script>
+<script src="app.js?v=264"></script>
+<script src="descansos.js?v=264"></script>
+<script src="ganancias.js?v=264"></script>
+<script src="ciudades.js?v=264"></script>
+<script src="aparcar.js?v=264"></script>
+<script src="zona-idioma.js?v=264"></script>
+<script src="convenio-girona.js?v=264"></script>
+<script src="finiquito.js?v=264"></script>
+<script src="adr.js?v=264"></script>
+<script src="hora.js?v=264"></script>
+<script src="nomina-lector.js?v=264"></script>
+<script src="jubilacion.js?v=264"></script>
+<script src="baja.js?v=264"></script>
+<script src="nomina.js?v=264"></script>
+<script src="tapar.js?v=264"></script>
+<script src="diccionario.js?v=264"></script>
+<script src="carga.js?v=264"></script>
+<script src="ejes.js?v=264"></script>
+<script src="multas.js?v=264"></script>
+<script src="sobresale.js?v=264"></script>
+<script src="conversor.js?v=264"></script>
+<script src="registro.js?v=264"></script>
+<script src="registro-copia.js?v=264"></script>
+<script src="ruta.js?v=264"></script>
+<script src="muelles.js?v=264"></script>
+<script src="ferry.js?v=264"></script>
+<script src="testigos-iconos.js?v=264"></script>
+<script src="testigos.js?v=264"></script>
+<script src="galibos-datos.js?v=264"></script>
+<script src="galibos.js?v=264"></script>
+<script src="companeros.js?v=264"></script>
+<script src="mercadillo.js?v=264"></script>
+<script src="mudanza.js?v=264"></script>
+<script src="web-pc.js?v=264"></script>
 </body>
 </html>

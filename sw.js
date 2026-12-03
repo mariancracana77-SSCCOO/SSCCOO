@@ -1,6 +1,6 @@
 // Service worker: permite instalar la web como app, abrirla sin conexión
 // y recibir notificaciones aunque la app esté cerrada.
-const VERSION = "262"; // súbelo en cada actualización
+const VERSION = "264"; // súbelo en cada actualización
 const CACHE = "ccoo-v" + VERSION;
 // v248 (urgente, lo pidió Lorena: en los móviles no iba sin internet). Antes se guardaba todo de golpe (unos 5,5 MB) y, si
 // la primera visita era corta o con poca cobertura, no se guardaba nada y en la siguiente visita se empezaba otra vez de cero.
@@ -10,7 +10,7 @@ const CACHE = "ccoo-v" + VERSION;
 // y si falta alguno no impide que la app funcione sin conexión.
 // En el orden en que hacen falta: la portada, los estilos y los scripts que carga (todos: si falta uno, esa parte no
 // funcionaría sin internet), las letras principales y las imágenes que enseña la bienvenida.
-const ESQUELETO = ["./", ...["fuentes.css", "styles.css", "social.css", "web-pc.css", "lectura.js", "lib/supabase.js", "iconos.js", "config.js", "render.js", "app.js", "descansos.js", "ganancias.js", "ciudades.js", "aparcar.js", "zona-idioma.js", "convenio-girona.js", "finiquito.js", "adr.js", "hora.js", "nomina-lector.js", "jubilacion.js", "baja.js", "nomina.js", "tapar.js", "diccionario.js", "carga.js", "ejes.js", "multas.js", "sobresale.js", "conversor.js", "registro.js", "muelles.js", "ferry.js", "testigos-iconos.js", "testigos.js", "galibos-datos.js", "galibos.js", "companeros.js", "mercadillo.js", "mudanza.js", "web-pc.js"].map(f => f + "?v=" + VERSION),
+const ESQUELETO = ["./", ...["fuentes.css", "styles.css", "social.css", "web-pc.css", "lectura.js", "lib/supabase.js", "iconos.js", "config.js", "render.js", "app.js", "descansos.js", "ganancias.js", "ciudades.js", "aparcar.js", "zona-idioma.js", "convenio-girona.js", "finiquito.js", "adr.js", "hora.js", "nomina-lector.js", "jubilacion.js", "baja.js", "nomina.js", "tapar.js", "diccionario.js", "carga.js", "ejes.js", "multas.js", "sobresale.js", "conversor.js", "registro.js", "registro-copia.js", "ruta.js", "muelles.js", "ferry.js", "testigos-iconos.js", "testigos.js", "galibos-datos.js", "galibos.js", "companeros.js", "mercadillo.js", "mudanza.js", "web-pc.js"].map(f => f + "?v=" + VERSION),
   "fuentes/atkinson-hyperlegible-latin-400-normal.woff2", "fuentes/atkinson-hyperlegible-latin-700-normal.woff2", "fuentes/barlow-condensed-latin-700-normal.woff2", "manifest.json", "logo.png", "icon-192.png", "camion.webp", "icon-512.png"];
 const RESTO = ["billete-100.svg", "billete-onda.svg", "badge-96.png", ...["ciudades.json", "lib/leaflet.js", "lib/leaflet.css", "lib/jszip.min.js", "carga-3d.js"].map(f => f + "?v=" + VERSION)];
 // v242: archivos que casi nunca cambian (el 3D, el lector de PDF de la nómina y el resto de fuentes). Van en una caché aparte
