@@ -77,6 +77,13 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 261: Mis descansos por día y semana en lista
+Lo pidió el padre, por Lorena (petición n.º 94, 3/12/2026, con el diseño «Jornadas: día y lista»).
+- «Lo apuntado» tiene arriba tres vistas: «Por día» (la primera), «Semana en lista» y «Todo lo apuntado» (la de antes, igual).
+- Por día: flechas para cambiar de semana, tira de 7 días con un punto de color (verde normal, naranja reducido, rojo no llega, anillo naranja si falta el descanso), y del día elegido las horas, entrada → salida, la barra de las 24 h y el descanso de después. Se puede apuntar, editar y borrar una jornada ahí mismo (borrar pregunta en la página).
+- Semana en lista: una fila por día; al tocarla va a ese día. Abajo, las horas de la semana y los reducidos libres.
+- Datos del móvil: misma clave (`ccoo-descansos`) y mismo formato; lo único nuevo es `desc_h` en una jornada (horas de descanso apuntadas a mano, solo si no hay nada apuntado después). Antes de guardar nada, copia exacta en `ccoo-descansos-antes-por-dia`. Las copias en PDF valen en los dos sentidos.
+
 ## Versión 260: editar un anuncio del Mercadillo
 Lo pidió el padre, por Lorena (2/12/2026: «Si es tuyo»; permiso de Lorena para el servidor).
 - Quien puso un anuncio ve «Editar mi anuncio» (solo en los suyos, desde el mismo móvil): abre el mismo formulario relleno y puede cambiar el tipo, título, explicación, precio, sitio y fotos (quitar y poner, hasta 3). El WhatsApp se queda igual si no escribe otro.

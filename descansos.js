@@ -14,6 +14,9 @@
     ver: { semanal: true, diario: true }, aviso: { semanal: [12, 2], diario: 1 } });
   const completa = (d) => { const b = DEF(); return { ...b, ...d, jornadas: Array.isArray(d.jornadas) ? d.jornadas : [], ver: { ...b.ver, ...(d.ver || {}) }, aviso: { ...b.aviso, ...(d.aviso || {}) } }; };
   const lee = () => { try { const d = JSON.parse(localStorage.getItem(CLAVE) || "null"); if (d && Array.isArray(d.lista)) return completa(d); } catch (_) {} return DEF(); };
+  // v261 (petición n.º 94): antes de que la versión con «Por día» guarde nada, una copia exacta de lo que había en el móvil
+  // (otra clave; no se toca la de siempre ni su formato: lo nuevo es solo el dato opcional desc_h de una jornada)
+  try { const crudo = localStorage.getItem(CLAVE); if (crudo && !localStorage.getItem("ccoo-descansos-antes-por-dia")) localStorage.setItem("ccoo-descansos-antes-por-dia", crudo); } catch (_) {}
   let DATOS = lee();
   // v167: con datosMovil (config.js) una ventana vieja de la app ya no pisa lo guardado en otra
   const MOVIL = datosMovil(CLAVE, { vista: "v-descansos", nombre: "Mis descansos",
@@ -169,7 +172,9 @@
       j.limite = j.ini + (j.doble ? 30 : 24) * H;
       const ns = c.validos.find(x => x.ini >= j.fin - MIN), nj = js[i + 1];
       const cand = [nj && nj.ini >= j.fin - MIN ? nj.ini : null, ns ? ns.ini : null].filter(x => x != null);
-      const prox = cand.length ? Math.min(...cand) : null;
+      let prox = cand.length ? Math.min(...cand) : null;
+      // v261 (petición n.º 94): si no hay jornada ni semanal después, valen las horas de descanso apuntadas a mano (desc_h)
+      if (prox == null && +j.desc_h > 0) { j.manual = true; prox = j.fin + j.desc_h * H; }
       if (prox == null) { j.clase = "pendiente"; return; }
       j.semanal = !!ns && prox === ns.ini;
       j.descanso = (prox - j.fin) / H;
@@ -509,11 +514,155 @@
         x.ini = ini; x.fin = fin; guarda(); pinta();
       };
     });
+    pintaDia(dd);
     $("desc-doble").checked = !!DATOS.doble;
     $("desc-internacional").checked = !!DATOS.internacional;
     $("desc-avisar").checked = DATOS.avisos !== false;
     $("desc-avisar-caja").hidden = !avisosPosibles();
     programaAvisos(c);
+  }
+
+  // ---------- «Lo apuntado» por día y semana en lista (v261, petición n.º 94 del padre, con el diseño «Jornadas: día y lista») ----------
+  // Solo cambia cómo se ve y una forma más rápida de apuntar: lee y guarda las mismas jornadas de siempre (DATOS.jornadas).
+  // Lo único nuevo que se guarda es desc_h (horas de descanso apuntadas a mano) en una jornada sin nada apuntado después.
+  // La vista elegida, el día y lo que se está editando van solo en memoria (no se guardan).
+  let VISTA = "dia", SEL = null, MODO = "";
+  const dia0 = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const masDias = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
+  const hc = (h) => { const e = Math.floor(h + 1e-6), m = Math.round((h - e) * 60); return m ? `${e} h ${String(m).padStart(2, "0")}` : `${e} h`; };
+  const COL_D = { normal: "v", partido: "v", reducido: "a", falta: "r" };
+  const tipoD = (j) => ({ normal: j.doble ? T("normal (doble tripulación)") : T("normal"), reducido: T("reducido"), partido: T("partido (3 h + 9 h)"), falta: T("no llega") }[j.clase] || "");
+  // De un día y unas horas «HH:MM» a la hora exacta; si la salida no es después de la entrada, acaba al día siguiente
+  const enDia = (d, v) => { if (!/^\d{1,2}:\d{2}$/.test(v || "")) return null; const [a, b] = v.split(":").map(Number); const x = new Date(d); x.setHours(a, b, 0, 0); return x.getTime(); };
+  const leeHoras = (v) => { const n = parseFloat(String(v || "").replace(",", ".")); return Number.isFinite(n) ? n : NaN; };
+
+  function pintaDia(dd) {
+    const vis = $("desc-vistas"), caja = $("desc-dia"); if (!vis || !caja) return;
+    const VISTAS = [["dia", T("Por día")], ["semana", T("Semana en lista")], ["todo", T("Todo lo apuntado")]];
+    vis.innerHTML = VISTAS.map(([k, t]) => `<button type="button" data-vista-desc="${k}" aria-pressed="${k === VISTA}">${esc(t)}</button>`).join("");
+    vis.querySelectorAll("[data-vista-desc]").forEach(b => b.onclick = () => { VISTA = b.dataset.vistaDesc; MODO = ""; pinta(); });
+    $("desc-filtro").hidden = $("desc-lista").hidden = VISTA !== "todo";
+    caja.hidden = VISTA === "todo";
+    if (VISTA === "todo") { caja.innerHTML = ""; return; }
+
+    const hoy = dia0(Date.now());
+    if (SEL == null) SEL = hoy;
+    const lun = lunes(SEL), dias = [0, 1, 2, 3, 4, 5, 6].map(i => masDias(lun, i));
+    const deDia = (d) => dd.js.filter(j => dia0(j.ini) === d);
+    const w = semanaISO(new Date(lun + 12 * H));
+    const corto = (t, o) => new Date(t).toLocaleDateString(LOC, o);
+    const estado = (js) => !js.length ? "" : js.some(j => j.clase === "pendiente") ? "p" : js.some(j => j.clase === "falta") ? "r" : js.some(j => j.clase === "reducido") ? "a" : "v";
+    const otroDia = (j) => dia0(j.fin) !== dia0(j.ini) ? " (" + corto(j.fin, { weekday: "short" }) + ")" : "";
+
+    let h = `<div class="dsd-cab"><button type="button" class="btn-ic" data-sem-mueve="-7" aria-label="${esc(T("Semana anterior"))}" title="${esc(T("Semana anterior"))}">${icono("izq", "p")}</button>
+      <div><b>${esc(T("Semana {n}", { n: w.n }))}</b><small>${esc(corto(lun, { day: "numeric", month: "short" }))} – ${esc(corto(dias[6], { day: "numeric", month: "short" }))}</small></div>
+      <button type="button" class="btn-ic" data-sem-mueve="7" aria-label="${esc(T("Semana siguiente"))}" title="${esc(T("Semana siguiente"))}" ${lun >= lunes(hoy) ? "disabled" : ""}>${icono("der", "p")}</button></div>
+      ${lun !== lunes(hoy) ? `<p class="dsd-hoy"><button type="button" class="enlace-desact" data-sem-hoy>${esc(T("Volver a hoy"))}</button></p>` : ""}`;
+
+    if (VISTA === "dia") {
+      h += `<div class="dsd-tira" role="group" aria-label="${esc(T("Días de la semana"))}">${dias.map(d => {
+        const e = estado(deDia(d));
+        return `<button type="button" class="dsd-d${d === hoy ? " hoy" : ""}" data-dia-desc="${d}" aria-pressed="${d === SEL}"><small>${esc(corto(d, { weekday: "short" }))}</small><b>${new Date(d).getDate()}</b><i class="dsd-p ${e}"></i></button>`;
+      }).join("")}</div>`;
+      const js = deDia(SEL);
+      const tit = `<p class="dsd-fecha">${esc(corto(SEL, { weekday: "long", day: "numeric", month: "long" }))}${SEL === hoy ? " · " + esc(T("hoy")) : ""}</p>`;
+      let det = tit;
+      const campos = (j) => `<div class="dsd-campos"><label>${esc(T("Entrada"))}<input type="time" id="dsd-ini" value="${j ? horaInput(j.ini) : ""}"></label>
+          <label>${esc(T("Salida"))}<input type="time" id="dsd-fin" value="${j ? horaInput(j.fin) : ""}"></label></div>
+        ${!j || j.clase === "pendiente" || j.manual ? `<label class="dsd-una">${esc(T("Descanso después (horas, si ya lo sabes)"))}<input type="text" inputmode="decimal" id="dsd-desc" value="${j && j.manual ? esc(String(j.desc_h).replace(".", ",")) : ""}" placeholder="11"></label>` : ""}
+        <p class="ayuda">${esc(T("Si la salida es antes que la entrada, se apunta que acabaste al día siguiente."))}</p>
+        <p class="msg" id="dsd-msg" role="alert"></p>`;
+      if (MODO === "nueva" || (!js.length && SEL <= hoy)) {
+        det += `<h3 class="dsd-sub">${esc(js.length ? T("Otra jornada este día") : T("Sin apuntar"))}</h3>${campos(null)}
+          <div class="botones"><button type="button" class="btn" id="dsd-guarda">${esc(T("Guardar jornada"))}</button>${js.length ? `<button type="button" class="enlace-desact" data-dsd-cancela>${esc(T("Cancelar"))}</button>` : ""}</div>`;
+      } else if (!js.length) {
+        det += `<p class="desc-vacio">${esc(T("Este día todavía no ha llegado."))}</p>`;
+      }
+      if (MODO !== "nueva") js.forEach(j => {
+        const sel = MODO.slice(2) === j.id, ini = Math.max(0, (j.ini - SEL) / DIA * 100), fin = Math.min(100, (j.fin - SEL) / DIA * 100);
+        det += `<div class="dsd-j" data-j="${esc(j.id)}">`;
+        if (sel && MODO[0] === "e") {
+          det += `<h3 class="dsd-sub">${esc(T("Cambiar la jornada"))}</h3>${campos(j)}
+            <div class="botones"><button type="button" class="btn" id="dsd-guarda" data-id="${esc(j.id)}">${esc(T("Guardar los cambios"))}</button><button type="button" class="enlace-desact" data-dsd-cancela>${esc(T("Cancelar"))}</button></div>`;
+        } else {
+          det += `<div class="dsd-grande"><b>${esc(hc((j.fin - j.ini) / H))}</b><span>${esc(hora(j.ini))} → ${esc(hora(j.fin))}${esc(otroDia(j))}</span></div>
+            <div class="dsd-pista" role="img" aria-label="${esc(T("Lo trabajado dentro de las 24 horas del día"))}"><i style="left:${ini.toFixed(1)}%;width:${Math.max(1, fin - ini).toFixed(1)}%"></i></div>
+            <div class="dsd-marcas"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>`;
+          if (j.clase === "pendiente") {
+            det += `<div class="dsd-caja p"><b>${esc(T("Falta apuntar el descanso"))}</b><small>${esc(T("Se apunta solo cuando apuntes la jornada siguiente o el descanso semanal. Si ya lo sabes, pon aquí las horas."))}</small></div>
+              <label class="dsd-una">${esc(T("Descanso después (horas)"))}<input type="text" inputmode="decimal" id="dsd-rapido-h" placeholder="11"></label>
+              <p class="msg" id="dsd-msg" role="alert"></p>
+              <div class="botones"><button type="button" class="btn" id="dsd-rapido" data-id="${esc(j.id)}">${esc(T("Guardar descanso"))}</button></div>`;
+          } else {
+            const col = COL_D[j.clase] || "g";
+            det += `<div class="dsd-caja ${col}"><b>${esc(j.semanal ? T("Le sigue el descanso semanal") : T("Descanso después: {h}", { h: hc(j.descanso) }))}</b><small>${esc([j.semanal ? hc(j.descanso) : tipoD(j), j.manual ? T("apuntado a mano") : ""].filter(Boolean).join(" · "))}</small></div>`;
+            if (j.clase === "falta") det += `<p class="desc-mal">${icono("alerta", "p")}${esc(j.doble ? T("No caben 9 h de descanso dentro de las 30 h desde que empezaste.") : T("No caben 9 h de descanso dentro de las 24 h desde que empezaste."))}</p>`;
+            if (j.demasiados) det += `<p class="desc-mal">${icono("alerta", "p")}${esc(T("Más de 3 descansos diarios reducidos entre dos descansos semanales."))}</p>`;
+          }
+          if (sel && MODO[0] === "b") det += `<div class="dsd-pregunta" role="alert"><p>${esc(T("¿Borrar esta jornada? No se puede deshacer."))}</p>
+              <div class="botones"><button type="button" class="btn peligro" id="dsd-borra-si" data-id="${esc(j.id)}">${esc(T("Sí, borrarla"))}</button><button type="button" class="enlace-desact" data-dsd-cancela>${esc(T("Cancelar"))}</button></div></div>`;
+          else det += `<div class="botones dsd-bots"><button type="button" class="btn sec" data-dsd-edita="${esc(j.id)}">${icono("editar", "p")}${esc(T("Editar"))}</button><button type="button" class="btn sec" data-dsd-borra="${esc(j.id)}">${icono("borrar", "p")}${esc(T("Borrar"))}</button></div>`;
+        }
+        det += `</div>`;
+      });
+      if (js.length && !MODO && SEL <= hoy) det += `<p class="dsd-otra"><button type="button" class="enlace-desact" data-dsd-nueva>${esc(T("Apuntar otra jornada este día"))}</button></p>`;
+      if (SEL === hoy && DATOS.hoy) det += `<p class="ayuda">${esc(T("Tienes una jornada en marcha desde las {hora}: se apunta sola al pulsar «Termino la jornada» en «Hoy».", { hora: hora(DATOS.hoy.ini) }))}</p>`;
+      h += `<section class="dsd-det" aria-live="polite">${det}</section>`;
+    } else {
+      h += `<div class="dsd-lista">${dias.map(d => {
+        const js = deDia(d), e = estado(js), ult = js[js.length - 1];
+        const tot = js.reduce((t, j) => t + (j.fin - j.ini) / H, 0);
+        const centro = js.length ? `<b>${esc(hc(tot))}</b><span>${js.map(j => esc(hora(j.ini)) + " → " + esc(hora(j.fin)) + esc(otroDia(j))).join(" · ")}</span>`
+          : `<b class="ds-sin">${esc(T("Sin apuntar"))}</b><span>${esc(d > hoy ? "" : d === hoy ? T("Hoy · toca para apuntar") : T("Toca para apuntar"))}</span>`;
+        const der = !ult ? "" : ult.clase === "pendiente" ? `<b>${esc(T("Falta"))}</b>${esc(T("descanso"))}` : ult.semanal ? `<b>${esc(T("Semanal"))}</b>${esc(T("descanso"))}` : `<b>${esc(hc(ult.descanso))}</b>${esc(T("descanso"))}`;
+        return `<button type="button" class="dsd-fila${d === hoy ? " hoy" : ""}" data-dia-lista="${d}"><i class="dsd-p ${e}"></i><span class="dsd-nom">${esc(corto(d, { weekday: "short", day: "numeric" }))}</span><span class="dsd-centro">${centro}</span><span class="dsd-der ${e}">${der}</span></button>`;
+      }).join("")}</div>`;
+    }
+    // Total de la semana
+    const deSemana = dd.js.filter(j => j.ini >= lun && j.ini < masDias(lun, 7));
+    const trab = deSemana.reduce((t, j) => t + (j.fin - j.ini) / H, 0);
+    const red = lun === lunes(hoy) ? T("{n} reducidos libres", { n: Math.max(0, 3 - dd.reducidosAhora) }) : T("{n} reducidos", { n: deSemana.filter(j => j.clase === "reducido").length });
+    h += `<p class="dsd-total"><span>${esc(T("Esta semana"))}</span><span><b>${esc(hc(trab))}</b> · ${esc(red)}</span></p>
+      <p class="dsd-leyenda"><span><i class="dsd-p v"></i>${esc(T("normal"))}</span><span><i class="dsd-p a"></i>${esc(T("reducido"))}</span><span><i class="dsd-p r"></i>${esc(T("no llega"))}</span><span><i class="dsd-p p"></i>${esc(T("falta el descanso"))}</span></p>`;
+    caja.innerHTML = h;
+
+    // Botones
+    caja.querySelectorAll("[data-sem-mueve]").forEach(b => b.onclick = () => { SEL = Math.min(hoy, masDias(SEL, +b.dataset.semMueve)); MODO = ""; pinta(); });
+    caja.querySelectorAll("[data-sem-hoy]").forEach(b => b.onclick = () => { SEL = hoy; MODO = ""; pinta(); });
+    caja.querySelectorAll("[data-dia-desc]").forEach(b => b.onclick = () => { SEL = +b.dataset.diaDesc; MODO = ""; pinta(); });
+    caja.querySelectorAll("[data-dia-lista]").forEach(b => b.onclick = () => { SEL = +b.dataset.diaLista; VISTA = "dia"; MODO = ""; pinta(); });
+    caja.querySelectorAll("[data-dsd-cancela]").forEach(b => b.onclick = () => { MODO = ""; pinta(); });
+    caja.querySelectorAll("[data-dsd-nueva]").forEach(b => b.onclick = () => { MODO = "nueva"; pinta(); });
+    caja.querySelectorAll("[data-dsd-edita]").forEach(b => b.onclick = () => { MODO = "e:" + b.dataset.dsdEdita; pinta(); });
+    caja.querySelectorAll("[data-dsd-borra]").forEach(b => b.onclick = () => { MODO = "b:" + b.dataset.dsdBorra; pinta(); });
+    const mal = (t) => { const m = $("dsd-msg"); if (m) { m.textContent = t; m.className = "msg err"; } };
+    const descOk = (v) => { if (String(v || "").trim() === "") return null; const n = leeHoras(v); return Number.isFinite(n) && n > 0 && n <= 24 * 14 ? Math.round(n * 60) / 60 : NaN; };
+    if ($("dsd-borra-si")) $("dsd-borra-si").onclick = () => {
+      const id = $("dsd-borra-si").dataset.id; MOVIL.al();
+      DATOS.jornadas = DATOS.jornadas.filter(x => x.id !== id); MODO = ""; guarda(); pinta();
+    };
+    if ($("dsd-rapido")) $("dsd-rapido").onclick = () => {
+      const n = descOk($("dsd-rapido-h").value);
+      if (n == null || Number.isNaN(n)) return mal(T("Escribe las horas de descanso (por ejemplo 11 o 9,5)."));
+      const x = DATOS.jornadas.find(y => y.id === $("dsd-rapido").dataset.id); if (!x) return;
+      if (x.fin + n * H > Date.now() + MIN) return mal(T("Ese descanso todavía no ha terminado. Apúntalo cuando acabe."));
+      x.desc_h = n; guarda(); pinta();
+    };
+    if ($("dsd-guarda")) $("dsd-guarda").onclick = () => {
+      const id = $("dsd-guarda").dataset.id, x = id ? DATOS.jornadas.find(y => y.id === id) : null;
+      const ini = enDia(SEL, $("dsd-ini").value); let fin = enDia(SEL, $("dsd-fin").value);
+      if (ini == null || fin == null) return mal(T("Pon la hora de entrada y la de salida."));
+      if (fin <= ini) fin = enDia(masDias(SEL, 1), $("dsd-fin").value);
+      if (fin > Date.now() + MIN) return mal(T("El final no puede ser en el futuro."));
+      if (DATOS.jornadas.some(y => y.id !== id && ini < y.fin && fin > y.ini)) return mal(T("Se solapa con otra jornada que ya tienes apuntada."));
+      if (DATOS.lista.some(y => y.tipo !== "comp" && ini < y.fin && fin > y.ini)) return mal(T("Se solapa con un descanso semanal apuntado."));
+      const dc = $("dsd-desc") ? descOk($("dsd-desc").value) : undefined;
+      if (Number.isNaN(dc)) return mal(T("Escribe las horas de descanso (por ejemplo 11 o 9,5)."));
+      if (dc && fin + dc * H > Date.now() + MIN) return mal(T("Ese descanso todavía no ha terminado. Apúntalo cuando acabe."));
+      if (x) { x.ini = ini; x.fin = fin; if (dc !== undefined) { if (dc) x.desc_h = dc; else delete x.desc_h; } }
+      else { const n = { id: Date.now().toString(36), ini, fin, partido: false, doble: !!DATOS.doble, ferry: false }; if (dc) n.desc_h = dc; DATOS.jornadas.push(n); }
+      MODO = ""; guarda(); pinta();
+    };
   }
 
   // ---------- Copia en PDF ----------

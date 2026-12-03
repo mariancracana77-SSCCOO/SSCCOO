@@ -2496,6 +2496,69 @@ p.desc-tipo { margin: 6px 0 0; }
 .ds-bots .btn-ic { width: 40px; height: 40px; min-width: 0; min-height: 0; display: grid; place-items: center; }
 .ds-banda-cab b, .ds-cab > b { white-space: nowrap; }
 
+/* v261 (petición n.º 94 del padre, diseño «Jornadas: día y lista»): «Lo apuntado» por día y semana en lista */
+.dsd-vistas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 0 0 12px; border-radius: 12px; background: var(--ta-gs); }
+.dsd-vistas button { min-height: 44px; padding: 6px 4px; border: 0; border-radius: 9px; background: none; color: var(--suave); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; line-height: 1.15; }
+.dsd-vistas button[aria-pressed="true"] { background: var(--tarjeta); color: var(--tinta); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.dsd[hidden], .desc-filtro[hidden], .desc-lista[hidden] { display: none; }
+.dsd-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.dsd-cab > div { flex: 1; min-width: 0; text-align: center; }
+.dsd-cab b { display: block; font-size: 1.1rem; }
+.dsd-cab small { color: var(--suave); }
+.dsd-cab .btn-ic { width: 44px; height: 44px; display: grid; place-items: center; }
+.dsd-cab .btn-ic[disabled] { opacity: .3; cursor: default; }
+.dsd-hoy { text-align: center; margin: -4px 0 8px; }
+.dsd-tira { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.dsd-d { display: grid; justify-items: center; gap: 1px; min-height: 64px; padding: 7px 0; border: 1px solid var(--linea); border-radius: 12px; background: var(--tarjeta); color: var(--tinta); font: inherit; cursor: pointer; min-width: 0; }
+.dsd-d small { font-size: .75rem; color: var(--suave); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.dsd-d b { font-size: 1.05rem; }
+.dsd-d.hoy b { color: var(--rojo); }
+.dsd-d[aria-pressed="true"] { border: 2px solid var(--azul); padding: 6px 0; }
+.dsd-p { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--linea); }
+.dsd-p.v { background: var(--ta-v); } .dsd-p.a { background: var(--ta-a); } .dsd-p.r { background: var(--ta-r); }
+.dsd-p.p { background: transparent; box-shadow: inset 0 0 0 2px var(--ta-a); }
+.dsd-det { margin-top: 10px; padding: 14px; border: 1px solid var(--linea); border-radius: 16px; background: var(--tarjeta); }
+.dsd-fecha { margin: 0; color: var(--suave); font-size: .9rem; }
+.dsd-fecha::first-letter { text-transform: uppercase; }
+.dsd-sub { margin: 4px 0 6px; font-size: 1.15rem; }
+.dsd-j + .dsd-j { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linea); }
+.dsd-grande { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: 2px; }
+.dsd-grande b { font-family: var(--cond); font-size: 2rem; line-height: 1.1; }
+.dsd-grande span { color: var(--suave); }
+.dsd-pista { position: relative; height: 18px; margin: 12px 0 4px; border-radius: 9px; background: var(--ta-gs); overflow: hidden; }
+.dsd-pista i { position: absolute; top: 0; bottom: 0; border-radius: 9px; background: var(--azul); }
+.dsd-marcas { display: flex; justify-content: space-between; font-size: .75rem; color: var(--suave); }
+.dsd-caja { display: grid; gap: 2px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--ta-gs); color: var(--ta-g); }
+.dsd-caja small { font-size: .88rem; color: var(--tinta); opacity: .85; }
+.dsd-caja.v { background: var(--verde-suave); color: var(--ta-v); }
+.dsd-caja.a, .dsd-caja.p { background: var(--ambar-suave); color: var(--ta-a); }
+.dsd-caja.r { background: var(--rojo-suave); color: var(--ta-r); }
+.dsd-det .desc-mal { display: flex; gap: 6px; margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--rojo-suave); color: var(--ta-r); font-size: .9rem; }
+.dsd-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+.dsd-campos label, .dsd-una { display: grid; gap: 4px; font-size: .9rem; color: var(--suave); min-width: 0; }
+.dsd-una { margin-top: 10px; }
+.dsd-campos input, .dsd-una input { min-width: 0; width: 100%; box-sizing: border-box; }
+.dsd-det .botones { margin-top: 12px; }
+.dsd-bots .btn { display: inline-flex; gap: 6px; align-items: center; }
+.dsd-pregunta { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--rojo-suave); }
+.dsd-pregunta p { margin: 0; font-weight: 700; color: var(--ta-r); }
+.dsd-otra { margin: 12px 0 0; }
+.dsd-lista { border: 1px solid var(--linea); border-radius: 16px; background: var(--tarjeta); overflow: hidden; }
+.dsd-fila { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 12px 14px; border: 0; border-top: 1px solid var(--linea); background: none; color: var(--tinta); font: inherit; text-align: left; cursor: pointer; }
+.dsd-fila:first-child { border-top: 0; }
+.dsd-nom { width: 4.2em; flex: none; font-weight: 700; }
+.dsd-fila.hoy .dsd-nom { color: var(--rojo); }
+.dsd-centro { flex: 1; min-width: 0; }
+.dsd-centro b { display: block; font-size: 1.05rem; }
+.dsd-centro span { display: block; color: var(--suave); font-size: .88rem; overflow-wrap: anywhere; }
+.dsd-der { flex: none; min-width: 4.5em; text-align: right; color: var(--suave); font-size: .82rem; }
+.dsd-der b { display: block; font-size: 1rem; color: var(--tinta); }
+.dsd-der.p, .dsd-der.p b { color: var(--ta-a); } .dsd-der.r b { color: var(--ta-r); }
+.dsd-total { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin: 12px 4px 4px; }
+.dsd-total > span:first-child { color: var(--suave); }
+.dsd-leyenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 4px 14px; font-size: .82rem; color: var(--suave); }
+.dsd-leyenda span { display: inline-flex; align-items: center; gap: 5px; }
+
 /* v151: recuperar los datos de la app antigua y «Guardar mi copia ahora» (Mis descansos, Mis incentivos, Aparcamientos) */
 /* v167: copia de seguridad automática de los datos del conductor (datosMovil en config.js) */
 .seguridad-caja .botones { margin-top: 10px; }
