@@ -240,10 +240,10 @@
       for (let n = Math.floor(acc / (3 * H)) + 1; n * 3 * H <= acc + d; n++) { const t = g.s + n * 3 * H - acc; if (t >= a && t < b) out.push({ t, k: "c", que: "tres", p: cerca(t) }); }
       acc += d;
     });
-    (marcas || []).filter(m => m && m.t >= a && m.t < b && QUE_LUGAR[m.que]).forEach(m => out.push({ t: m.t, k: kEn(m.t), que: m.que, mano: true, pais: m.pais || "", p: isFinite(m.la) && isFinite(m.lo) ? { t: m.t, la: m.la, lo: m.lo, ac: m.ac } : null }));
+    (marcas || []).filter(m => m && m.t >= a && m.t < b && QUE_LUGAR[m.que]).forEach(m => out.push({ t: m.t, k: kEn(m.t), que: m.que, mano: true, pais: m.pais || "", zona: typeof m.zona === "string" ? m.zona.slice(0, 60) : "", p: isFinite(m.la) && isFinite(m.lo) ? { t: m.t, la: m.la, lo: m.lo, ac: m.ac } : null }));
     return out.sort((x, y) => x.t - y.t);
   }
-  const lugarTxt = (x) => QUE_LUGAR[x.que] + (x.mano ? " (apuntado a mano)" : "") + (x.pais ? " · " + (PAISES[x.pais] || x.pais) : "") + (x.k && K[x.k] && !x.mano ? " · " + K[x.k].n : "");
+  const lugarTxt = (x) => QUE_LUGAR[x.que] + (x.mano ? " (apuntado a mano)" : "") + (x.pais ? " · " + (PAISES[x.pais] || x.pais) : "") + (x.zona ? " · " + x.zona : "") + (x.k && K[x.k] && !x.mano ? " · " + K[x.k].n : "");
   // Países con su símbolo del tacógrafo (el conductor apunta dónde empieza y acaba la jornada y a qué país entra)
   const PAISES = { E: "España", AND: "Andorra", F: "Francia", P: "Portugal", I: "Italia", D: "Alemania", B: "Bélgica", NL: "Países Bajos", L: "Luxemburgo", CH: "Suiza", A: "Austria", UK: "Reino Unido", IRL: "Irlanda", MC: "Mónaco", PL: "Polonia", CZ: "Chequia", SK: "Eslovaquia", H: "Hungría", SLO: "Eslovenia", HR: "Croacia", RO: "Rumanía", BG: "Bulgaria", DK: "Dinamarca", S: "Suecia", FIN: "Finlandia", N: "Noruega", GR: "Grecia", MA: "Marruecos" };
   const QUE_LUGAR = { inicio: "Inicio de jornada", fin: "Fin de jornada", sale: "Sale (conducción)", para: "Parada", tres: "3 h de conducción acumulada", frontera: "Cruce de frontera" };
@@ -252,7 +252,10 @@
   const $ = (i) => document.getElementById(i);
   if (!$("v-registro")) return;
   // De momento solo en español: la función «traducir» aún no conoce el grupo «registro» (es del servidor, protegida).
-  const T = (x, o) => o ? String(x).replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m)) : x;
+  // Lorena (3/12/2026: «ten en cuenta las traducciones, es muy importante»): idiomas como las demás herramientas
+  // (zona-idioma.js, grupo «registro» de la función traducir: registro.js, ruta.js, auto.js y registro-copia.js)
+  const T = typeof ZonaIdioma === "function" ? ZonaIdioma("registro", "v-registro", () => { todo(); dispatchEvent(new Event("rg-idioma")); }).T : (x, o) => o ? String(x).replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m)) : x;
+  window.RegistroT = T; // ruta.js, auto.js y registro-copia.js traducen con este
   const KEY = "ccoo-registro", MAX = 50000; // v264: antes 3000 (se quitaban las más viejas sin avisar); 50000 son muchos años
   let st = { v: 1, log: [], deshacer: null, copia: null, seq: 0 };
   const copia = (k, texto) => { if (window.RegistroCopia) window.RegistroCopia.guarda(k, texto); }; // v264: segunda copia (registro-copia.js)
@@ -291,7 +294,11 @@
   const ico = (n) => `<svg class="icono" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   function botones() {
     const u = st.log[st.log.length - 1];
-    $("rg-botones").innerHTML = ORDEN.map(k => `<button type="button" class="rg-b rg-${K[k].t}${u && u.k === k ? " on" : ""}" data-k="${k}" aria-pressed="${!!(u && u.k === k)}">${ico(K[k].ic)}<span>${esc(T(K[k].n))}</span></button>`).join("");
+    // Lorena (3/12/2026): «un botón de me hago un descanso y pum, que pare». Como la tecla del tacógrafo: un toque.
+    // Lorena (3/12/2026): «si los dos son lo mismo, quita uno». El descanso solo está en el botón grande; las demás, abajo.
+    const enDesc = !!(u && u.k === "r");
+    $("rg-rapido").innerHTML = `<button type="button" class="rg-rapido-b rg-${K.r.t}${enDesc ? " on" : ""}" data-k="r" aria-pressed="${enDesc}">${ico(K.r.ic)}<span>${esc(enDesc ? T("En descanso") : T("Me hago un descanso"))}</span></button>`;
+    $("rg-botones").innerHTML = ORDEN.filter(k => k !== "r").map(k => `<button type="button" class="rg-b rg-${K[k].t}${u && u.k === k ? " on" : ""}" data-k="${k}" aria-pressed="${!!(u && u.k === k)}">${ico(K[k].ic)}<span>${esc(T(K[k].n))}</span></button>`).join("");
   }
   function reloj() {
     const now = Date.now(), u = st.log[st.log.length - 1];
@@ -309,21 +316,21 @@
     const a = avisos(st.log, now);
     if (fallo) a.unshift({ n: "er", x: fallo });
     $("rg-avisos").innerHTML = a.map(x => `<p class="rg-al rg-${x.n}">${ico(x.n === "ok" ? "check" : "alerta")}<span>${esc(T(x.x))}</span></p>`).join("");
-    $("rg-cifras").innerHTML = cifras(calcula(st.log, now), now);
+    $("rg-cifras").innerHTML = cifras(calcula(st.log, now), now, st.log, !!$("rg-cifras").querySelector("details[open]"));
   }
   // v264 (petición n.º 96: «como suelen ser los tacógrafos»): los tiempos en tres grupos, como la pantalla del aparato.
   // Cada fila: lo que llevas, el máximo y lo que queda (en rojo si te pasas). Lo dudoso sale marcado.
   const cuando = (t, now) => (inicioDia(t) === inicioDia(now) ? T("hoy") : inicioDia(t) === diaSiguiente(now) ? T("mañana") : dia(t)) + " " + T("a las") + " " + hora(t);
-  function cifras(c, now, log = st.log) {
-    const fila = (n, v, max, extra, mal) => `<div class="rg-cf${mal ? " rg-mal" : ""}"><span>${esc(T(n))}</span><b>${esc(v)}${max ? ` <small>/ ${esc(max)}</small>` : ""}</b>${extra ? `<small class="rg-cf-x">${esc(extra)}</small>` : ""}</div>`;
+  function cifras(c, now, log = st.log, abierto = false) {
+    const fila = (n, v, max, extra, mal) => `<div class="rg-cf${mal ? " rg-mal" : ""}"><span>${esc(n)}</span><b>${esc(v)}${max ? ` <small>/ ${esc(max)}</small>` : ""}</b>${extra ? `<small class="rg-cf-x">${esc(extra)}</small>` : ""}</div>`;
     const queda = (q, v, max) => v > max ? T("te pasas {x}", { x: dur(v - max) }) : T("quedan {x}", { x: dur(Math.ceil(q / M) * M) }); // lo usado se redondea hacia abajo y lo que queda hacia arriba: siempre suman el límite
     const tope = c.tope / H + ":00";
     let h = `<section class="rg-grupo"><h3>${ico("volante")}${esc(T("Conducción"))}</h3><div class="rg-filas">`
-      + fila("Seguida, desde la última pausa", dur(c.cont), "4:30", queda(c.quedaSeguida, c.cont, 4.5 * H) + (c.parte15 ? " · " + T("ya hiciste 15 min de pausa: falta la de 30") : ""), c.cont > 4.5 * H)
-      + fila("En la jornada", dur(c.jd), tope, queda(c.quedaDia, c.jd, c.tope) + (c.ampliadas < 2 && c.jd <= 9 * H ? " · " + T("hasta 10 h si te quedan jornadas de 10 h") : ""), c.jd > c.tope)
-      + fila("Esta semana (desde el lunes)", dur(c.wk), "56:00", queda(Math.max(0, 56 * H - c.wk), c.wk, 56 * H), c.wk > 56 * H)
-      + fila("Esta semana y la anterior", dur(c.dos), "90:00", queda(Math.max(0, 90 * H - c.dos), c.dos, 90 * H), c.dos > 90 * H)
-      + fila("Jornadas de 10 h esta semana", String(c.ampliadas), "2", c.ampliadas >= 2 ? T("ya no quedan: hoy, 9 h como mucho") : T("quedan {n}", { n: 2 - c.ampliadas }), c.ampliadas > 2)
+      + fila(T("Seguida, desde la última pausa"), dur(c.cont), "4:30", queda(c.quedaSeguida, c.cont, 4.5 * H) + (c.parte15 ? " · " + T("ya hiciste 15 min de pausa: falta la de 30") : ""), c.cont > 4.5 * H)
+      + fila(T("En la jornada"), dur(c.jd), tope, queda(c.quedaDia, c.jd, c.tope) + (c.ampliadas < 2 && c.jd <= 9 * H ? " · " + T("hasta 10 h si te quedan jornadas de 10 h") : ""), c.jd > c.tope)
+      + fila(T("Esta semana (desde el lunes)"), dur(c.wk), "56:00", queda(Math.max(0, 56 * H - c.wk), c.wk, 56 * H), c.wk > 56 * H)
+      + fila(T("Esta semana y la anterior"), dur(c.dos), "90:00", queda(Math.max(0, 90 * H - c.dos), c.dos, 90 * H), c.dos > 90 * H)
+      + fila(T("Jornadas de 10 h esta semana"), String(c.ampliadas), "2", c.ampliadas >= 2 ? T("ya no quedan: hoy, 9 h como mucho") : T("quedan {n}", { n: 2 - c.ampliadas }), c.ampliadas > 2)
       + `</div></section>`;
     const dd = c.diario;
     h += `<section class="rg-grupo rg-gr"><h3>${ico("cama")}${esc(T("Descansos"))}</h3><div class="rg-filas">`;
@@ -331,23 +338,54 @@
       const u = log[log.length - 1], d = now - u.s;
       const ya = d >= 45 * H ? "ya vale como descanso semanal normal" : d >= 24 * H ? "ya vale como descanso semanal reducido (24 h)" : d >= 11 * H ? "ya vale como descanso diario normal (11 h)"
         : d >= 9 * H ? "ya vale como descanso diario reducido (9 h)" : d >= 45 * M ? "ya vale como pausa (45 min)" : "aún no llega a pausa (45 min)";
-      h += fila("Descansando desde las " + hora(u.s), dur(d), "", T(ya));
+      h += fila(T("Descansando desde las {h}", { h: hora(u.s) }), dur(d), "", T(ya));
     } else {
-      h += fila("Desde el último descanso diario", dur(now - c.jIni), "", dd.seguro ? T("desde {c}", { c: cuando(c.jIni, now) }) : T("dato dudoso: no hay ningún descanso diario apuntado antes; se cuenta desde el primer apunte"), !dd.seguro ? false : now - c.jIni > 15 * H)
-        + fila("Empieza el descanso diario", T("antes de {c}", { c: cuando(dd.normalAntes, now) }), "", T("para hacer 11 h") + (dd.reducidoAntes ? " · " + T("o antes de {c} si es reducido de 9 h", { c: cuando(dd.reducidoAntes, now) }) : " · " + T("ya has hecho 3 reducidos: tiene que ser de 11 h")), now > (dd.reducidoAntes || dd.normalAntes));
+      h += fila(T("Desde el último descanso diario"), dur(now - c.jIni), "", dd.seguro ? T("desde {c}", { c: cuando(c.jIni, now) }) : T("dato dudoso: no hay ningún descanso diario apuntado antes; se cuenta desde el primer apunte"), !dd.seguro ? false : now - c.jIni > 15 * H)
+        + fila(T("Empieza el descanso diario"), T("antes de {c}", { c: cuando(dd.normalAntes, now) }), "", T("para hacer 11 h") + (dd.reducidoAntes ? " · " + T("o antes de {c} si es reducido de 9 h", { c: cuando(dd.reducidoAntes, now) }) : " · " + T("ya has hecho 3 reducidos: tiene que ser de 11 h")), now > (dd.reducidoAntes || dd.normalAntes));
     }
-    h += fila("Descansos diarios reducidos", String(c.reducidos), "3", T("desde el último descanso semanal"), c.reducidos > 3);
+    h += fila(T("Descansos diarios reducidos"), String(c.reducidos), "3", T("desde el último descanso semanal"), c.reducidos > 3);
     if (c.semanal) {
       const s = c.semanal, d = s.e - s.s;
-      h += fila(s.abierta ? "Descanso semanal (ahora)" : "Último descanso semanal", dur(d), "", (s.reducido ? T("reducido (menos de 45 h)") + " · " : "") + T("del {a} al {b}", { a: dia(s.s) + " " + hora(s.s), b: s.abierta ? T("ahora") : dia(s.e) + " " + hora(s.e) }));
-      if (c.semanalProx) h += fila("Empieza el descanso semanal", T("antes de {c}", { c: cuando(c.semanalProx.antes, now) }), "", T("seis periodos de 24 h desde el final del último"), now > c.semanalProx.antes);
-    } else h += fila("Descanso semanal", T("sin datos"), "", T("aún no hay ningún descanso de 24 h o más apuntado"));
+      h += fila(s.abierta ? T("Descanso semanal (ahora)") : T("Último descanso semanal"), dur(d), "", (s.reducido ? T("reducido (menos de 45 h)") + " · " : "") + T("del {a} al {b}", { a: dia(s.s) + " " + hora(s.s), b: s.abierta ? T("ahora") : dia(s.e) + " " + hora(s.e) }));
+      if (c.semanalProx) h += fila(T("Empieza el descanso semanal"), T("antes de {c}", { c: cuando(c.semanalProx.antes, now) }), "", T("seis periodos de 24 h desde el final del último"), now > c.semanalProx.antes);
+    } else h += fila(T("Descanso semanal"), T("sin datos"), "", T("aún no hay ningún descanso de 24 h o más apuntado"));
     h += `</div></section><section class="rg-grupo rg-go"><h3>${ico("martillos")}${esc(T("Jornada"))}</h3><div class="rg-filas">`
-      + fila("Trabajo (conducción y otros trabajos)", dur(c.jw), "", "")
-      + fila("Disponibilidad", dur(c.jdisp), "", "")
+      + fila(T("Trabajo (conducción y otros trabajos)"), dur(c.jw), "", "")
+      + fila(T("Disponibilidad"), dur(c.jdisp), "", "")
       + `</div></section>`;
-    return h;
+    // Lorena (3/12/2026, el padre: «demasiada información»): arriba solo lo que queda de conducción; lo demás, plegado
+    const corto = `<div class="rg-filas rg-corto">`
+      + fila(T("Conducción seguida"), dur(c.cont), "4:30", queda(c.quedaSeguida, c.cont, 4.5 * H), c.cont > 4.5 * H)
+      + fila(T("Conducción hoy"), dur(c.jd), tope, queda(c.quedaDia, c.jd, c.tope), c.jd > c.tope)
+      + fila(T("Conducción esta semana"), dur(c.wk), "56:00", queda(Math.max(0, 56 * H - c.wk), c.wk, 56 * H), c.wk > 56 * H)
+      + `</div>`;
+    return corto + `<details class="rg-todo"${abierto ? " open" : ""}><summary>${esc(T("Ver todos los tiempos y descansos"))}</summary><div class="rg-todo-dentro">${h}</div></details>`;
   }
+  // Lorena (3/12/2026): «un mini por día, semana o mes de lo que tienes guardado», para el manual y para el automático
+  /* textos */
+  const PER = { dia: "Hoy", semana: "Esta semana", mes: "Este mes" };
+  /* fin textos */
+  function periodo(per, now) {
+    if (per === "semana") { const a = lunes(now), d = new Date(a); d.setDate(d.getDate() + 7); return [a, d.getTime()]; }
+    if (per === "mes") { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(1); const a = d.getTime(); d.setMonth(d.getMonth() + 1); return [a, d.getTime()]; }
+    return [inicioDia(now), diaSiguiente(now)];
+  }
+  function resumen(caja, dameLog) {
+    const pinta = () => {
+      const now = Date.now(), per = PER[caja.dataset.per] ? caja.dataset.per : "dia", [a, b] = periodo(per, now), log = dameLog();
+      const r = tramo(log, a, Math.min(b, now), now), dias = new Set(r.acts.filter(x => x.t !== "r").map(x => inicioDia(x.s))).size;
+      const cf = (t, n, v) => `<div class="rg-res-c rg-${t}">${ico(K[t === "o" ? "o" : t].ic)}<span>${esc(T(n))}</span><b translate="no">${esc(dur(v))}</b></div>`;
+      caja.innerHTML = `<div class="rg-res-per" role="group" aria-label="${esc(T("Resumen de"))}">${Object.keys(PER).map(k => `<button type="button" class="rg-res-b" data-per="${k}" aria-pressed="${k === per}">${esc(T(PER[k]))}</button>`).join("")}</div>`
+        + (r.acts.length ? `<div class="rg-res-cifras">${cf("c", "Conducción", r.tot.c)}${cf("o", "Otros trabajos", r.tot.o)}${cf("d", "Disponibilidad", r.tot.d)}${cf("r", "Descanso", r.tot.r)}</div>`
+          + (per !== "dia" ? `<p class="zc-pista rg-res-dias">${esc(T("Días trabajados: {n}", { n: dias }))}</p>` : "")
+          : `<p class="zc-pista">${esc(T("Aún no hay nada apuntado en este tiempo."))}</p>`);
+    };
+    caja.addEventListener("click", (e) => { const b = e.target.closest("[data-per]"); if (!b) return; caja.dataset.per = b.dataset.per; pinta(); const n = caja.querySelector(`[data-per="${b.dataset.per}"]`); if (n) n.focus(); });
+    pinta();
+    return pinta;
+  }
+  const pintaResumen = resumen($("rg-resumen"), () => st.log);
+
   function lista() {
     const now = Date.now(), g = tramos(st.log, now), n = st.log.length;
     let h = "";
@@ -370,9 +408,10 @@
     $("rg-pdf").disabled = !st.log.length; $("rg-pdf-mandar").disabled = !st.log.length;
     $("rg-pide-todo").hidden = !(pide && pide.que === "todo");
   }
-  function todo() { botones(); reloj(); lista(); porDias(); }
+  function todo() { botones(); reloj(); lista(); porDias(); pintaResumen(); }
 
   $("rg-botones").addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) empieza(b.dataset.k); });
+  $("rg-rapido").addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b && !b.classList.contains("on")) { empieza(b.dataset.k); const n = $("rg-rapido").querySelector("button"); if (n) n.focus(); } });
   $("rg-lista").addEventListener("click", (e) => {
     const b = e.target.closest("[data-borra]"), si = e.target.closest("[data-si-borra]");
     if (si) {
@@ -429,7 +468,7 @@
   });
   // ---------- Día a día (v264, petición n.º 96: «registrar por días en un sitio y ver lo que has hecho») ----------
   // Un día de 00:00 a 24:00, como la impresión diaria del tacógrafo: barra de 24 h, totales, descansos, actividades y ruta.
-  const fechaLarga = (t) => { const s = new Date(t).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); return s.charAt(0).toUpperCase() + s.slice(1); };
+  const fechaLarga = (t) => { const o = { weekday: "long", day: "numeric", month: "long", year: "numeric" }; let s; try { s = new Date(t).toLocaleDateString((typeof miIdioma === "function" && miIdioma()) || "es-ES", o); } catch (_) { s = new Date(t).toLocaleDateString("es-ES", o); } return s.charAt(0).toUpperCase() + s.slice(1); };
   const ALTO = { c: 100, o: 75, d: 50, r: 25 }; // en la barra, como en el tacógrafo: conducción la más alta, descanso la más baja
   // Marcas de lo dudoso o recortado de cada actividad (la pantalla y el PDF dicen lo mismo)
   function marcas(x) {
@@ -679,6 +718,7 @@
     if (document.hidden || !$("v-registro").classList.contains("activa")) return;
     reloj();
     if (++vuelta % 60 === 0 && !pide && !$("rg-lista").contains(document.activeElement)) lista();
+    if (vuelta % 60 === 0 && !$("rg-resumen").contains(document.activeElement)) pintaResumen();
     if (vuelta % 60 === 0 && diaVer == null && !$("rg-dias").contains(document.activeElement)) porDias();
   }, 1000);
   // Al volver a la app (bloqueo, otra app) se recalcula enseguida
@@ -699,6 +739,6 @@
     return nuevos.length;
   }
   // Lorena (3/12/2026): el registro automático (auto.js) pinta sus cifras igual que las de arriba, con su propio log
-  window.RegistroPantalla = { cifras: (log, now) => cifras(calcula(log, now), now, log), relee, mezcla, refresca: () => { const f = $("rg-km-form"); if (diaVer == null && !(f && !f.hidden)) rutaDia(inicioDia(Date.now()), diaSiguiente(Date.now())); }, actual: () => st.log[st.log.length - 1] || null };
+  window.RegistroPantalla = { cifras: (log, now, abierto) => cifras(calcula(log, now), now, log, abierto), log: () => st.log.slice(), resumen, relee, mezcla, refresca: () => { const f = $("rg-km-form"); if (diaVer == null && !(f && !f.hidden)) rutaDia(inicioDia(Date.now()), diaSiguiente(Date.now())); }, actual: () => st.log[st.log.length - 1] || null };
   todo();
 })();

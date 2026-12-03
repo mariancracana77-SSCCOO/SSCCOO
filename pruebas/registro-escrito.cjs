@@ -7,37 +7,40 @@ let mal = 0; const ok = (c, t) => { if (!c) { mal++; console.log("FALLA:", t); }
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, serviceWorkers: "block", permissions: [], acceptDownloads: true });
   await ctx.route("**/lib/supabase.js*", r => r.fulfill({ contentType: "application/javascript", body: MOCK }));
   await ctx.route("**/lib/leaflet*", r => r.abort()); await ctx.route("https://tile.openstreetmap.org/**", r => r.abort());
-  await ctx.addInitScript(() => { if (localStorage.getItem("ccoo-bienvenida")) return; localStorage.setItem("ccoo-bienvenida", "1"); localStorage.setItem("ccoo-aviso-privacidad", "1"); localStorage.setItem("ccoo-registro-ruta", JSON.stringify({ on: true })); });
+  await ctx.addInitScript(() => { addEventListener("DOMContentLoaded", () => document.querySelectorAll("#v-registro details").forEach(d => { d.open = true; })); if (localStorage.getItem("ccoo-bienvenida")) return; localStorage.setItem("ccoo-bienvenida", "1"); localStorage.setItem("ccoo-aviso-privacidad", "1"); localStorage.setItem("ccoo-registro-ruta", JSON.stringify({ on: true })); });
   const p = await ctx.newPage();
   p.on("pageerror", e => errs.push("pageerror " + e.message)); p.on("console", m => { if (m.type() === "error" && !/ERR_FAILED|leaflet/i.test(m.text())) errs.push(m.text()); });
   await p.goto("http://localhost:8765/index.html#registro", { waitUntil: "load" }); await p.waitForTimeout(1500);
   await p.addStyleTag({ content: "#bienvenida,.aviso-privacidad,.banda-instalar{display:none!important}" });
   const t = async s => (await p.textContent(s)).replace(/\s+/g, " ").trim();
-  const orden = await p.evaluate(() => ["rg-cifras", "rg-marcas", "rg-lista", "rg-dias", "rg-guarda", "rg-ruta"].map(i => document.getElementById(i).getBoundingClientRect().top + scrollY));
+  const orden = await p.evaluate(() => ["rg-cifras", "rg-marcas", "rg-apuntado", "rg-dias", "rg-guarda", "rg-ruta"].map(i => document.getElementById(i).getBoundingClientRect().top + scrollY));
   ok(orden.every((x, i) => !i || orden[i - 1] < x) && orden[2] < (await p.evaluate(() => document.querySelector(".rg-pdfc").getBoundingClientRect().top + scrollY)), "orden: cifras, inicio/fin, lo apuntado, día a día, PDF, que no se pierda, y el mapa al final");
   await p.screenshot({ path: OUT + "escrito-arriba.png", fullPage: false });
-  // Inicio de jornada a las 07:30, sin ubicación
-  await p.fill("#rg-marca-h", "00:05"); await p.click('[data-marca="inicio"]'); await p.waitForTimeout(400);
-  const mi = await t("#rg-marca-msg"); ok(/Inicio de jornada a las 00:05/.test(mi) && /hora puesta a mano/.test(mi), "inicio con hora puesta: " + mi);
-  ok(!(await p.isVisible("#rg-ruta-pide")), "no pregunta nada de la ruta al marcar");
-  // «No usar mi ubicación»: aunque haya permiso, se apunta solo hora y país, y se recuerda
-  await p.check("#rg-marca-sinubi"); await p.click('[data-marca="inicio"]'); await p.waitForTimeout(300);
-  ok(/lo has elegido/.test(await t("#rg-marca-msg")), "inicio con «No usar mi ubicación»: " + await t("#rg-marca-msg"));
+  // Lorena (3/12/2026): solo el país (y la zona, si quiere) donde empieza y donde acaba, escrito
+  await p.selectOption("#rg-pais-ini", "F"); await p.waitForTimeout(300);
+  ok(/empiezas la jornada en Francia/.test(await t("#rg-marca-msg")), "país donde empieza: " + await t("#rg-marca-msg"));
+  ok(!(await p.isVisible("#rg-ruta-pide")), "no pregunta nada de la ruta al poner el país");
+  await p.selectOption("#rg-pais-ini", "E"); await p.fill("#rg-zona-ini", "Girona <b>"); await p.press("#rg-zona-ini", "Tab"); await p.waitForTimeout(300);
+  ok(/empiezas la jornada en España, Girona/.test(await t("#rg-marca-msg")), "cambiarlo no duplica y la zona se añade: " + await t("#rg-marca-msg"));
   await p.reload({ waitUntil: "load" }); await p.waitForTimeout(1200); await p.addStyleTag({ content: "#bienvenida,.aviso-privacidad,.banda-instalar{display:none!important}" });
-  ok(await p.isChecked("#rg-marca-sinubi"), "la casilla se recuerda al volver");
-  await p.uncheck("#rg-marca-sinubi");
+  ok(await p.inputValue("#rg-pais-ini") === "E" && await p.inputValue("#rg-zona-ini") === "Girona b", "se recuerda al volver (sin < >)");
   await p.click('[data-k="c"]'); await p.waitForTimeout(1500);
   ok(/Conducción/.test(await t("#rg-que")), "Conducción funciona sin permiso de ubicación");
-  await p.click('[data-k="r"]'); await p.waitForTimeout(300);
-  await p.click('[data-marca="frontera"]'); await p.waitForTimeout(2000);
-  ok(/Entrada en el país/.test(await t("#rg-marca-msg")) && /sin ubicación/.test(await t("#rg-marca-msg")), "frontera sin ubicación: " + await t("#rg-marca-msg"));
-  await p.click('[data-marca="fin"]'); await p.waitForTimeout(2000);
-  ok(/Fin de jornada/.test(await t("#rg-marca-msg")), "fin de jornada apuntado");
+  ok(/Me hago un descanso/.test(await t("#rg-rapido")), "botón grande «Me hago un descanso»");
+  await p.click("#rg-rapido button"); await p.waitForTimeout(300);
+  ok(/Descanso/.test(await t("#rg-que")) && /En descanso/.test(await t("#rg-rapido")) && !/Descanso/.test(await t("#rg-botones")), "un toque y para: descanso");
+  await p.selectOption("#rg-pais-fin", "P"); await p.waitForTimeout(300);
+  ok(/acabas la jornada en Portugal/.test(await t("#rg-marca-msg")), "país donde acaba");
+  const mm = await p.evaluate(() => JSON.parse(localStorage.getItem("ccoo-registro-marcas")));
+  ok(mm.length === 2 && mm[0].que === "inicio" && mm[0].pais === "E" && mm[1].que === "fin" && mm[1].pais === "P" && mm.every(m => m.la == null), "dos marcas, sin ubicación");
+  ok(/Hoy/.test(await t("#rg-resumen")) && /Conducción/.test(await t("#rg-resumen")), "resumen de hoy");
+  await p.click('#rg-resumen [data-per="mes"]'); await p.waitForTimeout(100);
+  ok(await p.getAttribute('#rg-resumen [data-per="mes"]', "aria-pressed") === "true" && /Días trabajados: 1/.test(await t("#rg-resumen")), "resumen del mes");
   // Corregir la hora de inicio de la actividad
   await p.click("#rg-fix-btn"); await p.waitForTimeout(200);
   const vis = await p.isVisible("#rg-fix"); ok(vis, "sale «Corregir hora» de lo de ahora");
   const lis = await t("#rg-lista"); ok(/Conducción/.test(lis) && /Descanso/.test(lis), "lo apuntado sale en la lista");
-  const dia = await t("#rg-dia"); ok(/Inicio de jornada \(apuntado a mano\)/.test(dia) && /Fin de jornada \(apuntado a mano\)/.test(dia), "día a día con inicio y fin a mano: " + dia.slice(0, 200));
+  const dia = await t("#rg-dia"); ok(/Inicio de jornada \(apuntado a mano\) · España · Girona b/.test(dia) && /Fin de jornada \(apuntado a mano\) · Portugal/.test(dia), "día a día con inicio y fin a mano: " + dia.slice(0, 200));
   await p.evaluate(() => document.querySelector(".rg-pdfc").scrollIntoView());
   const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 15000 }), p.click("#rg-pdf")]);
   await dl.saveAs(OUT + "escrito.pdf"); ok(fs.statSync(OUT + "escrito.pdf").size > 2000, "el PDF sale sin mapa ni ubicación");

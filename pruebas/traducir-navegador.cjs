@@ -20,7 +20,7 @@ const MIRA = `(() => {
     if (bloque(el)) { out.push(marca(el)); return; }
     for (const n of el.childNodes) { if (n.nodeType === 1) r(n); else if (n.nodeType === 3 && L.test(n.data)) out.push(j(n.data)); } };
   r(document.querySelector(".vista.activa")); return out; })()`;
-const PERMITIDOS = [/^[\d.,\s]+ h$/, /^\*\*ZZ /, /^X?\d+$/, /^[\d.]+ kg$/]; // «147,2 h» (cifra con unidad), una negrita ya traducida y la placa «X338» y los kilos de «Peso por ejes» («12.750 kg»)
+const PERMITIDOS = [/^[\d.,\s]+ h$/, /^\*\*ZZ /, /^X?\d+$/, /^[\d.]+ kg$/, /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), \w+ \d+, \d{4}$/]; // y la fecha larga del registro, que ya sale en el idioma del navegador (inglés) // «147,2 h» (cifra con unidad), una negrita ya traducida y la placa «X338» y los kilos de «Peso por ejes» («12.750 kg»)
 (async () => {
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 412, height: 900 } });
   await ctx.route("**/lib/supabase.js*", r => r.fulfill({ contentType: "application/javascript", body: MOCK }));
@@ -33,7 +33,7 @@ const PERMITIDOS = [/^[\d.,\s]+ h$/, /^\*\*ZZ /, /^X?\d+$/, /^[\d.]+ kg$/]; // �
     if (fallan.length) { mal++; console.log(`MAL ${nombre}: ${fallan.length} textos ${debe ? "sin traducir" : "sin volver al español"}:`, fallan.slice(0, 8)); }
     else console.log(`OK  ${nombre} (${vistos.length} textos)`);
   };
-  for (const [g, hash] of [["finiquito", "finiquito"], ["hora", "hora"], ["diccionario", "diccionario"], ["adr", "adr"], ["carga", "carga"], ["ejes", "ejes"], ["sobresale", "sobresale"], ["conversor", "conversor"], ["muelles", "muelles"], ["testigos", "testigos"], ["nomina", "nomina"], ["tapar", "tapar"]]) {
+  for (const [g, hash] of [["finiquito", "finiquito"], ["hora", "hora"], ["diccionario", "diccionario"], ["adr", "adr"], ["carga", "carga"], ["ejes", "ejes"], ["sobresale", "sobresale"], ["conversor", "conversor"], ["muelles", "muelles"], ["testigos", "testigos"], ["nomina", "nomina"], ["tapar", "tapar"], ["registro", "registro"]]) {
     await p.goto(BASE + "#" + hash); await p.waitForTimeout(700);
     await p.evaluate(([g, lista]) => {
       try { localStorage.removeItem("ccoo-mi-idioma"); localStorage.removeItem("ccoo-textos-" + g); } catch (_) {}

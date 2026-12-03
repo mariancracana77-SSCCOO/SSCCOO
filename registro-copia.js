@@ -11,7 +11,7 @@
   const $ = (i) => document.getElementById(i);
   if (!$("v-registro") || !window.RegistroCuentas) return;
   const RC = window.RegistroCuentas, { hora } = RC;
-  const T = (x, o) => o ? String(x).replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m)) : x;
+  const T = (x, o) => window.RegistroT ? window.RegistroT(x, o) : o ? String(x).replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m)) : x;
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ico = (n) => `<svg class="icono" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const KEYS = ["ccoo-registro", "ccoo-registro-marcas", "ccoo-registro-km", "ccoo-registro-ruta", "ccoo-registro-marcas-pais", "ccoo-registro-auto"];
@@ -221,7 +221,9 @@
 
   window.RegistroCopia = { guarda, punto, borraPuntos, alerta, estado };
   pintaAlertas();
+
   estado();
+  addEventListener("rg-idioma", () => { estado(); pintaAlertas(); });
   // Se carga antes que ruta.js (que ya puede avisar al abrir); la comprobación espera a que esté todo
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", comprueba); else comprueba();
 })();

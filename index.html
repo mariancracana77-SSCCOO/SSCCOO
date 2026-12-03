@@ -988,6 +988,8 @@
     <h1 class="titulo-vista">Registro del conductor</h1>
     <p class="intro-vista">Para apuntar lo que haces mientras el tacógrafo no funciona. Pulsa la actividad al empezarla: sigue contando aunque bloquees el móvil o cierres la web.</p>
     <div class="rg-alerta" id="rg-alerta" role="alert" hidden></div>
+    <h2 class="rg-parte"><svg class="icono" aria-hidden="true"><use href="#i-editar"/></svg>Parte manual</h2>
+    <p class="zc-pista rg-parte-pista">Pulsa lo que estás haciendo. El tiempo sigue contando aunque bloquees el móvil.</p>
     <div class="rg-ahora" id="rg-ahora" aria-live="polite">
       <p class="rg-que" id="rg-que">Sin actividad</p>
       <p class="rg-tiempo" id="rg-tiempo" translate="no">0:00:00</p>
@@ -1000,30 +1002,31 @@
       <p class="zc-error" id="rg-fix-msg" role="alert"></p>
       <div class="rg-acc"><button type="submit" class="btn">Guardar la hora</button><button type="button" class="btn sec" id="rg-fix-no">Cancelar</button></div>
     </form>
+    <div class="rg-rapido" id="rg-rapido"></div>
     <div class="rg-botones" id="rg-botones" role="group" aria-label="Actividad"></div>
-    <div id="rg-avisos" class="rg-avisos"></div>
-    <div class="panel zc-caja rg-cifras" id="rg-cifras"></div>
-    <!-- v264 (Lorena): apuntar a mano el inicio y el fin de la jornada y la entrada en otro país, como en el tacógrafo (ruta.js). Va por escrito: funciona sin ubicación y sin mapa -->
-    <div class="panel zc-caja rg-marcas" id="rg-marcas">
-      <h2><svg class="icono" aria-hidden="true"><use href="#i-lugar"/></svg>Inicio, fin de jornada y frontera</h2>
-      <p class="zc-pista">El tacógrafo pide el país al empezar y al acabar la jornada y al entrar en otro país. Aquí lo mismo: elige el país y pulsa. Se guarda la hora (o la que pongas si lo apuntas más tarde) y, si el móvil deja, dónde estás. Funciona aunque no haya ubicación. Solo en este móvil.</p>
-      <label for="rg-pais">País</label>
-      <select id="rg-pais"><option value="E">España (E)</option><option value="AND">Andorra (AND)</option><option value="F">Francia (F)</option><option value="P">Portugal (P)</option><option value="I">Italia (I)</option><option value="D">Alemania (D)</option><option value="B">Bélgica (B)</option><option value="NL">Países Bajos (NL)</option><option value="L">Luxemburgo (L)</option><option value="CH">Suiza (CH)</option><option value="A">Austria (A)</option><option value="UK">Reino Unido (UK)</option><option value="IRL">Irlanda (IRL)</option><option value="MC">Mónaco (MC)</option><option value="PL">Polonia (PL)</option><option value="CZ">Chequia (CZ)</option><option value="SK">Eslovaquia (SK)</option><option value="H">Hungría (H)</option><option value="SLO">Eslovenia (SLO)</option><option value="HR">Croacia (HR)</option><option value="RO">Rumanía (RO)</option><option value="BG">Bulgaria (BG)</option><option value="DK">Dinamarca (DK)</option><option value="S">Suecia (S)</option><option value="FIN">Finlandia (FIN)</option><option value="N">Noruega (N)</option><option value="GR">Grecia (GR)</option><option value="MA">Marruecos (MA)</option></select>
-      <label for="rg-marca-h">Hora (déjala vacía si es ahora)</label>
-      <input id="rg-marca-h" type="time">
-      <label class="rg-check"><input type="checkbox" id="rg-marca-sinubi"> No usar mi ubicación (solo la hora y el país)</label>
-      <div class="rg-acc">
-        <button type="button" class="btn zc-btn" data-marca="inicio"><span>Empiezo la jornada aquí</span></button>
-        <button type="button" class="btn zc-btn" data-marca="fin"><span>Acabo la jornada aquí</span></button>
-        <button type="button" class="btn sec" data-marca="frontera"><span>He entrado en este país</span></button>
-      </div>
-      <p class="rg-marca-msg" id="rg-marca-msg" role="status" aria-live="polite"></p>
-      <button type="button" class="btn sec" id="rg-marca-quita" hidden><span>Quitar la última marca</span></button>
-    </div>
-    <div class="panel zc-caja">
-      <div class="rg-acc">
+    <div class="rg-acc rg-arreglos">
         <button type="button" class="btn sec" id="rg-deshacer" hidden><svg class="icono" aria-hidden="true"><use href="#i-recuperar"/></svg><span>Deshacer el último cambio</span></button>
         <button type="button" class="btn sec" id="rg-fix-btn"><svg class="icono" aria-hidden="true"><use href="#i-editar"/></svg><span>Corregir hora de inicio</span></button>
+    </div>
+    <div id="rg-avisos" class="rg-avisos"></div>
+    <div class="panel zc-caja rg-cifras" id="rg-cifras"></div>
+    <div class="panel zc-caja rg-resumen" id="rg-resumen" data-per="dia"></div>
+    <!-- Lorena (3/12/2026): solo el país donde empieza y donde acaba la jornada, escrito. Nada más (ruta.js) -->
+    <div class="panel zc-caja rg-marcas" id="rg-marcas">
+      <h2><svg class="icono" aria-hidden="true"><use href="#i-lugar"/></svg>País de la jornada de hoy</h2>
+      <label for="rg-pais-ini">País donde empiezas</label>
+      <select id="rg-pais-ini" data-que="inicio"><option value="">Sin poner</option><option value="E">España (E)</option><option value="AND">Andorra (AND)</option><option value="F">Francia (F)</option><option value="P">Portugal (P)</option><option value="I">Italia (I)</option><option value="D">Alemania (D)</option><option value="B">Bélgica (B)</option><option value="NL">Países Bajos (NL)</option><option value="L">Luxemburgo (L)</option><option value="CH">Suiza (CH)</option><option value="A">Austria (A)</option><option value="UK">Reino Unido (UK)</option><option value="IRL">Irlanda (IRL)</option><option value="MC">Mónaco (MC)</option><option value="PL">Polonia (PL)</option><option value="CZ">Chequia (CZ)</option><option value="SK">Eslovaquia (SK)</option><option value="H">Hungría (H)</option><option value="SLO">Eslovenia (SLO)</option><option value="HR">Croacia (HR)</option><option value="RO">Rumanía (RO)</option><option value="BG">Bulgaria (BG)</option><option value="DK">Dinamarca (DK)</option><option value="S">Suecia (S)</option><option value="FIN">Finlandia (FIN)</option><option value="N">Noruega (N)</option><option value="GR">Grecia (GR)</option><option value="MA">Marruecos (MA)</option></select>
+      <label for="rg-zona-ini">Zona o ciudad (si quieres)</label>
+      <input id="rg-zona-ini" type="text" maxlength="60" autocomplete="off" data-que="inicio" translate="no">
+      <label for="rg-pais-fin">País donde acabas</label>
+      <select id="rg-pais-fin" data-que="fin"><option value="">Sin poner</option><option value="E">España (E)</option><option value="AND">Andorra (AND)</option><option value="F">Francia (F)</option><option value="P">Portugal (P)</option><option value="I">Italia (I)</option><option value="D">Alemania (D)</option><option value="B">Bélgica (B)</option><option value="NL">Países Bajos (NL)</option><option value="L">Luxemburgo (L)</option><option value="CH">Suiza (CH)</option><option value="A">Austria (A)</option><option value="UK">Reino Unido (UK)</option><option value="IRL">Irlanda (IRL)</option><option value="MC">Mónaco (MC)</option><option value="PL">Polonia (PL)</option><option value="CZ">Chequia (CZ)</option><option value="SK">Eslovaquia (SK)</option><option value="H">Hungría (H)</option><option value="SLO">Eslovenia (SLO)</option><option value="HR">Croacia (HR)</option><option value="RO">Rumanía (RO)</option><option value="BG">Bulgaria (BG)</option><option value="DK">Dinamarca (DK)</option><option value="S">Suecia (S)</option><option value="FIN">Finlandia (FIN)</option><option value="N">Noruega (N)</option><option value="GR">Grecia (GR)</option><option value="MA">Marruecos (MA)</option></select>
+      <label for="rg-zona-fin">Zona o ciudad (si quieres)</label>
+      <input id="rg-zona-fin" type="text" maxlength="60" autocomplete="off" data-que="fin" translate="no">
+      <p class="rg-marca-msg" id="rg-marca-msg" role="status" aria-live="polite"></p>
+    </div>
+    <details class="panel zc-caja rg-plega" id="rg-apuntado">
+      <summary><h2><svg class="icono" aria-hidden="true"><use href="#i-reloj"/></svg>Lo apuntado</h2></summary>
+      <div class="rg-acc">
         <button type="button" class="btn sec" id="rg-copiar"><svg class="icono" aria-hidden="true"><use href="#i-copia"/></svg><span>Copiar resumen</span></button>
         <button type="button" class="btn sec" id="rg-recupera" hidden><svg class="icono" aria-hidden="true"><use href="#i-recuperar"/></svg><span>Recuperar lo borrado</span></button>
         <button type="button" class="btn sec rg-peligro" id="rg-borra-todo" hidden><svg class="icono" aria-hidden="true"><use href="#i-borrar"/></svg><span>Borrar todo</span></button>
@@ -1034,11 +1037,10 @@
       </div>
       <p class="zc-pista" id="rg-copiado" aria-live="polite"></p>
       <textarea id="rg-texto" class="rg-texto" rows="8" readonly hidden aria-label="Resumen para copiar"></textarea>
-      <h2>Lo apuntado</h2>
       <ul class="rg-lista" id="rg-lista"></ul>
-    </div>
-    <div class="panel zc-caja rg-dias" id="rg-dias">
-      <h2><svg class="icono" aria-hidden="true"><use href="#i-calendario"/></svg>Día a día</h2>
+    </details>
+    <details class="panel zc-caja rg-dias rg-plega" id="rg-dias">
+      <summary><h2><svg class="icono" aria-hidden="true"><use href="#i-calendario"/></svg>Día a día</h2></summary>
       <div class="rg-dnav">
         <button type="button" class="btn sec" id="rg-dant" aria-label="Día anterior"><svg class="icono" aria-hidden="true"><use href="#i-izq"/></svg><span>Anterior</span></button>
         <b id="rg-dfecha" aria-live="polite"></b>
@@ -1046,9 +1048,9 @@
       </div>
       <button type="button" class="btn-txt rg-dhoy" id="rg-dhoy" hidden>Volver a hoy</button>
       <div id="rg-dia"></div>
-    </div>
-    <div class="panel zc-caja rg-pdfc">
-      <h2><svg class="icono" aria-hidden="true"><use href="#i-descargar"/></svg>Sacar en PDF</h2>
+    </details>
+    <details class="panel zc-caja rg-pdfc rg-plega" id="rg-pdfc">
+      <summary><h2><svg class="icono" aria-hidden="true"><use href="#i-descargar"/></svg>Sacar en PDF</h2></summary>
       <label for="rg-pdf-que">Qué días</label>
       <select id="rg-pdf-que">
         <option value="hoy">Hoy</option>
@@ -1068,10 +1070,10 @@
         <button type="button" class="btn sec" id="rg-pdf-mandar" hidden><svg class="icono" aria-hidden="true"><use href="#i-compartir"/></svg><span>Mandar el PDF</span></button>
       </div>
       <p class="zc-error" id="rg-pdf-msg" role="status"></p>
-    </div>
+    </details>
     <!-- v264 (Lorena): que no se pierda nada (registro-copia.js): segunda copia, comprobación al abrir y copia en archivo -->
-    <div class="panel zc-caja rg-guarda" id="rg-guarda">
-      <h2><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>Que no se pierda nada</h2>
+    <details class="panel zc-caja rg-guarda rg-plega" id="rg-guarda">
+      <summary><h2><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>Que no se pierda nada</h2></summary>
       <p class="zc-pista">Cada actividad, cada punto de la ruta y cada marca se guardan en el móvil en el mismo momento, uno a uno, y además en una segunda copia aparte. Al abrir se comprueba que no falte nada y, si falta, se recupera y se avisa.</p>
       <ul class="rg-guarda-estado" id="rg-guarda-estado" aria-live="polite"><li>Comprobando…</li></ul>
       <div class="rg-acc">
@@ -1083,10 +1085,12 @@
       <p class="rg-guarda-msg" id="rg-guarda-msg" role="status" aria-live="polite"></p>
       <p class="zc-pista">Recuperar de un archivo solo añade lo que falte; no quita nada. La copia no se sube a ningún sitio: tú decides dónde guardarla.</p>
       <p class="zc-pista"><b>Lo que esta web no puede hacer:</b> apuntar la ruta con la pantalla apagada, con la web cerrada o con otra app delante (ese rato sale como hueco y se avisa al volver). El tiempo de las actividades sí sigue contando, porque se guarda la hora de inicio. Si se borran los datos del navegador o se desinstala la app, se pierden las dos copias del móvil: para eso está la copia en archivo.</p>
-    </div>
+    </details>
     <!-- v264 (petición n.º 96): extra aparte: ruta por ubicación y mapa (ruta.js). Si falla o no hay permiso, lo escrito sigue igual -->
+    <h2 class="rg-parte"><svg class="icono" aria-hidden="true"><use href="#i-mapa"/></svg>Parte automática</h2>
+    <p class="zc-pista rg-parte-pista">Aparte de lo de arriba: el mapa de tu ruta y un registro que se llena solo mientras vas en ruta.</p>
     <div class="panel zc-caja rg-ruta" id="rg-ruta">
-      <h2><svg class="icono" aria-hidden="true"><use href="#i-mapa"/></svg>Modo ruta: mapa y apuntado automático</h2>
+      <h2 class="sr-only">Modo ruta</h2>
       <!-- Lorena (3/12/2026): abajo «modo ruta» con el mapa y, al lado, un botón «Modo automático» que llena solo, debajo, un registro como el de arriba (auto.js) -->
       <div class="rg-mapa-sitio" id="rg-mapa-sitio"></div>
       <div class="rg-auto-pon" id="rg-auto-pon">
@@ -1105,6 +1109,7 @@
           <select id="rg-auto-parado"><option value="r">Pausa o descanso</option><option value="o">Otros trabajos</option><option value="d">Disponibilidad</option></select></label>
         <div id="rg-auto-avisos" class="rg-avisos"></div>
         <div class="rg-cifras rg-auto-cifras" id="rg-auto-cifras"></div>
+        <div class="rg-resumen" id="rg-auto-resumen" data-per="dia"></div>
         <h3>Lo apuntado solo</h3>
         <ul class="rg-lista" id="rg-auto-lista"></ul>
         <div class="rg-acc">
@@ -1117,12 +1122,13 @@
         </div>
         <p class="rg-auto-msg" id="rg-auto-msg" role="status" aria-live="polite"></p>
       </div>
-      <h3 class="rg-ruta-sub">La ruta del mapa</h3>
       <p class="rg-ruta-estado" id="rg-ruta-estado" aria-live="polite">Cargando…</p>
       <div class="rg-pregunta rg-azul" id="rg-ruta-pide" hidden>
         <p>¿Apunto la ruta mientras conduces? El móvil te pedirá permiso de ubicación una vez. La ruta se guarda solo en este móvil: no se manda a ningún sitio.</p>
         <div class="rg-acc"><button type="button" class="btn" id="rg-ruta-si">Sí, apuntar la ruta</button><button type="button" class="btn sec" id="rg-ruta-no">Ahora no</button></div>
       </div>
+      <details class="rg-plega rg-ruta-aj">
+      <summary><h3>Ajustes de la ruta del mapa</h3></summary>
       <div class="rg-acc">
         <button type="button" class="btn zc-btn" id="rg-ruta-mapa"><svg class="icono" aria-hidden="true"><use href="#i-mapa"/></svg><span>Ver la ruta de hoy en el mapa</span></button>
         <button type="button" class="btn sec" id="rg-ruta-onoff" aria-pressed="false"><span>Apuntar la ruta al conducir: No</span></button>
@@ -1132,7 +1138,8 @@
         <p>¿Borrar TODA la ruta guardada? No se puede deshacer. Si la quieres guardar, saca antes el PDF.</p>
         <div class="rg-acc"><button type="button" class="btn rg-si" id="rg-ruta-si-borra">Sí, borrar la ruta</button><button type="button" class="btn sec" id="rg-ruta-no-borra">No</button></div>
       </div>
-      <p class="zc-pista">La ruta empieza sola al pulsar Conducción (o al marcar «Empiezo la jornada aquí», o con el modo automático) y para con las demás actividades. Solo funciona con la pantalla encendida y esta web delante: deja el móvil en el soporte y cargando. Si la pantalla se apaga o cambias de app, se queda un hueco marcado (no se inventa el camino).</p>
+      <p class="zc-pista">La ruta empieza sola al pulsar Conducción o con el modo automático, y para con las demás actividades. Solo funciona con la pantalla encendida y esta web delante.</p>
+      </details>
     </div>
     <p class="aviso-oficial"><svg class="icono p" aria-hidden="true"><use href="#i-alerta"/></svg><span>Herramienta de apoyo para cuando el tacógrafo no funciona. No sustituye al registro oficial: anota también a mano (impresión o hoja) y avisa a la empresa del fallo. Límites según el Reglamento (CE) 561/2006. Se guarda solo en este móvil.</span></p>
   </section>

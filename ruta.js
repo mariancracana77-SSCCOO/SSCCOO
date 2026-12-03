@@ -17,7 +17,7 @@
   const RC = window.RegistroCuentas, $ = (i) => document.getElementById(i);
   if (!RC || !$("v-registro")) return;
   const { hora, dur, inicioDia, diaSiguiente, diaAnterior, trozosRuta, km, tramo, NOMBRE_DESCANSO, K, distancias, lugares, lugarTxt, QUE_LUGAR } = RC;
-  const H = 3600000, M = 60000, AJ_KEY = "ccoo-registro-ruta", T = (x, o) => o ? String(x).replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m)) : x;
+  const H = 3600000, M = 60000, AJ_KEY = "ccoo-registro-ruta", T = (x, o) => window.RegistroT ? window.RegistroT(x, o) : o ? String(x).replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m)) : x;
   const ico = (n) => `<svg class="icono" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   let AJ = { on: null };
   try { const g = JSON.parse(localStorage.getItem(AJ_KEY) || "null"); if (g && typeof g.on === "boolean") AJ.on = g.on; } catch (_) { /* sin ajuste: se pregunta */ }
@@ -169,53 +169,45 @@
     io.observe($("rg-mapa-sitio"));
   }
 
-  // ---------- Lugar a mano, como en el tacógrafo (v264, Lorena) ----------
-  // El conductor apunta el país al empezar y acabar la jornada y al entrar en otro país (Reg. 165/2014, art. 34.7).
-  // Se guarda la hora y, si el móvil deja, la ubicación. Solo en este móvil (localStorage ccoo-registro-marcas).
+  // ---------- País de la jornada, escrito (Lorena, 3/12/2026: «poder poner en escrito el país donde empieza y el país
+  // donde acaba. Nada más») ----------
+  // Como el tacógrafo (Reg. 165/2014, art. 34.7). Una marca «inicio» y otra «fin» por día, sin ubicación. Solo en este móvil
+  // (localStorage ccoo-registro-marcas, el mismo de la v264: lo de antes se queda y sale en el PDF).
   const MARCAS_KEY = "ccoo-registro-marcas";
   const marcas = () => { try { const g = JSON.parse(localStorage.getItem(MARCAS_KEY) || "[]"); return Array.isArray(g) ? g.filter(m => m && isFinite(m.t) && typeof m.que === "string") : []; } catch (_) { return []; } };
   const guardaMarcas = (l) => { const t = JSON.stringify(l); copia(MARCAS_KEY, t); try { localStorage.setItem(MARCAS_KEY, t); return true; } catch (_) { return false; } };
-  // «No usar mi ubicación» (Lorena): se recuerda en este móvil
-  try { $("rg-marca-sinubi").checked = localStorage.getItem(MARCAS_KEY + "-sinubi") === "1"; } catch (_) { /* nada */ }
-  $("rg-marca-sinubi").addEventListener("change", (e) => { try { localStorage.setItem(MARCAS_KEY + "-sinubi", e.target.checked ? "1" : "0"); } catch (_) { /* nada */ } });
-  try { const p = localStorage.getItem(MARCAS_KEY + "-pais"); if (p && $("rg-pais").querySelector(`option[value="${CSS.escape(p)}"]`)) $("rg-pais").value = p; } catch (_) { /* nada */ }
   const msgMarca = (t, mal) => { const e = $("rg-marca-msg"); e.textContent = t; e.className = "rg-marca-msg" + (mal ? " zc-error" : ""); };
-  const pintaQuita = () => { const l = marcas(); $("rg-marca-quita").hidden = !l.length || Date.now() - l[l.length - 1].t > 24 * H; };
-  let marcando = false;
-  $("rg-marcas").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-marca]"); if (!b || marcando) return;
-    // Hora a mano (Lorena: «poder poner inicio»): si se pone, es de hoy (o de ayer si aún no ha llegado) y sin ubicación
-    const hv = $("rg-marca-h").value, ahora = Date.now();
-    let t = ahora;
-    if (/^\d{2}:\d{2}$/.test(hv)) { const d = new Date(ahora), [hh, mm] = hv.split(":").map(Number); d.setHours(hh, mm, 0, 0); t = d.getTime(); if (t > ahora + M) { d.setDate(d.getDate() - 1); t = d.getTime(); } } // setDate guarda la hora aunque cambie la hora oficial
-    const sinUbi = $("rg-marca-sinubi").checked, aMano = sinUbi || Math.abs(ahora - t) > 5 * M;
-    const que = b.dataset.marca, pais = $("rg-pais").value, NOM = { inicio: "Inicio de jornada", fin: "Fin de jornada", frontera: "Entrada en el país" };
-    copia(MARCAS_KEY + "-pais", pais); try { localStorage.setItem(MARCAS_KEY + "-pais", pais); } catch (_) { /* nada */ }
-    const l = marcas(), u = l[l.length - 1];
-    if (u && u.que === que && t - u.t < 2 * M) { msgMarca(T("Ya lo has apuntado hace un momento.")); return; }
-    const guarda = (pos) => {
-      const m = { t, que, pais }; if (pos && pos.ac <= 500) Object.assign(m, { la: +pos.la.toFixed(6), lo: +pos.lo.toFixed(6), ac: Math.round(pos.ac) });
-      const l2 = marcas(); l2.push(m);
-      if (!guardaMarcas(l2)) { msgMarca(T("No se ha podido guardar en este móvil."), true); marcando = false; return; }
-      marcando = false;
-      $("rg-marca-h").value = "";
-      msgMarca(T("Apuntado: {q} a las {h} · {p}", { q: T(NOM[que]), h: (inicioDia(t) === inicioDia(ahora) ? "" : T("ayer") + " ") + hora(t), p: T(RC.PAISES[pais] || pais) }) + (aMano ? " · " + (sinUbi ? T("sin ubicación (lo has elegido)") : T("sin ubicación (hora puesta a mano)")) : m.la != null ? " · " + T("con tu ubicación") + (m.ac > 50 ? " (" + T("poco precisa") + ")" : "") : " · " + T("sin ubicación (el móvil no la ha dado)")));
-      if (que === "inicio") { manual = true; if (VIGIA != null) latido(true); if (AJ.on === true) empieza(); } // la ruta es un extra: si está apagada, la marca se apunta igual y no se pregunta nada
-      if (que === "fin") { manual = false; if (!conduciendo()) para(); else latido(true); }
-      pintaQuita(); pinta(); if (window.RegistroPantalla) window.RegistroPantalla.refresca();
-    };
-    marcando = true; msgMarca(T("Buscando tu ubicación…"));
-    if (aMano) guarda(null);
-    else if (FIX && ahora - FIX.t < 2 * M) guarda(FIX);
-    else if (!("geolocation" in navigator)) guarda(null);
-    else try { navigator.geolocation.getCurrentPosition(p => { FIX = { la: p.coords.latitude, lo: p.coords.longitude, ac: p.coords.accuracy, t: Date.now() }; guarda(FIX); }, () => guarda(null), { enableHighAccuracy: true, maximumAge: 60000, timeout: 15000 }); } catch (_) { guarda(null); }
+  const PAIS_SEL = { inicio: ["rg-pais-ini", "rg-zona-ini"], fin: ["rg-pais-fin", "rg-zona-fin"] };
+  const deHoy = (l, que) => { const a = inicioDia(Date.now()); let i = -1; l.forEach((m, n) => { if (m.que === que && m.t >= a) i = n; }); return i; };
+  // La hora que se guarda (para el PDF): el inicio, la primera actividad de trabajo de hoy; el fin, el descanso de ahora
+  function horaMarca(que) {
+    const now = Date.now(), a = inicioDia(now), log = window.RegistroPantalla ? window.RegistroPantalla.log() : [];
+    if (que === "inicio") { const x = log.find(y => y.s >= a && y.k !== "r"); return x ? x.s : now; }
+    const u = log[log.length - 1]; return u && u.k === "r" && u.s >= a ? u.s : now;
+  }
+  const limpiaZona = (z) => String(z || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+  function pintaPais() {
+    const l = marcas();
+    for (const q in PAIS_SEL) {
+      const [ps, zs] = PAIS_SEL[q].map($), i = deHoy(l, q), p = i >= 0 ? l[i].pais || "" : "", z = i >= 0 ? limpiaZona(l[i].zona) : "";
+      if (document.activeElement !== ps) ps.value = p && ps.querySelector(`option[value="${CSS.escape(p)}"]`) ? p : "";
+      if (document.activeElement !== zs) zs.value = z;
+    }
+  }
+  $("rg-marcas").addEventListener("change", (e) => {
+    const q = e.target.dataset.que; if (!PAIS_SEL[q]) return;
+    const [ps, zs] = PAIS_SEL[q].map($), p = RC.PAISES[ps.value] ? ps.value : "", z = limpiaZona(zs.value), l = marcas(), i = deHoy(l, q);
+    if (!p && !z) { if (i >= 0) l.splice(i, 1); }
+    else if (i >= 0) { l[i] = Object.assign({}, l[i], { pais: p }); if (z) l[i].zona = z; else delete l[i].zona; }
+    else { const m = { t: horaMarca(q), que: q, pais: p }; if (z) m.zona = z; l.push(m); l.sort((a, b) => a.t - b.t); }
+    if (!guardaMarcas(l)) { msgMarca(T("No se ha podido guardar en este móvil."), true); pintaPais(); return; }
+    const nom = [p ? T(RC.PAISES[p]) : "", z].filter(Boolean).join(", ");
+    msgMarca(!nom ? T("Quitado.") : q === "inicio" ? T("Apuntado: empiezas la jornada en {p}.", { p: nom }) : T("Apuntado: acabas la jornada en {p}.", { p: nom }));
+    if (window.RegistroPantalla) window.RegistroPantalla.refresca();
   });
-  $("rg-marca-quita").addEventListener("click", () => {
-    const l = marcas(); if (!l.length) return;
-    const u = l.pop(); if (!guardaMarcas(l)) { msgMarca(T("No se ha podido guardar en este móvil."), true); return; }
-    msgMarca(T("Quitada la marca de las {h}.", { h: hora(u.t) })); pintaQuita(); if (window.RegistroPantalla) window.RegistroPantalla.refresca();
-  });
-  pintaQuita();
+  pintaPais();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) pintaPais(); });
+  addEventListener("rg-idioma", () => { pinta(); pintaPais(); }); // al día siguiente, vacío otra vez
 
   // ---------- Mapa a pantalla completa ----------
   let LEAFLET = null;
@@ -386,7 +378,7 @@
   function relee() {
     try { const g = JSON.parse(localStorage.getItem(AJ_KEY) || "null"); if (g && typeof g.on === "boolean") AJ.on = g.on; } catch (_) { /* nada */ }
     cuantos().then(n => { hay = n; pinta(); }, () => {});
-    pintaQuita(); sincroniza(); if (window.RegistroPantalla) window.RegistroPantalla.refresca();
+    pintaPais(); sincroniza(); if (window.RegistroPantalla) window.RegistroPantalla.refresca();
   }
   window.RegistroRuta = { actividad, sincroniza, enciende: () => { if (AJ.on !== true) { AJ.on = true; guardaAj(); } $("rg-ruta-pide").hidden = true; sincroniza(); pinta(); }, ultimo: () => FIX, puntos, marcas, bd, relee, abreMapa: (dia) => mapa.abre(dia, true) };
   // Al abrir la web: si se estaba grabando (conduciendo o jornada empezada a mano), se avisa del hueco y sigue grabando sola

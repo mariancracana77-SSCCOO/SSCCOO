@@ -13,7 +13,7 @@
   const $ = (i) => document.getElementById(i);
   if (!$("rg-auto-btn") || !window.RegistroCuentas) return;
   const RC = window.RegistroCuentas, KEY = "ccoo-registro-auto", M = 60000;
-  const T = (x, o) => o ? String(x).replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m)) : x;
+  const T = (x, o) => window.RegistroT ? window.RegistroT(x, o) : o ? String(x).replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m)) : x;
   const ico = (n) => `<svg class="icono" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const dia = (t) => { const d = new Date(t); return d.getDate() + "/" + (d.getMonth() + 1); };
   const PARADO = ["r", "o", "d"];
@@ -110,6 +110,7 @@
   });
 
   // ---------- Pantalla ----------
+  let pintaRes = null;
   function pinta() {
     const now = Date.now(), u = ult(), b = $("rg-auto-btn");
     b.setAttribute("aria-pressed", String(st.on));
@@ -128,7 +129,8 @@
     }
     $("rg-auto-ahora").className = "rg-ahora" + (u ? " rg-" + RC.K[u.k].t : "");
     $("rg-auto-avisos").innerHTML = RC.avisos(st.log, now).map(x => `<p class="rg-al rg-${x.n}">${ico(x.n === "ok" ? "check" : "alerta")}<span>${esc(T(x.x))}</span></p>`).join("");
-    $("rg-auto-cifras").innerHTML = window.RegistroPantalla ? window.RegistroPantalla.cifras(st.log, now) : "";
+    $("rg-auto-cifras").innerHTML = window.RegistroPantalla ? window.RegistroPantalla.cifras(st.log, now, !!$("rg-auto-cifras").querySelector("details[open]")) : "";
+    if (window.RegistroPantalla) { if (!pintaRes) pintaRes = window.RegistroPantalla.resumen($("rg-auto-resumen"), () => st.log); else if (!$("rg-auto-resumen").contains(document.activeElement)) pintaRes(); }
     const g = RC.tramos(st.log, now), n = g.length;
     let h = "";
     for (let i = n - 1; i >= Math.max(0, n - 40); i--) {
@@ -140,6 +142,7 @@
   }
   setInterval(() => { if (!document.hidden && $("v-registro") && $("v-registro").classList.contains("activa")) pinta(); }, 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) pinta(); });
+  addEventListener("rg-idioma", () => { if (pintaRes) pintaRes(); pinta(); });
   // Otra pestaña, o lo recuperado de la segunda copia o de un archivo
   function relee(texto) {
     try { const g = desde(JSON.parse(texto == null ? localStorage.getItem(KEY) || "null" : texto)); if (g) { st = g; pinta(); if (window.RegistroRuta) window.RegistroRuta.sincroniza(); } } catch (_) { /* nada */ }
