@@ -14,7 +14,7 @@
   const T = (x, o) => window.RegistroT ? window.RegistroT(x, o) : o ? String(x).replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m)) : x;
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ico = (n) => `<svg class="icono" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-  const KEYS = ["ccoo-registro", "ccoo-registro-marcas", "ccoo-registro-km", "ccoo-registro-ruta", "ccoo-registro-marcas-pais", "ccoo-registro-auto"];
+  const KEYS = ["ccoo-registro", "ccoo-registro-marcas", "ccoo-registro-km", "ccoo-registro-ruta", "ccoo-registro-marcas-pais", "ccoo-registro-auto", "ccoo-registro-viaje", "ccoo-registro-ruta-guarda"];
   const ARCHIVO_KEY = "ccoo-registro-archivo", APP = "ccoo-registro-copia";
   const fecha = (t) => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} ${hora(t)}`; };
   const lee = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
@@ -52,6 +52,8 @@
     return bd().then(db => { const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").put({ texto, cuando: Date.now() }, k); return fin(tx); }).catch(marcaMal);
   }
   function punto(p) { return bd().then(db => { const tx = db.transaction("p", "readwrite"); tx.objectStore("p").put(p); return fin(tx); }).then(() => { if (ESTADO.puntos != null) { ESTADO.puntos++; estado(); } }, marcaMal); }
+  // v267: borra los puntos de un día («No guardar» o los de 7 días que ya pasaron)
+  function borraRango(a, b) { return bd().then(db => { const tx = db.transaction("p", "readwrite"); tx.objectStore("p").delete(IDBKeyRange.bound(a, b, false, true)); return fin(tx); }).then(() => { ESTADO.puntos = null; }); }
   function borraPuntos() { return bd().then(db => { const tx = db.transaction("p", "readwrite"); tx.objectStore("p").clear(); return fin(tx); }); }
   const claves = (db) => req(db.transaction("p", "readonly").objectStore("p").getAllKeys());
   const coge = (db, ks) => { const s = db.transaction("p", "readonly").objectStore("p"); return Promise.all(ks.map(k => req(s.get(k)))); };
@@ -88,6 +90,7 @@
           try { localStorage.setItem(k, ct); } catch (_) { /* no se puede escribir: se usa la copia en pantalla */ }
           if (k === "ccoo-registro" && window.RegistroPantalla && window.RegistroPantalla.relee) window.RegistroPantalla.relee(ct);
           if (k === "ccoo-registro") rec.push(T("actividades")); else if (k === "ccoo-registro-marcas") rec.push(T("marcas de lugar")); else if (k === "ccoo-registro-km") rec.push(T("distancias corregidas")); else if (k === "ccoo-registro-ruta") rec.push(T("ajuste de la ruta")); else if (k === "ccoo-registro-auto") { rec.push(T("registro automático")); if (window.RegistroAuto) window.RegistroAuto.relee(ct); }
+          else if (k === "ccoo-registro-viaje") { rec.push(T("salida y destino")); if (window.RegistroRuta && window.RegistroRuta.relee) window.RegistroRuta.relee(); }
         } else if (m != null && m !== ct && sano(k, m)) await guarda(k, m); // la copia se pone al día (o se crea la primera vez)
       }
     }
@@ -219,7 +222,7 @@
     return r;
   }
 
-  window.RegistroCopia = { guarda, punto, borraPuntos, alerta, estado };
+  window.RegistroCopia = { guarda, punto, borraPuntos, borraRango, alerta, estado };
   pintaAlertas();
 
   estado();

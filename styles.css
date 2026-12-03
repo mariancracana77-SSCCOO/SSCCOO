@@ -4035,3 +4035,30 @@ body.rg-mapa-abierto { overflow: hidden; }
 .md-info > summary { min-height: 44px; color: var(--cond-azul-ic); }
 .md-doc .md-info { margin-top: 6px; }
 .md-acc a.btn { text-decoration: none; }
+
+/* v267 (Lorena, 3/12/2026): salida y destino como un GPS, mandos del mapa (Empezar, Descanso, Guardar) y guardar la ruta */
+.rg-viaje { margin: 0 0 12px; display: grid; gap: 8px; }
+.rg-v-p { display: grid; gap: 6px; padding: 10px; border: 2px solid var(--linea); border-radius: 12px; }
+.rg-v-p label { font-weight: 700; font-size: 1.05em; }
+.rg-v-p input { min-height: 48px; font-size: 1.05em; width: 100%; box-sizing: border-box; }
+.rg-v-p .rg-acc { margin: 0; }
+.rg-v-d { margin: 0; }
+.rg-v-d.rg-v-ok { color: var(--verde); font-weight: 700; }
+.rg-viaje [data-v="toca"][aria-pressed="true"] { background: var(--ambar); border-color: var(--ambar); color: #111; }
+.rg-v-msg { margin: 0; font-weight: 700; }
+.rg-v-msg:empty, #rg-v-km:empty, #rg-g-msg:empty { display: none; }
+.rg-viaje [hidden], .rg-mando[hidden] { display: none !important; }
+.rg-mandos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rg-mandos .rg-auto-btn { grid-column: 1 / -1; }
+.btn.rg-mando { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; margin: 0; font-size: 1.05em; }
+.btn.rg-mando[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
+#rg-auto-desc:not([hidden]) + #rg-auto-guarda { grid-column: auto; }
+#rg-auto-guarda { grid-column: 1 / -1; }
+#rg-auto-desc:not([hidden]) ~ #rg-auto-guarda { grid-column: auto; }
+.rg-g-op { flex-direction: column; align-items: stretch; }
+.rg-g-op .btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; }
+.rg-tocando .rg-mapa { cursor: crosshair; box-shadow: inset 0 0 0 4px var(--ambar); }
+.rg-vm { display: flex !important; align-items: center; justify-content: center; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); color: #fff; }
+.rg-vm .icono { width: 20px; height: 20px; }
+.rg-vm-ini { background: #1b7f3b; } .rg-vm-fin { background: #ab1012; }
+@media (max-width: 340px) { .rg-mandos { grid-template-columns: 1fr; } #rg-auto-desc:not([hidden]) ~ #rg-auto-guarda { grid-column: 1 / -1; } }

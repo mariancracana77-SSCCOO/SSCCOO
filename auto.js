@@ -7,7 +7,9 @@
 //    o a pararse, no la del aviso.
 //  - Es un registro aparte: no toca lo escrito de arriba. «Pasarlo a lo escrito de arriba» lo añade allí (se puede deshacer).
 //  - Las cuentas y los avisos son los mismos de arriba (RegistroCuentas), con este registro.
-// Guarda solo en este móvil: localStorage «ccoo-registro-auto» {v: 1, on, parado, log: [{k, s}], marcas: [{t, que, la, lo}]},
+// v267 (Lorena, 3/12/2026: «en el mapa, un botón de descanso… que te lo cuente como descanso y no que se ha cerrado de
+// golpe»): «Descanso» apunta Descanso, para la ruta y la velocidad (pausa) hasta «Seguir». Sin hueco ni aviso de cierre.
+// Guarda solo en este móvil: localStorage «ccoo-registro-auto» {v: 1, on, pausa, parado, log: [{k, s}], marcas: [{t, que, la, lo}]},
 // con segunda copia (registro-copia.js).
 (function () {
   const $ = (i) => document.getElementById(i);
@@ -19,14 +21,15 @@
   const PARADO = ["r", "o", "d"];
   const ANDA = 10, QUIETO = 5, ANDA_MS = M, QUIETO_MS = 2 * M; // km/h y cuánto rato seguido
 
-  const nuevo = () => ({ v: 1, on: false, parado: "r", log: [], marcas: [] });
+  const nuevo = () => ({ v: 1, on: false, pausa: false, parado: "r", log: [], marcas: [] });
   function desde(g) {
     if (!g || typeof g !== "object") return null;
     const st = nuevo();
     st.on = g.on === true;
+    st.pausa = st.on && g.pausa === true;
     st.parado = PARADO.includes(g.parado) ? g.parado : "r";
     st.log = (Array.isArray(g.log) ? g.log : []).filter(x => x && RC.K[x.k] && isFinite(x.s) && x.s > 0).map(x => ({ k: x.k, s: +x.s })).sort((a, b) => a.s - b.s);
-    st.marcas = (Array.isArray(g.marcas) ? g.marcas : []).filter(m => m && isFinite(m.t) && (m.que === "inicio" || m.que === "fin")).slice(-200);
+    st.marcas = (Array.isArray(g.marcas) ? g.marcas : []).filter(m => m && isFinite(m.t) && ["inicio", "fin", "descanso", "sigue"].includes(m.que)).slice(-200);
     return st;
   }
   let st = nuevo();
@@ -54,7 +57,7 @@
   // ---------- La velocidad ----------
   let ANT = null, movDesde = null, parDesde = null, ultPos = 0;
   function posicion(p) {
-    if (!st.on || !p || !(p.ac <= 100)) return;
+    if (!st.on || st.pausa || !p || !(p.ac <= 100)) return;
     ultPos = p.t;
     let v = isFinite(p.v) && p.v != null && p.v >= 0 ? p.v * 3.6 : null; // el GPS da m/s
     if (v == null && ANT && p.t - ANT.t >= 5000) v = RC.km(ANT, p) / ((p.t - ANT.t) / 3600000);
@@ -76,7 +79,7 @@
   // ---------- Encender y apagar ----------
   $("rg-auto-btn").addEventListener("click", () => {
     if (st.on) { $("rg-auto-pide-fin").hidden = false; $("rg-auto-si-fin").focus(); return; }
-    st.on = true; movDesde = parDesde = ANT = null;
+    st.on = true; st.pausa = false; movDesde = parDesde = ANT = null;
     apunta(st.parado, Date.now()); marca("inicio"); guarda();
     if (window.RegistroRuta) window.RegistroRuta.enciende();
     msg(T("Modo automático encendido. Deja la web abierta con la pantalla encendida (mejor enchufado)."));
@@ -85,15 +88,29 @@
   $("rg-auto-no-fin").addEventListener("click", () => { $("rg-auto-pide-fin").hidden = true; $("rg-auto-btn").focus(); });
   $("rg-auto-si-fin").addEventListener("click", () => {
     $("rg-auto-pide-fin").hidden = true;
-    st.on = false; apunta("r", Date.now()); marca("fin"); guarda();
+    st.on = false; st.pausa = false; apunta("r", Date.now()); marca("fin"); guarda();
     if (window.RegistroRuta) window.RegistroRuta.sincroniza();
     msg(T("Jornada terminada. Lo apuntado se queda aquí; puedes pasarlo a lo escrito de arriba."));
+    pinta();
+  });
+  // Descanso / Seguir (como la tecla de la cama del tacógrafo)
+  $("rg-auto-desc").addEventListener("click", () => {
+    if (!st.on) return;
+    movDesde = parDesde = ANT = null;
+    if (!st.pausa) {
+      st.pausa = true; apunta("r", Date.now()); marca("descanso"); guarda();
+      msg(T("En descanso desde las {h}. La ruta no se apunta y el tiempo cuenta como descanso. Puedes salir de la web: al volver, pulsa «Seguir».", { h: RC.hora(Date.now()) }));
+    } else {
+      st.pausa = false; marca("sigue"); guarda();
+      msg(T("Sigues la jornada. En cuanto el camión se mueva, se apunta Conducción."));
+    }
+    if (window.RegistroRuta) window.RegistroRuta.sincroniza();
     pinta();
   });
   $("rg-auto-parado").addEventListener("change", (e) => {
     if (!PARADO.includes(e.target.value)) return;
     st.parado = e.target.value;
-    const u = ult(); if (st.on && u && u.k !== "c") { u.k = st.parado; } // lo de ahora mismo también cambia
+    const u = ult(); if (st.on && !st.pausa && u && u.k !== "c") { u.k = st.parado; } // lo de ahora mismo también cambia (en descanso, no)
     guarda(); pinta();
   });
   $("rg-auto-pasa").addEventListener("click", () => {
@@ -114,12 +131,15 @@
   function pinta() {
     const now = Date.now(), u = ult(), b = $("rg-auto-btn");
     b.setAttribute("aria-pressed", String(st.on));
-    b.querySelector("span").textContent = T(st.on ? "Modo automático: terminar la jornada" : "Modo automático: empezar la jornada");
+    b.querySelector("span").textContent = T(st.on ? "Terminar la jornada" : "Empezar la jornada");
+    const d = $("rg-auto-desc"); d.hidden = !st.on; d.setAttribute("aria-pressed", String(st.pausa));
+    d.querySelector("span").textContent = T(st.pausa ? "Seguir (acabar el descanso)" : "Descanso");
     $("rg-auto-parado").value = st.parado;
     const caja = $("rg-auto"); caja.hidden = !st.on && !st.log.length;
     if (caja.hidden) return;
     const e = $("rg-auto-estado");
     if (!st.on) { e.textContent = T("Apagado. Lo de abajo es lo que se apuntó solo."); e.className = "rg-auto-estado"; }
+    else if (st.pausa) { e.textContent = T("En descanso. La ruta está parada hasta que pulses «Seguir»."); e.className = "rg-auto-estado rg-wa"; }
     else if (!ultPos || now - ultPos > 2 * M) { e.textContent = T("Encendido. Esperando la señal del GPS…"); e.className = "rg-auto-estado rg-wa"; }
     else { e.textContent = T("Encendido. Apuntando solo según la velocidad."); e.className = "rg-auto-estado rg-ok"; }
     if (u) {

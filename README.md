@@ -77,6 +77,12 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 267: el mapa del Registro del conductor, como un GPS
+- «Salida y destino (si quieres)»: se ponen a mano tocando el mapa, con «Mi ubicación» o escribiendo el nombre (sin buscar en servicios de fuera). Salen en el mapa con la raya y los km en línea recta. Al abrir el mapa se ve dónde estás si ya hay permiso.
+- Mandos debajo del mapa: «Empezar la jornada» / «Terminar la jornada», «Descanso» (apunta descanso, para la ruta sin aviso de cierre; «Seguir» la reanuda) y «Guardar la ruta».
+- «Guardar la ruta»: para siempre, 7 días (después se borra sola) o no guardar (pregunta dos veces; borra solo los puntos del mapa de ese día, nunca lo escrito ni el registro automático).
+- Prueba: `pruebas/registro-mapa.cjs`.
+
 ## Versión 266: Registro del conductor, modo ruta y modo automático
 Lo pidió Lorena (3/12/2026): «arriba lo escrito con las mejoras; abajo modo ruta con el mapa y un botón de modo automático que llene solo otro registro como el de arriba». No se quita nada.
 - Arriba, todo lo escrito igual. Abajo, «Modo ruta»: el mapa siempre en la página (se carga al llegar; «Ver en grande» a pantalla completa).

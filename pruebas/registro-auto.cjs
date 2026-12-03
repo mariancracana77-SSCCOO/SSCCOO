@@ -16,7 +16,7 @@ let mal = 0; const ok = (c, t) => { if (!c) { mal++; console.log("FALLA:", t); }
     await p.goto("http://localhost:8765/index.html#registro", { waitUntil: "load" }); await p.clock.runFor(1500);
     await p.addStyleTag({ content: "#bienvenida,.aviso-privacidad,.banda-instalar{display:none!important}" });
     // Orden: lo escrito arriba, después el modo ruta con el mapa y el botón
-    const orden = await p.evaluate(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top; return y("#rg-botones") < y("#rg-ruta") && y("#rg-mapa-sitio") < y("#rg-auto-btn") && y("#rg-auto-btn") < y("#rg-ruta-onoff"); });
+    const orden = await p.evaluate(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top; return y("#rg-botones") < y("#rg-ruta") && y("#rg-mapa-sitio") <= y("#rg-auto-btn") && y("#rg-auto-btn") < y("#rg-ruta-onoff"); });
     ok(orden && await p.isVisible("[data-k='c']") && await p.isVisible("#rg-marcas"), nom + ": arriba lo escrito; abajo el modo ruta con el mapa y el botón");
     ok(!(await p.isVisible("#rg-auto")) && !(await p.$("#rg-modo-auto")), nom + ": sin pestañas; el registro automático no sale hasta encenderlo");
     await p.evaluate(() => document.getElementById("rg-mapa-sitio").scrollIntoView());
@@ -29,7 +29,7 @@ let mal = 0; const ok = (c, t) => { if (!c) { mal++; console.log("FALLA:", t); }
     ok(await p.evaluate(() => getComputedStyle(document.querySelector(".rg-mapa-capa")).position) === "relative" && await p.isVisible(".rg-mapa-capa"), nom + ": la X vuelve al mapa de la página (no lo quita)");
     // Encender el modo automático
     await p.click("#rg-auto-btn"); await p.clock.runFor(1200);
-    ok(await p.isVisible("#rg-auto") && await p.getAttribute("#rg-auto-btn", "aria-pressed") === "true" && /terminar/.test(await p.textContent("#rg-auto-btn")), nom + ": encendido: sale el registro automático y el botón dice terminar");
+    ok(await p.isVisible("#rg-auto") && await p.getAttribute("#rg-auto-btn", "aria-pressed") === "true" && /terminar/i.test(await p.textContent("#rg-auto-btn")), nom + ": encendido: sale el registro automático y el botón dice terminar");
     ok(/Grabando|Buscando/.test(await p.textContent("#rg-ruta-estado")), nom + ": la ruta del mapa se apunta: " + (await p.textContent("#rg-ruta-estado")).slice(0, 50));
     const pos = (v) => p.evaluate((v) => { const t = Date.now(); dispatchEvent(new CustomEvent("rg-pos", { detail: { t, la: 41.98 + t / 1e10, lo: 2.82, ac: 10, v } })); }, v);
     // 30 s parado, luego 90 s a 20 m/s (72 km/h): conducción desde que empezó a moverse

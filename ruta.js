@@ -58,10 +58,10 @@
   }
 
   // ---------- Grabar ----------
-  let VIGIA = null, CANDADO = null, ULT = null, FIX = null, nuevoTrozo = true, estado = "", fallo = "", hay = 0, manual = false; // manual: la ruta la ha empezado el conductor con «Empiezo la jornada aquí»
+  let VIGIA = null, CANDADO = null, ULT = null, FIX = null, nuevoTrozo = true, estado = "", fallo = "", hay = 0, manual = false; // manual: ruta empezada a mano (lo de antes de la v266; ya no hay botón)
   const conduciendo = () => { const u = window.RegistroPantalla && window.RegistroPantalla.actual(); return !!(u && u.k === "c"); };
   // Lorena (3/12/2026): con el «Modo automático» encendido (auto.js, «ccoo-registro-auto»), la ruta se apunta toda la jornada
-  const autoOn = () => { try { const g = JSON.parse(localStorage.getItem("ccoo-registro-auto") || "null"); return !!(g && g.on === true); } catch (_) { return false; } };
+  const autoOn = () => { try { const g = JSON.parse(localStorage.getItem("ccoo-registro-auto") || "null"); return !!(g && g.on === true && g.pausa !== true); } catch (_) { return false; } }; // en «Descanso» (v267) no se graba
   const graba = () => conduciendo() || manual || autoOn();
   async function candado() { try { if (VIGIA != null && !document.hidden && "wakeLock" in navigator && !CANDADO) { CANDADO = await navigator.wakeLock.request("screen"); CANDADO.addEventListener("release", () => { CANDADO = null; }); } } catch (_) { CANDADO = null; } }
   function suelta() { try { CANDADO && CANDADO.release(); } catch (_) { /* nada */ } CANDADO = null; }
@@ -76,7 +76,7 @@
     const g = leeGraba(), ahora = Date.now();
     if (!g || !g.on || ahora - g.ult <= RC.HUECO) return;
     const sigue = AJ.on === true && graba();
-    if (window.RegistroCopia) window.RegistroCopia.alerta("parada", T("La ruta dejó de apuntarse de {a} a {b} ({d}): se cerró la web, se apagó la pantalla o se reinició el móvil. Ese rato sale como hueco en el día, el mapa y el PDF.", { a: cuando(g.ult), b: hora(ahora), d: dur(ahora - g.ult) }) + " " + (sigue ? T("Ya se vuelve a apuntar.") : T("Para seguir, pulsa Conducción o «Empiezo la jornada aquí».")));
+    if (window.RegistroCopia) window.RegistroCopia.alerta("parada", T("La ruta dejó de apuntarse de {a} a {b} ({d}): se cerró la web, se apagó la pantalla o se reinició el móvil. Ese rato sale como hueco en el día, el mapa y el PDF.", { a: cuando(g.ult), b: hora(ahora), d: dur(ahora - g.ult) }) + " " + (sigue ? T("Ya se vuelve a apuntar.") : T("Para seguir, pulsa Conducción o «Empezar la jornada».")));
     latido(sigue);
   }
   function empieza() {
@@ -224,7 +224,7 @@
   }
   const OSCURO_KEY = "ccoo-registro-mapa-oscuro";
   const mapa = {
-    abierto: false, capa: null, m: null, L: null, dia: 0, rango: "todo", grupo: null, yoM: null, seguir: true, vivos: null,
+    abierto: false, capa: null, m: null, L: null, dia: 0, rango: "todo", grupo: null, yoM: null, seguir: true, vivos: null, vg: null,
     async abre(dia, ir) {
       this.dia = dia; this.rango = "todo"; this.seguir = true;
       if (!this.capa) this.monta();
@@ -241,10 +241,14 @@
         let avisado = false;
         t.on("tileerror", () => { if (!avisado) { avisado = true; this.msg(T("Sin internet no se ve el fondo del mapa, pero la ruta sí, y se sigue guardando.")); } });
         this.m.on("dragstart", () => { this.seguir = false; });
+        this.m.on("click", (e) => { if (TOCA) ponPunto(TOCA, e.latlng.lat, e.latlng.lng, T("tocado en el mapa")); });
+        this.capa.classList.toggle("rg-tocando", !!TOCA);
         this.m.setView([40.4, -3.7], 6);
       }
       setTimeout(() => { if (this.m) { this.m.invalidateSize(); this.encuadra(); } }, 80); // encuadrar otra vez cuando la capa ya tiene su tamaño
       this.pinta(true);
+      // v267 (Lorena: «que en el mapa se vea tu ubicación»): si ya hay permiso, se busca al abrir; si no, con el botón de la diana
+      if (!FIX || Date.now() - FIX.t > 5 * M) try { if (navigator.permissions && "geolocation" in navigator) navigator.permissions.query({ name: "geolocation" }).then(q => { if (q.state === "granted") navigator.geolocation.getCurrentPosition((p) => { FIX = { la: p.coords.latitude, lo: p.coords.longitude, ac: p.coords.accuracy, t: Date.now() }; this.yo(); if (this.vivos && !this.vivos.p.length && !hayViaje()) this.encuadra(); }, () => {}, { enableHighAccuracy: true, maximumAge: 60000, timeout: 20000 }); }, () => {}); } catch (_) { /* nada */ }
     },
     // «Cerrar» solo sale de la pantalla completa: el mapa se queda en la página.
     cierra() { if (this.capa && this.capa.classList.contains("rg-mapa-grande")) this.grande(false); },
@@ -340,14 +344,28 @@
         + (desc.length ? `<ul>${desc.map(x => `<li class="rg-r">${esc(T(NOMBRE_DESCANSO[x.tipo]))}: ${esc(hora(x.s))} – ${esc(x.abierta ? T("ahora") : hora(x.e))} (${esc(dur(x.e - x.s))})</li>`).join("")}</ul>` : "")
         + (lu.length ? `<ul>${lu.map(x => `<li class="rg-l-${x.que}">${esc(hora(x.t) + " · " + T(lugarTxt(x)))}${x.p ? "" : ` · <span class="rg-dudoso">${esc(T("sin ubicación"))}</span>`}</li>`).join("")}</ul>` : "");
       if (!p.length) this.msg(this.dia === inicioDia(Date.now()) && AJ.on !== true ? T("La ruta está apagada. Enciéndela con «Apuntar la ruta al conducir».") : "");
+      this.viaje();
       this.yo();
       if (encuadrar) this.encuadra();
+    },
+    // Salida y destino (v267): un punto verde y uno rojo, y una raya entre los dos (en línea recta: no se busca la carretera)
+    viaje() {
+      const L = this.L; if (!L || !this.m) return;
+      if (this.vg) { this.vg.remove(); this.vg = null; }
+      const g = L.layerGroup(), a = VIAJE.ini, b = VIAJE.fin, hay = (x) => x && x.la != null;
+      if (hay(a) && hay(b)) L.polyline([[a.la, a.lo], [b.la, b.lo]], { color: "#1e4f9c", weight: 3, dashArray: "8 10", opacity: 0.7 }).addTo(g);
+      [["ini", a, "volante", T("Salida")], ["fin", b, "lugar", T("Destino")]].forEach(([q, x, ic, n]) => {
+        if (!hay(x)) return;
+        L.marker([x.la, x.lo], { icon: L.divIcon({ className: "rg-vm rg-vm-" + q, html: ico(ic), iconSize: [36, 36], iconAnchor: [18, 18] }), keyboard: false }).bindTooltip(esc(n + (x.nom ? ": " + x.nom : ""))).addTo(g);
+      });
+      this.vg = g.addTo(this.m);
     },
     encuadra() {
       if (!this.m || !this.vivos) return;
       const p = this.vivos.p;
       if (p.length > 1) this.m.fitBounds(p.map(q => [q.la, q.lo]), { paddingTopLeft: [40, 40], paddingBottomRight: [80, 40], maxZoom: 16 });
       else if (p.length === 1) this.m.setView([p[0].la, p[0].lo], 15);
+      else if (hayViaje()) { const v = [VIAJE.ini, VIAJE.fin].filter(x => x && x.la != null).map(x => [x.la, x.lo]); if (FIX) v.push([FIX.la, FIX.lo]); if (v.length > 1) this.m.fitBounds(v, { padding: [50, 50], maxZoom: 15 }); else this.m.setView(v[0], 14); }
       else if (FIX) this.m.setView([FIX.la, FIX.lo], 14);
     },
     // Mi ubicación ahora (punto azul con su círculo de precisión). Si estoy grabando y no he movido el mapa, el mapa me sigue.
@@ -374,8 +392,153 @@
     },
   };
 
+  // ---------- Salida y destino, como un GPS (v267, Lorena 3/12/2026: «poder poner el inicio y el final, porque tú sabes a
+  // dónde tienes que ir… y miras tu ubicación») ----------
+  // A mano: tocando el mapa, con «Mi ubicación» o escribiendo el nombre (texto libre: no se busca en servicios de fuera, así
+  // no se manda ni dónde estás ni a dónde vas). Solo en este móvil: localStorage «ccoo-registro-viaje» {ini, fin: {la, lo, nom}}.
+  const VIAJE_KEY = "ccoo-registro-viaje";
+  function leeViaje() {
+    const o = {};
+    try {
+      const g = JSON.parse(localStorage.getItem(VIAJE_KEY) || "null");
+      if (g && typeof g === "object") for (const q of ["ini", "fin"]) {
+        const x = g[q]; if (!x || typeof x !== "object") continue;
+        const y = {}, n = limpiaZona(x.nom);
+        if (isFinite(x.la) && isFinite(x.lo) && x.la !== null && x.lo !== null && Math.abs(x.la) <= 90 && Math.abs(x.lo) <= 180) { y.la = +x.la; y.lo = +x.lo; }
+        if (n) y.nom = n;
+        if (y.nom || y.la != null) o[q] = y;
+      }
+    } catch (_) { /* nada */ }
+    return o;
+  }
+  let VIAJE = leeViaje(), TOCA = null;
+  function hayViaje() { return !!((VIAJE.ini && VIAJE.ini.la != null) || (VIAJE.fin && VIAJE.fin.la != null)); }
+  const guardaViaje = () => { const t = JSON.stringify(VIAJE); copia(VIAJE_KEY, t); try { localStorage.setItem(VIAJE_KEY, t); return true; } catch (_) { return false; } };
+  const msgV = (t, mal) => { const e = $("rg-v-msg"); e.textContent = t; e.className = "rg-v-msg" + (mal ? " zc-error" : ""); };
+  function pintaViaje() {
+    for (const q of ["ini", "fin"]) {
+      const x = VIAJE[q] || {}, inp = $("rg-v-" + q);
+      if (document.activeElement !== inp) inp.value = x.nom || "";
+      $("rg-v-" + q + "-d").textContent = x.la != null ? T("Puesto en el mapa.") : T("Sin punto en el mapa.");
+      $("rg-v-" + q + "-d").classList.toggle("rg-v-ok", x.la != null);
+      document.querySelector(`#rg-viaje [data-v="quita"][data-p="${q}"]`).hidden = !x.nom && x.la == null;
+      document.querySelector(`#rg-viaje [data-v="toca"][data-p="${q}"]`).setAttribute("aria-pressed", String(TOCA === q));
+    }
+    const a = VIAJE.ini, b = VIAJE.fin;
+    $("rg-v-km").textContent = a && b && a.la != null && b.la != null ? T("En línea recta: {km} km (por carretera, algo más).", { km: Math.round(km(a, b)) }) : "";
+    if (mapa.capa) mapa.capa.classList.toggle("rg-tocando", !!TOCA);
+    mapa.viaje();
+  }
+  function ponPunto(q, la, lo, de) {
+    VIAJE[q] = Object.assign({}, VIAJE[q], { la: +la.toFixed(6), lo: +lo.toFixed(6) });
+    TOCA = null;
+    if (!guardaViaje()) msgV(T("No se ha podido guardar en este móvil."), true);
+    else msgV(q === "ini" ? T("Salida puesta ({de}).", { de }) : T("Destino puesto ({de}).", { de }));
+    pintaViaje();
+  }
+  $("rg-viaje").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-v]"); if (!b) return;
+    const q = b.dataset.p, v = b.dataset.v;
+    if (v === "quita") {
+      delete VIAJE[q]; if (TOCA === q) TOCA = null;
+      if (!guardaViaje()) msgV(T("No se ha podido guardar en este móvil."), true); else msgV(q === "ini" ? T("Salida quitada.") : T("Destino quitado."));
+      pintaViaje(); return;
+    }
+    if (v === "toca") {
+      TOCA = TOCA === q ? null : q;
+      msgV(!TOCA ? "" : q === "ini" ? T("Toca en el mapa el sitio de salida.") : T("Toca en el mapa el sitio de destino."));
+      if (TOCA) { if (!mapa.abierto) mapa.abre(inicioDia(Date.now())); $("rg-mapa-sitio").scrollIntoView({ behavior: "smooth", block: "center" }); }
+      pintaViaje(); return;
+    }
+    if (v === "yo") {
+      if (FIX && Date.now() - FIX.t < M && FIX.ac <= 500) { ponPunto(q, FIX.la, FIX.lo, T("tu ubicación")); mapa.yo(); return; }
+      if (!("geolocation" in navigator)) { msgV(T("Este navegador no da la ubicación."), true); return; }
+      msgV(T("Buscando tu ubicación…"));
+      navigator.geolocation.getCurrentPosition((p) => {
+        FIX = { la: p.coords.latitude, lo: p.coords.longitude, ac: p.coords.accuracy, t: Date.now() };
+        if (!(p.coords.accuracy <= 500)) { msgV(T("Ubicación muy poco precisa ({m} m): toca el mapa o prueba en un sitio más abierto.", { m: Math.round(p.coords.accuracy) }), true); return; }
+        ponPunto(q, FIX.la, FIX.lo, T("tu ubicación")); mapa.yo();
+      }, (er) => msgV(er && er.code === 1 ? T("Sin permiso de ubicación. Dáselo en Ajustes del móvil para ver dónde estás.") : T("No se encuentra la señal del GPS. Prueba en un sitio más abierto."), true),
+      { enableHighAccuracy: true, maximumAge: 30000, timeout: 20000 });
+    }
+  });
+  $("rg-viaje").addEventListener("change", (e) => {
+    const q = e.target.dataset.p; if (e.target.tagName !== "INPUT" || (q !== "ini" && q !== "fin")) return;
+    const n = limpiaZona(e.target.value);
+    if (n) VIAJE[q] = Object.assign({}, VIAJE[q], { nom: n });
+    else if (VIAJE[q]) { delete VIAJE[q].nom; if (VIAJE[q].la == null) delete VIAJE[q]; }
+    if (!guardaViaje()) msgV(T("No se ha podido guardar en este móvil."), true);
+    else msgV(!n ? "" : q === "ini" ? T("Salida apuntada: {n}.", { n }) : T("Destino apuntado: {n}.", { n }));
+    pintaViaje();
+  });
+
+  // ---------- Guardar la ruta (v267, Lorena: «guardarlo permanentemente o temporalmente, o no guardar: tres opciones. Y lo
+  // de no guardar, que te pregunte 2 veces») ----------
+  // localStorage «ccoo-registro-ruta-guarda» {[inicio del día]: {m: "siempre"} | {m: "temp", h: hasta}}. Sin elegir, la ruta se
+  // queda (como siempre). «Temporal»: 7 días; al abrir la web después, se borra sola. «No guardar» solo borra la ruta de ese
+  // día (los puntos del mapa), nunca lo escrito ni el registro automático.
+  const GUARDA_KEY = "ccoo-registro-ruta-guarda", DIAS_TEMP = 7;
+  const leeG = () => { try { const g = JSON.parse(localStorage.getItem(GUARDA_KEY) || "{}"); return g && typeof g === "object" && !Array.isArray(g) ? g : {}; } catch (_) { return {}; } };
+  const guardaG = (g) => { const t = JSON.stringify(g); copia(GUARDA_KEY, t); try { localStorage.setItem(GUARDA_KEY, t); return true; } catch (_) { return false; } };
+  async function borraDia(a) {
+    const b = diaSiguiente(a);
+    if (window.RegistroCopia && window.RegistroCopia.borraRango) await window.RegistroCopia.borraRango(a, b); // antes, o la copia la volvería a poner
+    const db = await bd();
+    await new Promise((ok, mal) => { const tx = db.transaction("p", "readwrite"); tx.objectStore("p").delete(IDBKeyRange.bound(a, b, false, true)); tx.oncomplete = () => ok(); tx.onerror = () => mal(tx.error); tx.onabort = () => mal(tx.error); });
+    try { hay = await cuantos(); } catch (_) { /* nada */ }
+  }
+  const fechaG = (t) => { const d = new Date(t); return d.getDate() + "/" + (d.getMonth() + 1); };
+  const diaG = () => mapa.abierto ? mapa.dia : inicioDia(Date.now());
+  const msgG = (t, mal) => { const e = $("rg-g-msg"); e.textContent = t; e.className = "rg-auto-msg" + (mal ? " zc-error" : ""); };
+  function pintaG() {
+    const d = diaG(), g = leeG()[d], cual = d === inicioDia(Date.now()) ? T("La ruta de hoy") : T("La ruta del {d}", { d: fechaG(d) });
+    $("rg-g-estado").textContent = cual + ": " + (g && g.m === "temp" && isFinite(g.h) ? T("guardada hasta el {d}; después se borra sola.", { d: fechaG(g.h) }) : g && g.m === "siempre" ? T("guardada para siempre.") : T("guardada en este móvil (no se borra sola)."));
+    // Si ya está guardada para siempre, no se ofrece pasarla a 7 días: así no se borra sola sin querer
+    $("rg-g-pide").querySelector("[data-g=temp]").hidden = !!(g && g.m === "siempre");
+  }
+  const cierraG = () => { $("rg-g-pide").hidden = $("rg-g-no1").hidden = $("rg-g-no2").hidden = true; };
+  $("rg-auto-guarda").addEventListener("click", () => { cierraG(); pintaG(); msgG(""); $("rg-g-pide").hidden = false; $("rg-g-pide").querySelector("button").focus(); });
+  $("rg-g-pide").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-g]"); if (!b) return;
+    const q = b.dataset.g, d = diaG();
+    if (q === "cancela") { cierraG(); $("rg-auto-guarda").focus(); return; }
+    if (q === "no") { cierraG(); $("rg-g-no1").hidden = false; $("rg-g-si1").focus(); return; }
+    const g = leeG();
+    if (q === "temp") { let h = d; for (let i = 0; i < DIAS_TEMP; i++) h = diaSiguiente(h); g[d] = { m: "temp", h }; }
+    else g[d] = { m: "siempre" };
+    cierraG();
+    if (!guardaG(g)) { msgG(T("No se ha podido guardar en este móvil."), true); return; }
+    msgG(q === "temp" ? T("Guardada hasta el {d}. Después se borra sola.", { d: fechaG(g[d].h) }) : T("Guardada para siempre en este móvil."));
+    $("rg-auto-guarda").focus();
+  });
+  $("rg-g-no-1").addEventListener("click", () => { cierraG(); msgG(T("No se ha borrado nada.")); $("rg-auto-guarda").focus(); });
+  $("rg-g-no-2").addEventListener("click", () => { cierraG(); msgG(T("No se ha borrado nada.")); $("rg-auto-guarda").focus(); });
+  $("rg-g-si1").addEventListener("click", () => { cierraG(); $("rg-g-no2").hidden = false; $("rg-g-no-2").focus(); });
+  $("rg-g-si2").addEventListener("click", () => {
+    const d = diaG(); cierraG();
+    borraDia(d).then(() => {
+      const g = leeG(); delete g[d]; guardaG(g);
+      msgG(T("Ruta borrada. Lo escrito y el registro automático no se han tocado.") + (d === inicioDia(Date.now()) && autoOn() ? " " + T("La jornada sigue en marcha: lo que se apunte desde ahora sí se guarda.") : ""));
+      ULT = null; nuevoTrozo = true;
+      if (mapa.abierto) mapa.pinta(false);
+      if (window.RegistroPantalla) window.RegistroPantalla.refresca();
+      pinta();
+    }, () => msgG(T("No se ha podido borrar la ruta."), true));
+  });
+  // Las de «7 días» que ya pasaron se borran al abrir (un poco después, cuando la segunda copia ya ha comprobado lo suyo)
+  async function caducadas() {
+    const g = leeG(), now = Date.now(); let n = 0;
+    for (const k of Object.keys(g)) {
+      const x = g[k];
+      if (x && x.m === "temp" && isFinite(x.h) && x.h <= now && isFinite(+k)) { try { await borraDia(+k); delete g[k]; n++; } catch (_) { /* se intenta otra vez la próxima */ } }
+    }
+    if (n) { guardaG(g); if (mapa.abierto) mapa.pinta(false); if (window.RegistroPantalla) window.RegistroPantalla.refresca(); pinta(); }
+  }
+  setTimeout(() => { caducadas(); }, 8000);
+
   // Volver a leer lo guardado (lo recuperado de la segunda copia o de un archivo)
   function relee() {
+    VIAJE = leeViaje(); pintaViaje();
     try { const g = JSON.parse(localStorage.getItem(AJ_KEY) || "null"); if (g && typeof g.on === "boolean") AJ.on = g.on; } catch (_) { /* nada */ }
     cuantos().then(n => { hay = n; pinta(); }, () => {});
     pintaPais(); sincroniza(); if (window.RegistroPantalla) window.RegistroPantalla.refresca();
@@ -387,6 +550,7 @@
   revisa();
   if (AJ.on === true && graba()) empieza();
   try { if (AJ.on === true && navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(p => { if (p.state === "denied" && window.RegistroCopia) window.RegistroCopia.alerta("permiso", T("La ruta no se puede apuntar: falta el permiso de ubicación.") + " " + T("Dale permiso en Ajustes del móvil > Aplicaciones > el navegador (o esta app) > Permisos > Ubicación.")); }, () => {}); } catch (_) { /* nada */ }
-  pinta();
+  pinta(); pintaViaje();
+  addEventListener("rg-idioma", () => { pintaViaje(); if (!$("rg-g-pide").hidden) pintaG(); });
   if (window.RegistroPantalla) window.RegistroPantalla.refresca(); // la ruta de hoy en «Día a día»
 })();
