@@ -77,7 +77,7 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
-## Versión 265: Registro del conductor, modo ruta y modo automático
+## Versión 266: Registro del conductor, modo ruta y modo automático
 Lo pidió Lorena (3/12/2026): «arriba lo escrito con las mejoras; abajo modo ruta con el mapa y un botón de modo automático que llene solo otro registro como el de arriba». No se quita nada.
 - Arriba, todo lo escrito igual. Abajo, «Modo ruta»: el mapa siempre en la página (se carga al llegar; «Ver en grande» a pantalla completa).
 - Botón «Modo automático» al lado del mapa (`auto.js`): mientras vas en ruta apunta solo Conducción (en marcha 1 min a 10 km/h o más) y, parado 2 min, lo que elijas (pausa, otros trabajos o disponibilidad), en un registro aparte con las mismas cuentas, avisos y lista que el de arriba. «Pasarlo a lo escrito de arriba» lo añade allí (se puede deshacer). Guarda solo en el móvil (`ccoo-registro-auto`, con segunda copia y en el archivo de copia).
@@ -88,7 +88,7 @@ Lo pidió Lorena (3/12/2026): «arriba lo escrito con las mejoras; abajo modo ru
 - Traducción en los 10 idiomas (grupo `registro` de la función `traducir`, que se actualiza con esta versión).
 - Prueba: `pruebas/registro-auto.cjs`.
 
-## Versión 265: Mis documentos
+## Versión 266: Mis documentos
 Encargo del Coordinador, pedido por Lorena (3/12/2026). Pestaña nueva en Zona Conductores, junto a Mis descansos y Mis incentivos (`misdocs.js`).
 - Cada documento con su fecha de caducidad y «Avisarme» (1 semana, 15 días, 1, 2, 3 o 6 meses antes; lo pidió el padre: «pongo yo cuánto tiempo antes»). Color: rojo si ya está dentro de ese aviso o caducado, naranja si se acerca, verde si falta mucho. Ayuda corta de cada uno (carnet, CAP, tarjeta de tacógrafo, reconocimiento médico, ADR, DNI, pasaporte, ITV y revisión del tacógrafo del camión, y otros).
 - Foto opcional de cada documento. Todo solo en el móvil («ccoo-misdocs» y la base «ccoo-misdocs-fotos»); nada va al servidor.
@@ -97,6 +97,8 @@ Encargo del Coordinador, pedido por Lorena (3/12/2026). Pestaña nueva en Zona C
 - Más cómodo (Lorena, 3/12/2026): botones «Mi carnet de conducir», «Mi CAP», «Mi tarjeta de tacógrafo»… (marcan «Ya apuntado»); el formulario sale al tocar uno. «Cómo se renueva», el calendario y la copia van plegados.
 - Fotos o PDF al añadir (el padre: «con foto si se puede»): «Hacer una foto» y «Elegir foto o PDF», hasta 2 por documento (delante y detrás). PDF de hasta 5 MB, comprobado; la copia los guarda también.
 - Traducción en los 10 idiomas (grupo `misdocs` de la función `traducir`).
+
+## Versión 265: el logo de arriba a la izquierda, al tocarlo, sigue dando su vuelta y además lleva al inicio (lo pidió el padre vía Lorena)
 
 ## Versión 264: Registro del conductor como un tacógrafo, con ruta y mapa
 Lo pidió el padre, por Lorena y el Coordinador (petición n.º 96, 3/12/2026).
