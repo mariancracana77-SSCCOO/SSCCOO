@@ -77,6 +77,14 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 262: Registro del conductor
+Lo pidió el padre, por Lorena (petición n.º 95, 3/12/2026, con su borrador «registro-del-conductor.html»).
+- Pantalla nueva dentro de «Utilidades en ruta» (la primera de la lista; lo pidió el padre por Lorena): para apuntar la actividad cuando el tacógrafo no funciona. Seis botones grandes (conducción, carga, descarga, otros trabajos, disponibilidad, descanso), la actividad de ahora y su tiempo en grande.
+- Sigue contando con el móvil bloqueado o la web cerrada (se guarda la hora de inicio) y funciona sin internet.
+- Avisos del Reglamento 561/2006: 4 h 30 seguidas (pausa de 45 o 15 + 30, solo cuenta el descanso), 9 h al día (10 h dos veces por semana), 56 h a la semana, 90 h en dos semanas y descanso diario dentro de las 24 h. Aviso si una actividad lleva demasiado abierta.
+- Deshacer el último cambio, corregir la hora de inicio (no en el futuro ni antes de la anterior), borrar pregunta en la página y guarda copia («Recuperar lo borrado»), copiar resumen.
+- Datos del móvil: clave nueva `ccoo-registro`; no toca los datos de ninguna otra herramienta. De momento solo en español.
+
 ## Versión 261: Mis descansos por día y semana en lista
 Lo pidió el padre, por Lorena (petición n.º 94, 3/12/2026, con el diseño «Jornadas: día y lista»).
 - «Lo apuntado» tiene arriba tres vistas: «Por día» (la primera), «Semana en lista» y «Todo lo apuntado» (la de antes, igual).

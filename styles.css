@@ -3740,3 +3740,53 @@ html.con-cab-app #cab-instalar { display: none !important; }
 /* v243: idioma del PDF de «Mis incentivos», justo encima de los botones de descargar */
 .gan-pdf-idioma { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: .95rem; color: var(--suave); }
 .gan-pdf-idioma select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 6px 10px; font: inherit; font-size: 1rem; color: var(--tinta); background: var(--tarjeta); border: 1px solid var(--linea); border-radius: var(--radio); max-width: 100%; }
+
+/* v262 (petición n.º 95 del padre): «Registro del conductor» (registro.js), en el azul de Zona Conductores. Botones y hora muy grandes para leerlo de un vistazo con el móvil en el soporte */
+.rg-ahora { border-radius: var(--radio-g); padding: 16px; margin: 0 0 12px; background: var(--tarjeta); border: 2px solid var(--linea); text-align: center; }
+.rg-ahora p { margin: 0; }
+.rg-ahora.rg-c { border-color: var(--cond-azul); }
+.rg-ahora.rg-r { border-color: var(--verde); }
+.rg-que { font-family: var(--cond); font-weight: 800; font-size: 1.7rem; line-height: 1.15; overflow-wrap: anywhere; }
+.rg-tiempo { font-size: clamp(2.6rem, 13vw, 4rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.rg-desde { color: var(--suave); font-size: 1rem; }
+.rg-botones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 10px; margin: 0 0 12px; }
+.rg-b { min-height: 84px; border-radius: 14px; border: 2px solid var(--linea); background: var(--tarjeta); color: var(--tinta); font: inherit; font-size: 1.12rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; cursor: pointer; overflow-wrap: anywhere; }
+.rg-b .icono { width: 30px; height: 30px; }
+.rg-b.on { border-color: var(--cond-azul); background: var(--cond-azul); color: #fff; }
+.rg-b.rg-r.on { border-color: var(--verde); background: var(--verde); }
+.rg-b:focus-visible { outline: 3px solid var(--cond-azul); outline-offset: 2px; }
+.rg-avisos { margin: 0 0 12px; }
+.rg-al { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 8px; padding: 12px 14px; border-radius: 12px; font-weight: 700; }
+.rg-al .icono { flex: none; margin-top: 2px; }
+.rg-al.rg-er { background: var(--rojo-suave); border-left: 5px solid var(--rojo); }
+.rg-al.rg-wa { background: var(--ambar-suave); border-left: 5px solid var(--ambar); }
+.rg-al.rg-ok { background: var(--verde-suave); border-left: 5px solid var(--verde); }
+.rg-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; }
+.rg-cifras > div { min-width: 0; color: var(--suave); font-size: .95rem; }
+.rg-cifras b { display: block; color: var(--tinta); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.rg-cifras small { color: var(--suave); font-weight: 400; font-size: .9rem; }
+.rg-acc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.rg-acc .btn { display: inline-flex; align-items: center; gap: 6px; }
+.rg-peligro { color: var(--rojo-ic); }
+.rg-fix, .rg-pregunta { border: 2px solid var(--cond-azul); border-radius: 12px; padding: 12px; margin: 0 0 12px; }
+.rg-pregunta { border-color: var(--rojo); background: var(--rojo-suave); }
+.rg-pregunta p { margin: 0 0 10px; font-weight: 700; }
+.rg-pregunta .rg-acc { margin: 0; }
+.rg-si { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+.rg-fix input { font-size: 1.4rem; max-width: 12ch; }
+.rg-texto { width: 100%; font: inherit; font-size: .95rem; margin: 0 0 12px; }
+.rg-lista { list-style: none; margin: 0; padding: 0; }
+.rg-fila { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+.rg-fila:last-child { border-bottom: 0; }
+.rg-fila .rg-pregunta { flex-basis: 100%; margin: 4px 0 0; }
+.rg-fq { display: flex; gap: 10px; align-items: center; min-width: 0; flex: 1 1 12rem; }
+.rg-fq > span { min-width: 0; }
+.rg-fq b, .rg-fq small { display: block; }
+.rg-fq small { color: var(--suave); }
+.rg-fd { display: flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rg-x { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--rojo-ic); cursor: pointer; border-radius: 10px; }
+.rg-acc .btn[hidden], .rg-fix[hidden], .rg-pregunta[hidden], .rg-texto[hidden] { display: none; }
+@media (min-width: 700px) { .rg-botones { grid-template-columns: repeat(3, 1fr); } }
+.rg-b span { overflow-wrap: normal; word-break: normal; hyphens: auto; }
+.rg-antes { margin-top: 10px; }
+.rg-antes[hidden] { display: none; }
