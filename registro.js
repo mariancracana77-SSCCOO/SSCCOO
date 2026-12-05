@@ -597,21 +597,69 @@
     if (b <= a) return { error: "La hora de fin tiene que ser después de la de inicio." };
     return { a, b: Math.min(b, now) };
   }
+  // v271 (Lorena, 5/12/2026: «que se baje esa parte del mapa sin enseñar la ruta, y luego tú pones la ruta encima»):
+  // mapa de fondo para el PDF. Solo se piden las teselas de OpenStreetMap del recuadro de la zona (con margen de sobra,
+  // como al mirar el mapa en la web); los puntos de la ruta no salen nunca del móvil. Las teselas se guardan en el móvil
+  // (caché «ccoo-teselas») y se reutilizan; como mucho 15 por dibujo. Si no cargan, null (el PDF sale con la ruta sola).
+  const MAPA_ALTO = 190, TESELA = "https://tile.openstreetmap.org/", CACHE_T = "ccoo-teselas", MAX_T = 15, MAX_CACHE = 400;
+  const mx_ = (lo, z) => (lo + 180) / 360 * 256 * 2 ** z;
+  const my_ = (la, z) => { const s = Math.sin(Math.max(-85, Math.min(85, la)) * Math.PI / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256 * 2 ** z; };
+  function tesela(z, x, y) {
+    const url = TESELA + z + "/" + x + "/" + y + ".png";
+    const carga = (src, revoca) => new Promise((ok, mal) => { const im = new Image(); im.crossOrigin = "anonymous"; const t = setTimeout(() => mal(new Error("tarda")), 10000);
+      im.onload = () => { clearTimeout(t); if (revoca) URL.revokeObjectURL(src); ok(im); }; im.onerror = () => { clearTimeout(t); if (revoca) URL.revokeObjectURL(src); mal(new Error("tesela")); }; im.src = src; });
+    const guarda = async (im) => { try { const c = document.createElement("canvas"); c.width = c.height = 256; c.getContext("2d").drawImage(im, 0, 0);
+      const b = await new Promise(ok => c.toBlob(ok, "image/png")); if (!b) return; const ca = await caches.open(CACHE_T); await ca.put(url, new Response(b, { headers: { "Content-Type": "image/png" } }));
+      const ks = await ca.keys(); for (const k of ks.slice(0, Math.max(0, ks.length - MAX_CACHE))) await ca.delete(k); } catch (_) { /* sin caché, no pasa nada */ } };
+    return (async () => {
+      try { if (window.caches) { const r = await (await caches.open(CACHE_T)).match(url); if (r) return await carga(URL.createObjectURL(await r.blob()), true); } } catch (_) { /* sigue */ }
+      const im = await carga(url, false); guarda(im); return im;
+    })();
+  }
+  async function fondoMapa(p, w, h) {
+    try {
+      const la = p.map(q => q.la), lo = p.map(q => q.lo), mn = v => v.reduce((m, z) => z < m ? z : m, Infinity), mx = v => v.reduce((m, z) => z > m ? z : m, -Infinity);
+      let la0 = mn(la), la1 = mx(la), lo0 = mn(lo), lo1 = mx(lo);
+      // Margen: un 25 % por cada lado y como mínimo ~3 km de recuadro, para que el trozo de mapa no dibuje el recorrido
+      const mla = Math.max((la1 - la0) * 0.25, 0.015), mlo = Math.max((lo1 - lo0) * 0.25, 0.02); la0 -= mla; la1 += mla; lo0 -= mlo; lo1 += mlo;
+      const AS = w / h;
+      for (let z = 16; z >= 3; z--) {
+        let fx0 = mx_(lo0, z), fx1 = mx_(lo1, z), fy0 = my_(la1, z), fy1 = my_(la0, z);
+        let fw = fx1 - fx0, fh = fy1 - fy0; // se ensancha a la forma del recuadro, sin cortar la zona
+        if (fw / fh < AS) { const nw = fh * AS; fx0 -= (nw - fw) / 2; fw = nw; } else { const nh = fw / AS; fy0 -= (nh - fh) / 2; fh = nh; }
+        if (fw > 900) continue;
+        const tx0 = Math.floor(fx0 / 256), tx1 = Math.floor((fx0 + fw) / 256), ty0 = Math.floor(fy0 / 256), ty1 = Math.floor((fy0 + fh) / 256);
+        if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > MAX_T) continue;
+        const W = Math.round(fw), H = Math.round(fh), c = document.createElement("canvas"); c.width = W; c.height = H;
+        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+        const n = 2 ** z, lista = [];
+        for (let x = tx0; x <= tx1; x++) for (let y = ty0; y <= ty1; y++) if (y >= 0 && y < n) lista.push([x, y]);
+        const ims = await Promise.all(lista.map(([x, y]) => tesela(z, ((x % n) + n) % n, y).then(im => ({ x, y, im }), () => null)));
+        if (ims.filter(Boolean).length < lista.length / 2) return null;
+        ims.filter(Boolean).forEach(t => g.drawImage(t.im, t.x * 256 - fx0, t.y * 256 - fy0));
+        g.fillStyle = "rgba(255,255,255,0.25)"; g.fillRect(0, 0, W, H); // un poco más claro, para que la ruta destaque
+        const jpeg = atob(c.toDataURL("image/jpeg", 0.82).split(",")[1]);
+        return { jpeg, w: W, h: H, xy: (q) => [(mx_(q.lo, z) - fx0) * w / fw, h - (my_(q.la, z) - fy0) * h / fh] };
+      }
+      return null;
+    } catch (_) { return null; }
+  }
   // La ruta dibujada (sin mapa de fondo: no se manda nada fuera), dentro de un recuadro de ancho «w» y alto «h» puntos
-  function dibujoRuta(p, w, h, descansos) {
+  function dibujoRuta(p, w, h, descansos, fondo) {
     const r = trozosRuta(p), cos = Math.cos(p.reduce((s, q) => s + q.la, 0) / p.length * Math.PI / 180);
     const xs = p.map(q => q.lo * cos), ys = p.map(q => q.la), mn = v => v.reduce((m, z) => z < m ? z : m, Infinity), mx = v => v.reduce((m, z) => z > m ? z : m, -Infinity), x0 = mn(xs), x1 = mx(xs), y0 = mn(ys), y1 = mx(ys);
     const esc_ = Math.min((w - 20) / Math.max(1e-6, x1 - x0), (h - 20) / Math.max(1e-6, y1 - y0)), dx = (w - (x1 - x0) * esc_) / 2, dy = (h - (y1 - y0) * esc_) / 2;
-    const xy = (q) => [dx + (q.lo * cos - x0) * esc_, dy + (q.la - y0) * esc_];
+    // v271: con el mapa de fondo, la misma proyección que las teselas (así la ruta cae encima de sus calles)
+    const xy = fondo ? fondo.xy : (q) => [dx + (q.lo * cos - x0) * esc_, dy + (q.la - y0) * esc_];
     // v270 (Lorena, 5/12/2026: «el mapa sale en blanco»): con el GPS a ratos (pantalla apagada) los trozos de un solo punto no se veían.
     // Ahora: los puntos sueltos como puntos, los huecos sin datos con una línea discontinua gris y los descansos marcados (gris oscuro).
     const cerca = (t) => p.reduce((m, q) => Math.abs(q.t - t) < Math.abs(m.t - t) ? q : m, p[0]);
     const huecos = []; for (let i = 1; i < r.trozos.length; i++) { const a = r.trozos[i - 1], b = r.trozos[i]; huecos.push([xy(a[a.length - 1]), xy(b[0])]); }
     const desc = (descansos || []).filter(x => x.s >= p[0].t - HUECO && x.s <= p[p.length - 1].t + HUECO).map(x => ({ p: xy(cerca(x.s)), color: ASFALTO, tam: 5 }));
-    return { trozos: r.trozos.filter(t => t.length > 1).map(t => t.map(xy)), sueltos: r.trozos.filter(t => t.length === 1).map(t => xy(t[0])), huecos,
+    return { fondo: fondo ? { jpeg: fondo.jpeg, w: fondo.w, h: fondo.h } : null, trozos: r.trozos.filter(t => t.length > 1).map(t => t.map(xy)), sueltos: r.trozos.filter(t => t.length === 1).map(t => xy(t[0])), huecos,
       marcas: desc.concat([{ p: xy(p[0]), color: VERDE }, { p: xy(p[p.length - 1]), color: ROJO }]) };
   }
-  function hazPDF(now, a, b, puntos) {
+  function hazPDF(now, a, b, puntos, fondos, pide) {
     const L = [], X = LOGO ? 70 : 0, conAhora = b >= now - M;
     const B = (t) => L.push({ banda: t, color: ASFALTO, tam: 12 }, ["", 4]);
     L.push({ banda: T("Registro del conductor · Sección Sindical CCOO Calsina Carré"), color: ROJO, tam: 13, x: X }, ["", 4]);
@@ -679,8 +727,10 @@
         if (r.descartados) L.push([T("{n} puntos imprecisos o con saltos no se han contado.", { n: r.descartados }), 8, false, 8, GRIS]);
         if (r.huecos.length) L.push([T("Huecos sin datos de ubicación (pantalla apagada, sin señal o la web cerrada): ") + r.huecos.map(g => hora(g.s) + "–" + hora(g.e)).join(", "), 8, false, 8, NARANJA]);
         if (p.length > 1) {
-          L.push({ dibujo: dibujoRuta(p, 499, 150, d.descansos), alto: 156 });
+          const clave = d.a + "-" + d.b, fondo = fondos && fondos[clave]; if (pide) pide.push({ clave, p });
+          L.push({ dibujo: dibujoRuta(p, 499, MAPA_ALTO, d.descansos, fondo), alto: MAPA_ALTO + 6 });
           L.push([T("En el dibujo: verde, la salida; rojo, la llegada; gris oscuro, los descansos; línea discontinua, rato sin datos de ubicación."), 8, false, 8, GRIS]);
+          if (fondos && clave in fondos && !fondo) L.push([T("El mapa de fondo no se ha podido cargar (sin conexión): sale solo la ruta. Vuelve a hacer el PDF con internet para tener el mapa."), 8, false, 8, NARANJA]);
         }
       }
       L.push(["", 8]);
@@ -708,7 +758,13 @@
     if (!tramo(st.log, r.a, r.b, now).acts.length) { msg.textContent = T("No hay nada apuntado en esas fechas."); return null; }
     let p = [];
     try { if (window.RegistroRuta) p = await window.RegistroRuta.puntos(r.a, r.b); } catch (_) { p = []; }
-    try { return { blob: hazPDF(now, r.a, r.b, p), nombre: nombrePDF(r.a, r.b) }; } catch (e) { msg.textContent = T("No se ha podido hacer el PDF."); return null; }
+    // v271: primero se mira qué días llevan dibujo; se baja solo el trozo de mapa de cada zona (nunca los puntos) y luego se hace el PDF
+    let fondos = null;
+    try {
+      const pide = []; hazPDF(now, r.a, r.b, p, null, pide);
+      if (pide.length) { msg.textContent = T("Preparando el mapa…"); fondos = {}; for (const x of pide.slice(0, 7)) fondos[x.clave] = await fondoMapa(x.p, 499, MAPA_ALTO); msg.textContent = ""; }
+    } catch (_) { fondos = fondos || {}; msg.textContent = ""; }
+    try { return { blob: hazPDF(now, r.a, r.b, p, fondos), nombre: nombrePDF(r.a, r.b) }; } catch (e) { msg.textContent = T("No se ha podido hacer el PDF."); return null; }
   }
   $("rg-pdf").addEventListener("click", async () => {
     if (!st.log.length) return;

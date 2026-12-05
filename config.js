@@ -3,7 +3,7 @@
 window.SUPABASE_URL = "https://kdfedwcskymaitvpryvg.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_RLt0HuAMskXkKl2hxhUF2w_sCexGznp";
 window.sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
-window.VERSION_WEB = "271"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
+window.VERSION_WEB = "272"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
 // v250 (lo pidió Lorena): los enlaces que se comparten (WhatsApp, copiar, encuestas, cartel) van siempre a la dirección
 // nueva, aunque se comparta desde github.io. El aviso «Pasar mis datos» de github.io sigue igual (mudanza.js).
 window.WEB_URL = "https://derechoenruta.app/";
@@ -345,7 +345,9 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
   const fotos = (op.fotos || []).filter(f => f && f.jpeg && f.w > 0 && f.h > 0), totalPag = paginas.length + fotos.length;
   const numPag = (i) => typeof op.pagina === "function" ? op.pagina(i, totalPag) : "Página " + i + " de " + totalPag; // v243: op.pagina, para el PDF en otro idioma
   if (logo) objs[5] = `<< /Type /XObject /Subtype /Image /Width ${logo.w} /Height ${logo.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.jpeg.length} >>\nstream\n${logo.jpeg}\nendstream`;
+  const mapas = [], mapaObj = (j) => base + paginas.length * 2 + fotos.length * 3 + j; // v271: mapas de fondo de los dibujos de ruta, al final
   paginas.forEach((ls, i) => {
+    const usa = [];
     const n = base + i * 2, cont = (logo && i === 0 ? "q 58 0 0 58 40 744 cm /Im1 Do Q\n" : "") + ls.map(r => {
       if (r.fila) return (r.fondo ? `q ${rgb(r.fondo)} rg 40 ${r.y.toFixed(1)} ${ANCHO} ${r.alto} re f Q\n` : "") + (r.linea ? `q ${rgb(r.linea)} RG 0.6 w 40 ${r.y.toFixed(1)} m ${40 + ANCHO} ${r.y.toFixed(1)} l S Q\n` : "")
         + r.fila.filter(k => k && k.t).map(k => { const tam = k.tam || 10, x = 40 + (k.a === "r" ? (k.x ?? ANCHO) - ancho(k.t, tam, k.neg) : (k.x || 0)) ; return `BT /${k.neg ? "F2" : "F1"} ${tam} Tf ${k.blanco ? "1 1 1" : rgb(k.color)} rg ${x.toFixed(1)} ${(r.y + (r.alto - tam * 0.72) / 2).toFixed(1)} Td (${cp(k.t)}) Tj ET`; }).join("\n");
@@ -357,7 +359,10 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
       if (r.dibujo) { // recuadro, la ruta en azul (cada trozo por separado: los huecos no se unen) y las marcas
         const x0 = 48, y0 = r.y + 3, w = ANCHO - 16, h = r.alto - 6, d = r.dibujo;
         const P = (p) => `${(x0 + p[0]).toFixed(2)} ${(y0 + p[1]).toFixed(2)}`; // v270: huecos discontinuos, puntos sueltos y marcas de tamaño propio
-        return `q 0.85 0.85 0.87 RG 0.6 w ${x0} ${y0.toFixed(1)} ${w} ${h} re S Q\n`
+        let fondo = "";
+        if (d.fondo && d.fondo.jpeg) { mapas.push(d.fondo); const nom = "Im" + (mapas.length + 2); usa.push(`/${nom} ${mapaObj(mapas.length - 1)} 0 R`);
+          fondo = `q ${w} 0 0 ${h} ${x0} ${y0.toFixed(2)} cm /${nom} Do Q\nq 1 1 1 rg ${x0 + w - 92} ${y0.toFixed(2)} 92 10 re f Q BT /F1 7 Tf 0.3 0.3 0.3 rg ${x0 + w - 89} ${(y0 + 2.6).toFixed(2)} Td (${cp("© OpenStreetMap")}) Tj ET\n`; }
+        return fondo + `q 0.85 0.85 0.87 RG 0.6 w ${x0} ${y0.toFixed(1)} ${w} ${h} re S Q\n`
           + (d.huecos || []).map(g => `q 0.5 0.5 0.52 RG 1.2 w [3 3] 0 d ${P(g[0])} m ${P(g[1])} l S Q\n`).join("")
           + (d.trozos || []).filter(t => t.length > 1).map(t => `q 0.118 0.31 0.612 RG 1.8 w 1 J 1 j ` + t.map((p, i) => `${P(p)} ${i ? "l" : "m"}`).join(" ") + " S Q").join("\n")
           + (d.sueltos || []).map(p => `\nq 0.118 0.31 0.612 rg ${(x0 + p[0] - 1.8).toFixed(2)} ${(y0 + p[1] - 1.8).toFixed(2)} 3.6 3.6 re f Q`).join("")
@@ -367,7 +372,8 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
       const [t, tam, neg, x, color, yy] = r; return t ? `BT /${neg ? "F2" : "F1"} ${tam} Tf ${rgb(color)} rg ${40 + x} ${yy.toFixed(1)} Td (${cp(t)}) Tj ET` : "";
     }).filter(Boolean).join("\n")
       + `\nBT /F1 8 Tf 0.42 0.42 0.42 rg 40 30 Td (${cp(numPag(i + 1))}) Tj ET`;
-    objs[n] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${logo ? " /XObject << /Im1 5 0 R >>" : ""} >> /Contents ${n + 1} 0 R >>`;
+    const xo = (logo ? ["/Im1 5 0 R"] : []).concat(usa);
+    objs[n] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo.length ? " /XObject << " + xo.join(" ") + " >>" : ""} >> /Contents ${n + 1} 0 R >>`;
     objs[n + 1] = `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`;
     pag.push(`${n} 0 R`);
   });
@@ -383,6 +389,7 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
     objs[n + 2] = `<< /Type /XObject /Subtype /Image /Width ${f.w} /Height ${f.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${f.jpeg.length} >>\nstream\n${f.jpeg}\nendstream`;
     pag.push(`${n} 0 R`);
   });
+  mapas.forEach((f, j) => { objs[mapaObj(j)] = `<< /Type /XObject /Subtype /Image /Width ${f.w} /Height ${f.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${f.jpeg.length} >>\nstream\n${f.jpeg}\nendstream`; });
   objs[2] = `<< /Type /Pages /Kids [${pag.join(" ")}] /Count ${pag.length} >>`;
   letraObjs();
   let out = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n" + (marca ? marca + "\n" : "");

@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 272: mapa de fondo en el PDF de la ruta
+- El dibujo de la ruta del PDF del Registro del conductor lleva debajo el mapa de la zona (OpenStreetMap). Solo se piden las teselas del recuadro de la zona, con margen de sobra (como al mirar el mapa en la web): los puntos de la ruta nunca salen del móvil. Las teselas se guardan en el móvil (caché `ccoo-teselas`, como mucho 400) y se reutilizan; como mucho 15 por dibujo. La ruta se dibuja encima con la misma proyección que el mapa, así cae en sus calles. Atribución «© OpenStreetMap» en el dibujo. Sin conexión, sale la ruta sola con un aviso. Lo pidió Lorena (5/12/2026). Prueba `pruebas/registro-pdf-mapa.cjs`.
+
 ## Versión 271: el panel «Aa» cabe en el móvil
 Ajustes de lectura (`config.js` + estilos al final de `styles.css`, lo pidió Lorena): el panel ya no se sale de la pantalla con letra grande. Su letra crece con tope, los cuatro tamaños van en una fila, botones más bajos, «Sin internet y versión» plegado, y si no cabe se desliza por dentro con «Listo» siempre visible.
 
