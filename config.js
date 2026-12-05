@@ -3,7 +3,7 @@
 window.SUPABASE_URL = "https://kdfedwcskymaitvpryvg.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_RLt0HuAMskXkKl2hxhUF2w_sCexGznp";
 window.sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
-window.VERSION_WEB = "272"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
+window.VERSION_WEB = "273"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
 // v250 (lo pidió Lorena): los enlaces que se comparten (WhatsApp, copiar, encuestas, cartel) van siempre a la dirección
 // nueva, aunque se comparta desde github.io. El aviso «Pasar mis datos» de github.io sigue igual (mudanza.js).
 window.WEB_URL = "https://derechoenruta.app/";
@@ -361,12 +361,22 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
         const P = (p) => `${(x0 + p[0]).toFixed(2)} ${(y0 + p[1]).toFixed(2)}`; // v270: huecos discontinuos, puntos sueltos y marcas de tamaño propio
         let fondo = "";
         if (d.fondo && d.fondo.jpeg) { mapas.push(d.fondo); const nom = "Im" + (mapas.length + 2); usa.push(`/${nom} ${mapaObj(mapas.length - 1)} 0 R`);
-          fondo = `q ${w} 0 0 ${h} ${x0} ${y0.toFixed(2)} cm /${nom} Do Q\nq 1 1 1 rg ${x0 + w - 92} ${y0.toFixed(2)} 92 10 re f Q BT /F1 7 Tf 0.3 0.3 0.3 rg ${x0 + w - 89} ${(y0 + 2.6).toFixed(2)} Td (${cp("© OpenStreetMap")}) Tj ET\n`; }
+          fondo = `q ${w} 0 0 ${h} ${x0} ${y0.toFixed(2)} cm /${nom} Do Q\n`; }
+        const atrib = d.fondo && d.fondo.jpeg ? `\nq 1 1 1 rg ${x0 + w - 150} ${y0.toFixed(2)} 150 11 re f Q BT /F1 7.5 Tf 0.25 0.25 0.25 rg ${x0 + w - 147} ${(y0 + 3).toFixed(2)} Td (${cp("© colaboradores de OpenStreetMap")}) Tj ET` : "";
         return fondo + `q 0.85 0.85 0.87 RG 0.6 w ${x0} ${y0.toFixed(1)} ${w} ${h} re S Q\n`
           + (d.huecos || []).map(g => `q 0.5 0.5 0.52 RG 1.2 w [3 3] 0 d ${P(g[0])} m ${P(g[1])} l S Q\n`).join("")
-          + (d.trozos || []).filter(t => t.length > 1).map(t => `q 0.118 0.31 0.612 RG 1.8 w 1 J 1 j ` + t.map((p, i) => `${P(p)} ${i ? "l" : "m"}`).join(" ") + " S Q").join("\n")
-          + (d.sueltos || []).map(p => `\nq 0.118 0.31 0.612 rg ${(x0 + p[0] - 1.8).toFixed(2)} ${(y0 + p[1] - 1.8).toFixed(2)} 3.6 3.6 re f Q`).join("")
-          + (d.marcas || []).map(m => { const t = m.tam || 7; return `\nq ${rgb(m.color)} rg ${(x0 + m.p[0] - t / 2).toFixed(2)} ${(y0 + m.p[1] - t / 2).toFixed(2)} ${t} ${t} re f Q`; }).join("");
+          // v273 (Lorena: «que se vea el mapa bien»): ruta gruesa con borde blanco (se ve sobre las calles), salida y llegada
+          // con letra (S, L) y descansos con número y su hora al lado
+          + (d.trozos || []).filter(t => t.length > 1).map(t => { const c = t.map((p, i) => `${P(p)} ${i ? "l" : "m"}`).join(" ");
+            return (d.fondo ? `q 1 1 1 RG 5.6 w 1 J 1 j ${c} S Q\n` : "") + `q 0.118 0.31 0.612 RG ${d.fondo ? 3.2 : 1.8} w 1 J 1 j ${c} S Q`; }).join("\n")
+          + (d.sueltos || []).map(p => `\nq 0.118 0.31 0.612 rg ${(x0 + p[0] - 2.2).toFixed(2)} ${(y0 + p[1] - 2.2).toFixed(2)} 4.4 4.4 re f Q`).join("")
+          + (d.marcas || []).map(m => { const t = m.tam || 7, cx = x0 + m.p[0], cy = y0 + m.p[1];
+            if (!m.letra) return `\nq ${rgb(m.color)} rg ${(cx - t / 2).toFixed(2)} ${(cy - t / 2).toFixed(2)} ${t} ${t} re f Q`;
+            const rr = t / 2, k = rr * 0.5523, f = (v) => v.toFixed(2), tl = t * 0.62, aw = ancho(m.letra, tl, true);
+            const circ = `${f(cx + rr)} ${f(cy)} m ${f(cx + rr)} ${f(cy + k)} ${f(cx + k)} ${f(cy + rr)} ${f(cx)} ${f(cy + rr)} c ${f(cx - k)} ${f(cy + rr)} ${f(cx - rr)} ${f(cy + k)} ${f(cx - rr)} ${f(cy)} c ${f(cx - rr)} ${f(cy - k)} ${f(cx - k)} ${f(cy - rr)} ${f(cx)} ${f(cy - rr)} c ${f(cx + k)} ${f(cy - rr)} ${f(cx + rr)} ${f(cy - k)} ${f(cx + rr)} ${f(cy)} c`;
+            let o = `\nq ${rgb(m.color)} rg 1 1 1 RG 1.4 w ${circ} B Q BT /F2 ${f(tl)} Tf 1 1 1 rg ${f(cx - aw / 2)} ${f(cy - tl * 0.36)} Td (${cp(m.letra)}) Tj ET`;
+            if (m.rotulo) { const tr = 7.5, rw = ancho(m.rotulo, tr, true) + 4; o += `\nq 1 1 1 rg ${f(cx + rr + 1)} ${f(cy - 5)} ${f(rw)} 10 re f Q BT /F2 ${tr} Tf ${rgb(m.color)} rg ${f(cx + rr + 3)} ${f(cy - 2.6)} Td (${cp(m.rotulo)}) Tj ET`; }
+            return o; }).join("") + atrib;
       }
       if (r.banda) return `q ${rgb(r.color)} rg ${40 + r.x} ${(r.y - r.tam * 0.55).toFixed(1)} ${ANCHO - r.x} ${(r.tam * 2).toFixed(1)} re f Q BT /F2 ${r.tam} Tf 1 1 1 rg ${50 + r.x} ${(r.y + r.tam * 0.1).toFixed(1)} Td (${cp(r.banda)}) Tj ET`;
       const [t, tam, neg, x, color, yy] = r; return t ? `BT /${neg ? "F2" : "F1"} ${tam} Tf ${rgb(color)} rg ${40 + x} ${yy.toFixed(1)} Td (${cp(t)}) Tj ET` : "";

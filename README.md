@@ -77,6 +77,10 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 273: mapa del PDF de la ruta grande y nítido
+- Lorena: «que se vea el mapa bien». El mapa va a todo el ancho y con más alto (según la forma de la ruta), con el zoom en el que la ruta entera casi llena el recuadro: una ruta larga se ve entera y una corta se acerca (como mínimo unos 700 m). Se dibuja a 1,5 píxeles por punto, sin velo blanco; como mucho 30 teselas, solo de la zona y nunca los puntos.
+- Ruta gruesa con borde blanco, salida «S» en verde, llegada «L» en rojo y descansos numerados con su hora; debajo, la lista de descansos. Atribución «© colaboradores de OpenStreetMap». Sin conexión, la ruta sola con el aviso.
+
 ## Versión 272: mapa de fondo en el PDF de la ruta
 - El dibujo de la ruta del PDF del Registro del conductor lleva debajo el mapa de la zona (OpenStreetMap). Solo se piden las teselas del recuadro de la zona, con margen de sobra (como al mirar el mapa en la web): los puntos de la ruta nunca salen del móvil. Las teselas se guardan en el móvil (caché `ccoo-teselas`, como mucho 400) y se reutilizan; como mucho 15 por dibujo. La ruta se dibuja encima con la misma proyección que el mapa, así cae en sus calles. Atribución «© OpenStreetMap» en el dibujo. Sin conexión, sale la ruta sola con un aviso. Lo pidió Lorena (5/12/2026). Prueba `pruebas/registro-pdf-mapa.cjs`.
 

@@ -21,9 +21,9 @@ let mal = 0; const ok = (c, t) => { if (!c) mal++; console.log((c ? "bien: " : "
   await p.evaluate(() => { document.getElementById("rg-pdfc").open = true; });
   const [d] = await Promise.all([p.waitForEvent("download"), p.click("#rg-pdf")]);
   const f = path.join(os.tmpdir(), "rg-pdf-ruta.pdf"); await d.saveAs(f); const txt = fs.readFileSync(f, "latin1");
-  ok((txt.match(/3\.6 3\.6 re f/g) || []).length >= 20, "los puntos sueltos se dibujan");
+  ok((txt.match(/4\.4 4\.4 re f/g) || []).length >= 20, "los puntos sueltos se dibujan");
   ok(/\[3 3\] 0 d/.test(txt), "los ratos sin datos salen con línea discontinua");
-  ok(/ 5 5 re f/.test(txt), "el descanso sale marcado");
+  ok(/\(1\) Tj/.test(txt) && /\(S\) Tj/.test(txt) && /\(L\) Tj/.test(txt), "salida S, llegada L y el descanso numerado");
   ok(!errs.length, "sin errores: " + errs.join(" | "));
   await b.close(); console.log(mal ? "MAL: " + mal : "TODO BIEN"); process.exit(mal ? 1 : 0);
 })();
