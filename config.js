@@ -3,7 +3,7 @@
 window.SUPABASE_URL = "https://kdfedwcskymaitvpryvg.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_RLt0HuAMskXkKl2hxhUF2w_sCexGznp";
 window.sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
-window.VERSION_WEB = "270"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
+window.VERSION_WEB = "271"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
 // v250 (lo pidió Lorena): los enlaces que se comparten (WhatsApp, copiar, encuestas, cartel) van siempre a la dirección
 // nueva, aunque se comparta desde github.io. El aviso «Pasar mis datos» de github.io sigue igual (mudanza.js).
 window.WEB_URL = "https://derechoenruta.app/";
@@ -223,18 +223,19 @@ window.abrirLectura = () => {
   v.innerHTML = `<div class="modal lectura" role="dialog" aria-modal="true" aria-label="Ajustes de lectura"><h2>Ajustes de lectura</h2>
     <p class="fecha-txt" style="margin:0">Solo cambian en este móvil u ordenador.</p>
     <h3>Tamaño de letra</h3><div class="opciones-lectura letra4">
-      ${op("letra", "pequena", "Pequeña", '<span class="muestra" style="font-size:.9rem">Aa</span>')}
-      ${op("letra", "normal", "Normal", '<span class="muestra" style="font-size:1.1rem">Aa</span>')}
-      ${op("letra", "grande", "Grande", '<span class="muestra" style="font-size:1.45rem">Aa</span>')}
-      ${op("letra", "muy-grande", "Muy grande", '<span class="muestra" style="font-size:1.8rem">Aa</span>')}</div>
+      ${op("letra", "pequena", "Pequeña", '<span class="muestra" style="font-size:.9em">Aa</span>')}
+      ${op("letra", "normal", "Normal", '<span class="muestra" style="font-size:1.1em">Aa</span>')}
+      ${op("letra", "grande", "Grande", '<span class="muestra" style="font-size:1.35em">Aa</span>')}
+      ${op("letra", "muy-grande", "Muy grande", '<span class="muestra" style="font-size:1.6em">Aa</span>')}</div>
     <h3>Contraste</h3><div class="opciones-lectura" style="grid-template-columns:1fr 1fr">
       ${op("contraste", "normal", "Normal")}${op("contraste", "alto", "Alto")}</div>
     <h3>Colores</h3><div class="opciones-lectura">
       ${op("tema", "auto", "Automático")}${op("tema", "light", "Claro")}${op("tema", "dark", "Oscuro")}</div>
-    ${/* v230: «Pasar mis datos» (mudanza.js; solo en la web pública, el panel no lo carga) */ ""}${window.Mudanza ? `<h3>Tus datos</h3><button type="button" class="btn sec lectura-mudanza" data-mudanza>Pasar mis datos a la dirección nueva o a otro móvil</button>` : ""}
-    <h3>Sin internet</h3><p class="fecha-txt lectura-offline" aria-live="polite">Comprobando si está guardada en este móvil…</p>
-    ${"serviceWorker" in navigator ? `<h3>Versión</h3><p class="fecha-txt lectura-version" aria-live="polite">Esta página: versión ${esc(String(window.VERSION_WEB))}.</p><button type="button" class="btn sec" data-buscar-version>Buscar versión nueva</button>` : ""}
-    <div class="botones"><button class="btn" data-cerrar>Listo</button></div></div>`;
+    ${/* v230: «Pasar mis datos» (mudanza.js; solo en la web pública, el panel no lo carga) */ ""}${window.Mudanza ? `<h3>Tus datos</h3><button type="button" class="btn sec lectura-mudanza" data-mudanza>Pasar mis datos a otro móvil o a la dirección nueva</button>` : ""}
+    ${/* v270 (lo pidió Lorena): «Sin internet» y «Versión» plegados, para que el panel quepa en el móvil */ ""}<details class="lectura-mas"><summary>Sin internet y versión</summary>
+    <p class="fecha-txt lectura-offline" aria-live="polite">Comprobando si está guardada en este móvil…</p>
+    ${"serviceWorker" in navigator ? `<p class="fecha-txt lectura-version" aria-live="polite">Esta página: versión ${esc(String(window.VERSION_WEB))}.</p><button type="button" class="btn sec" data-buscar-version>Buscar versión nueva</button>` : ""}</details>
+    <div class="botones lectura-pie"><button class="btn" data-cerrar>Listo</button></div></div>`;
   pintaOffline(v.querySelector(".lectura-offline"));
   v.onclick = (e) => {
     // v259: «Buscar versión nueva»

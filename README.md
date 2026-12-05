@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 271: el panel «Aa» cabe en el móvil
+Ajustes de lectura (`config.js` + estilos al final de `styles.css`, lo pidió Lorena): el panel ya no se sale de la pantalla con letra grande. Su letra crece con tope, los cuatro tamaños van en una fila, botones más bajos, «Sin internet y versión» plegado, y si no cabe se desliza por dentro con «Listo» siempre visible.
+
 ## Versión 270: la ruta del PDF ya no sale en blanco
 - En el PDF del Registro del conductor, el dibujo de la ruta enseña también los puntos sueltos (cuando el GPS apunta a ratos, con la pantalla apagada), los ratos sin datos con línea discontinua gris y los descansos en gris oscuro, además de la salida (verde) y la llegada (rojo). Debajo, una línea explica los colores. Sigue sin mapa de fondo: no se manda la ubicación a ningún servicio de fuera. Lo pidió Lorena (5/12/2026).
 

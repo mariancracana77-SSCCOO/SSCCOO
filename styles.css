@@ -4122,3 +4122,26 @@ body.pr-visor-abierto { overflow: hidden; }
 .rg-chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; }
 .rg-chk input[type="checkbox"] { width: 26px; height: 26px; min-height: 0; margin: 0; flex: 0 0 auto; accent-color: var(--cond-azul-ic); }
 .rg-chk input:disabled + span { opacity: .55; }
+
+/* v270 (lo pidió Lorena: «la interfaz de Ajustes de lectura es demasiado grande, debería poder adaptarse»):
+   el panel «Aa» cabe en cualquier pantalla y tamaño de letra. Su letra crece con el tamaño elegido pero con tope,
+   los botones son más bajos, los cuatro tamaños van en una fila, «Sin internet y versión» va plegado
+   y, si aun así no cabe, el panel se desliza por dentro con «Listo» siempre visible abajo. */
+.modal.lectura { font-size: clamp(14px, 1rem, 18px); max-height: calc(100vh - 8px); overflow-y: auto; overscroll-behavior: contain; padding-top: 16px; padding-bottom: 0; }
+@supports (height: 100dvh) { .modal.lectura { max-height: calc(100dvh - max(8px, env(safe-area-inset-top))); } }
+.modal.lectura h2 { font-size: 1.4em; margin: 0 0 2px; }
+.modal.lectura > .fecha-txt { font-size: .85em; }
+.modal.lectura h3 { font-size: 1em; margin: 12px 0 6px; }
+.modal.lectura .opciones-lectura { gap: 6px; }
+.modal.lectura .opciones-lectura.letra4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.modal.lectura .opciones-lectura button { padding: 8px 2px; min-height: 44px; font-size: .9em; line-height: 1.15; gap: 2px; justify-content: center; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.modal.lectura .opciones-lectura.letra4 button { font-size: .8em; }
+.modal.lectura .lectura-mudanza { min-height: 44px; padding: 8px 12px; font-size: .9em; }
+.modal.lectura .btn { font-size: 1em; }
+.lectura-mas { margin: 12px 0 0; }
+.lectura-mas summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.lectura-mas .fecha-txt { font-size: .85em; }
+.modal.lectura .lectura-pie { position: sticky; bottom: 0; background: var(--tarjeta); margin: 8px -20px 0; padding: 10px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linea); }
+@media (max-width: 639px) { .modal.lectura .lectura-pie { margin-top: 8px; } }
+@media (max-width: 370px) { .modal.lectura { padding-left: 14px; padding-right: 14px; } .modal.lectura .lectura-pie { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; }
+  .modal.lectura .opciones-lectura { gap: 4px; } .modal.lectura .opciones-lectura button { font-size: .78em; } .modal.lectura .opciones-lectura.letra4 button { font-size: .7em; } }
