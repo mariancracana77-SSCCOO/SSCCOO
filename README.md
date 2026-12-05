@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 269: Registro del conductor más sencillo y con avisos
+Petición n.º 80 del panel. «Modo sencillo» al abrir el Registro: la actividad, los botones, los avisos, las cuentas (conducción seguida, hoy, semana y cuándo empieza el descanso) y el mapa; «Ver todo» enseña lo demás (país, lo apuntado, día a día, PDF, copias, ajustes del mapa); no se quita nada (`ccoo-registro-modo`). Avisos de verdad: al acercarse o pasarse de un límite del Reglamento 561/2006, en el registro escrito o en el automático, el móvil vibra, pita y, con permiso, sale en la barra de avisos; una vez por aviso y jornada; se puede apagar el sonido o todo (`ccoo-registro-avisos`). Solo con la web abierta (con el mapa en marcha la pantalla no se apaga). Prueba: `pruebas/registro-avisos.cjs`.
+
 ## Versión 268: Mi carpeta de pruebas
 En Zona Conductores > Utilidades en ruta, «Mi carpeta de pruebas» (`pruebas.js`, lo pidió Lorena): fotos, papeles y notas de lo que pasa en el trabajo con fecha, hora y tipo. «Foto rápida» guarda al momento; «Sacar PDF para enseñar» con las fotos; copia de seguridad en un archivo que solo añade al cargarla; aviso si hay cosas sin copia. Todo solo en el móvil (IndexedDB «ccoo-pruebas»), nada al servidor. Prueba: `pruebas/carpeta-pruebas.cjs`.
 

@@ -7,6 +7,7 @@ let mal = 0; const ok = (c, t) => { if (!c) { mal++; console.log("FALLA:", t); }
   const b = await chromium.launch(); const errs = [];
   for (const [nom, vp, oscuro] of [["movil", { width: 360, height: 780 }, false], ["oscuro", { width: 360, height: 780 }, true], ["pc", { width: 1280, height: 860 }, false]]) {
     const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 1, serviceWorkers: "block", colorScheme: oscuro ? "dark" : "light", permissions: ["geolocation"], geolocation: { latitude: 41.98, longitude: 2.82, accuracy: 10 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem("ccoo-registro-modo", "todo"); } catch (_) { /* nada */ } }); // v269: estas pruebas miran «Ver todo»
     await ctx.route("**/lib/supabase.js*", r => r.fulfill({ contentType: "application/javascript", body: MOCK }));
     await ctx.route("https://tile.openstreetmap.org/**", r => r.abort());
     await ctx.addInitScript(() => { addEventListener("DOMContentLoaded", () => document.querySelectorAll("#v-registro details").forEach(d => { d.open = true; })); localStorage.setItem("ccoo-bienvenida", "1"); localStorage.setItem("ccoo-aviso-privacidad", "1"); });

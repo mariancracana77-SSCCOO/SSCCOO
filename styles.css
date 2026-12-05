@@ -4111,3 +4111,14 @@ body.pr-visor-abierto { overflow: hidden; }
 .pr-codigo { color: #bbb; font-size: .75rem; }
 .pr-mas-filtros { margin-top: 8px; }
 .pr-mas-filtros summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+/* Petición n.º 97 (panel 80, el padre): modo sencillo del Registro y avisos que vibran y suenan */
+.rg-modo { display: flex; gap: 0; margin: 0 0 12px; border: 2px solid var(--cond-azul-ic); border-radius: 12px; overflow: hidden; }
+.rg-modo-b { flex: 1 1 0; min-height: 48px; border: 0; background: transparent; color: var(--cond-azul-ic); font: inherit; font-weight: 800; cursor: pointer; padding: 8px 10px; }
+.rg-modo-b[aria-pressed="true"] { background: var(--cond-azul); color: #fff; }
+#v-registro.rg-sencillo .rg-solo-todo { display: none !important; }
+.rg-avisa { padding: 12px 14px; }
+.rg-avisa .btn { margin: 6px 0; }
+.rg-avisa .zc-pista { margin: 6px 0 0; }
+.rg-chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; }
+.rg-chk input[type="checkbox"] { width: 26px; height: 26px; min-height: 0; margin: 0; flex: 0 0 auto; accent-color: var(--cond-azul-ic); }
+.rg-chk input:disabled + span { opacity: .55; }

@@ -1,6 +1,6 @@
 // Service worker: permite instalar la web como app, abrirla sin conexión
 // y recibir notificaciones aunque la app esté cerrada.
-const VERSION = "268"; // súbelo en cada actualización
+const VERSION = "269"; // súbelo en cada actualización
 const CACHE = "ccoo-v" + VERSION;
 // v248 (urgente, lo pidió Lorena: en los móviles no iba sin internet). Antes se guardaba todo de golpe (unos 5,5 MB) y, si
 // la primera visita era corta o con poca cobertura, no se guardaba nada y en la siguiente visita se empezaba otra vez de cero.

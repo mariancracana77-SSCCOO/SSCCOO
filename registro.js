@@ -358,6 +358,9 @@
       + fila(T("Conducción seguida"), dur(c.cont), "4:30", queda(c.quedaSeguida, c.cont, 4.5 * H), c.cont > 4.5 * H)
       + fila(T("Conducción hoy"), dur(c.jd), tope, queda(c.quedaDia, c.jd, c.tope), c.jd > c.tope)
       + fila(T("Conducción esta semana"), dur(c.wk), "56:00", queda(Math.max(0, 56 * H - c.wk), c.wk, 56 * H), c.wk > 56 * H)
+      // Petición n.º 97 (el padre: «cálculos para todas las actividades»): también el descanso, sin abrir nada
+      + (c.enDescanso && log.length ? fila(T("Descansando"), dur(now - log[log.length - 1].s), "", T("desde las {h}", { h: hora(log[log.length - 1].s) }))
+        : log.length ? fila(T("Empieza el descanso diario"), T("antes de {c}", { c: cuando(c.diario.normalAntes, now) }), "", T("para hacer 11 h"), c.diario.seguro && now > (c.diario.reducidoAntes || c.diario.normalAntes)) : "")
       + `</div>`;
     return corto + `<details class="rg-todo"${abierto ? " open" : ""}><summary>${esc(T("Ver todos los tiempos y descansos"))}</summary><div class="rg-todo-dentro">${h}</div></details>`;
   }
@@ -738,6 +741,121 @@
     if (nuevos.length) { cambia("recuperar de un archivo", () => { st.log = st.log.concat(nuevos).sort((a, b) => a.s - b.s); }); sincroniza(); }
     return nuevos.length;
   }
+  // Petición n.º 97 (panel 80, el padre, 4/12/2026): «un modo simple y eficiente… y que me avise cuando paso los tiempos».
+  // 1) Modo sencillo (lo primero al abrir): esconde lo que no se usa en ruta (país, lo apuntado, día a día, PDF, copias y
+  //    ajustes del mapa) con la clase «rg-solo-todo»; «Ver todo» lo enseña. No se quita ni se borra nada.
+  //    Se recuerda en este móvil: localStorage «ccoo-registro-modo» ("sencillo" | "todo").
+  // 2) Avisos de verdad: cuando sale un aviso nuevo (naranja o rojo) del registro escrito o del automático, el móvil vibra,
+  //    pita y, si se ha dado permiso, saca un aviso en la barra del móvil. Todo en el propio móvil, sin servidor.
+  //    Una vez por aviso y jornada. localStorage «ccoo-registro-avisos» {on, sonido, dados: {clave: hora}}.
+  //    Límite de una web: solo avisa con la web abierta (con el mapa en marcha la pantalla no se apaga); con el móvil
+  //    bloqueado o la web cerrada, avisa al volver a abrirla.
+  const KEY_MODO = "ccoo-registro-modo", KEY_AV = "ccoo-registro-avisos";
+  function ponModo(m, guardar) {
+    const sencillo = m !== "todo";
+    $("v-registro").classList.toggle("rg-sencillo", sencillo);
+    document.querySelectorAll("#rg-modo [data-modo]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.modo === "todo") !== sencillo)));
+    if (guardar) try { localStorage.setItem(KEY_MODO, sencillo ? "sencillo" : "todo"); } catch (_) { /* nada */ }
+  }
+  let modo0 = "sencillo"; try { modo0 = localStorage.getItem(KEY_MODO) || "sencillo"; } catch (_) { /* nada */ }
+  ponModo(modo0, false);
+  $("rg-modo").addEventListener("click", (e) => { const b = e.target.closest("[data-modo]"); if (b) ponModo(b.dataset.modo, true); });
+
+  const av = { on: true, sonido: true, dados: {} };
+  function leeAv() {
+    try {
+      const g = JSON.parse(localStorage.getItem(KEY_AV) || "null");
+      if (g && typeof g === "object") { av.on = g.on !== false; av.sonido = g.sonido !== false; av.dados = g.dados && typeof g.dados === "object" && !Array.isArray(g.dados) ? g.dados : {}; }
+    } catch (_) { /* nada */ }
+  }
+  leeAv();
+  function guardaAv() {
+    const viejo = Date.now() - 3 * DIA; // no hace falta acordarse de más de tres días
+    Object.keys(av.dados).forEach(k => { if (!(av.dados[k] > viejo)) delete av.dados[k]; });
+    try { localStorage.setItem(KEY_AV, JSON.stringify(av)); } catch (_) { /* nada */ }
+  }
+  // El navegador solo deja sonar después de un toque en la página: el sonido se prepara con el primer toque
+  let audio = null;
+  const preparaAudio = () => {
+    try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (!audio) audio = new C(); if (audio.state === "suspended") audio.resume(); } catch (_) { audio = null; }
+  };
+  $("v-registro").addEventListener("pointerdown", preparaAudio, { passive: true });
+  function pita(fuerte) {
+    if (!av.sonido || !audio) return;
+    try {
+      const t = audio.currentTime;
+      (fuerte ? [0, 0.3, 0.6] : [0, 0.3]).forEach(d => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.frequency.value = fuerte ? 988 : 784; o.connect(g); g.connect(audio.destination);
+        g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.5, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.22);
+        o.start(t + d); o.stop(t + d + 0.25);
+      });
+    } catch (_) { /* nada */ }
+  }
+  function avisoBarra(texto) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const op = { body: texto, tag: "ccoo-registro", renotify: true, icon: "icon-192.png", badge: "badge-96.png", data: { url: "./#registro" } };
+    const solo = () => { try { new Notification(T("Registro del conductor"), op); } catch (_) { /* nada */ } };
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification(T("Registro del conductor"), op)).catch(solo);
+    else solo();
+  }
+  // Mira los avisos de los dos registros y avisa de los nuevos. «de»: "a" (escrito) o "b" (automático)
+  function vigila(log, de, now) {
+    if (!av.on || !log.length) return [];
+    const ini = calcula(log, now).jIni;
+    const nuevos = avisos(log, now).filter(x => x.n !== "ok").filter(x => !av.dados[de + "|" + ini + "|" + x.x]);
+    nuevos.forEach(x => { av.dados[de + "|" + ini + "|" + x.x] = now; });
+    return nuevos;
+  }
+  function logAuto() {
+    try { const g = JSON.parse(localStorage.getItem("ccoo-registro-auto") || "null"); return g && Array.isArray(g.log) ? g.log.filter(x => x && K[x.k] && isFinite(x.s) && x.s > 0).map(x => ({ k: x.k, s: +x.s })).sort((a, b) => a.s - b.s) : []; }
+    catch (_) { return []; }
+  }
+  function compruebaAvisos() {
+    if (!av.on) return;
+    leeAv(); // otra pestaña puede haber avisado ya
+    const now = Date.now(), nuevos = vigila(st.log, "a", now).concat(vigila(logAuto(), "b", now));
+    if (!nuevos.length) return;
+    guardaAv();
+    const fuerte = nuevos.some(x => x.n === "er");
+    try { if (navigator.vibrate) navigator.vibrate(fuerte ? [400, 150, 400, 150, 400] : [300, 150, 300]); } catch (_) { /* nada */ }
+    pita(fuerte);
+    const txt = T(nuevos[0].x) + (nuevos.length > 1 ? " " + T("(y {n} avisos más)", { n: nuevos.length - 1 }) : "");
+    avisoBarra(txt);
+    if (window.RegistroCopia && window.RegistroCopia.alerta) window.RegistroCopia.alerta("limites", txt); // arriba, con «Entendido»
+  }
+  function pintaAvisa() {
+    $("rg-av-on").checked = av.on;
+    $("rg-av-son").checked = av.sonido; $("rg-av-son").disabled = !av.on;
+    const hay = "Notification" in window;
+    const ok = hay && Notification.permission === "granted";
+    $("rg-av-barra").hidden = !av.on || !hay || ok || Notification.permission === "denied";
+    $("rg-av-msg").textContent = !av.on ? T("Avisos apagados.")
+      : ok ? T("Vibra, suena y sale en la barra de avisos del móvil.")
+      : hay && Notification.permission === "denied" ? T("Vibra y suena. La barra de avisos está bloqueada en los ajustes del móvil.")
+      : T("Vibra y suena con la web abierta.");
+  }
+  $("rg-av-on").addEventListener("change", () => {
+    av.on = $("rg-av-on").checked;
+    if (av.on) { // al encender, lo que ya está pasando no vuelve a sonar de golpe
+      const now = Date.now(); vigila(st.log, "a", now); vigila(logAuto(), "b", now);
+    }
+    guardaAv(); pintaAvisa();
+  });
+  $("rg-av-son").addEventListener("change", () => { av.sonido = $("rg-av-son").checked; guardaAv(); if (av.sonido) { preparaAudio(); pita(false); } });
+  $("rg-av-barra").addEventListener("click", async () => {
+    try { await Notification.requestPermission(); } catch (_) { /* nada */ }
+    pintaAvisa();
+  });
+  addEventListener("rg-idioma", pintaAvisa);
+  pintaAvisa();
+  // Lo que ya estaba avisado en pantalla al abrir esta versión no suena de golpe (solo lo nuevo de ahora en adelante)
+  if (av.on && !Object.keys(av.dados).length) { const now = Date.now(); vigila(st.log, "a", now); vigila(logAuto(), "b", now); guardaAv(); }
+  // Cada 20 s, esté donde esté en la web; y al volver a la web
+  setInterval(() => { if (!document.hidden) compruebaAvisos(); }, 20000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(compruebaAvisos, 500); });
+  addEventListener("storage", (e) => { if (e.key === KEY_AV) { leeAv(); pintaAvisa(); } });
+
   // Lorena (3/12/2026): el registro automático (auto.js) pinta sus cifras igual que las de arriba, con su propio log
   window.RegistroPantalla = { cifras: (log, now, abierto) => cifras(calcula(log, now), now, log, abierto), log: () => st.log.slice(), resumen, relee, mezcla, refresca: () => { const f = $("rg-km-form"); if (diaVer == null && !(f && !f.hidden)) rutaDia(inicioDia(Date.now()), diaSiguiente(Date.now())); }, actual: () => st.log[st.log.length - 1] || null };
   todo();
