@@ -3,7 +3,7 @@
 window.SUPABASE_URL = "https://kdfedwcskymaitvpryvg.supabase.co";
 window.SUPABASE_KEY = "sb_publishable_RLt0HuAMskXkKl2hxhUF2w_sCexGznp";
 window.sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
-window.VERSION_WEB = "269"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
+window.VERSION_WEB = "270"; // cambiar junto con ?v= en los HTML y VERSION en sw.js
 // v250 (lo pidió Lorena): los enlaces que se comparten (WhatsApp, copiar, encuestas, cartel) van siempre a la dirección
 // nueva, aunque se comparta desde github.io. El aviso «Pasar mis datos» de github.io sigue igual (mudanza.js).
 window.WEB_URL = "https://derechoenruta.app/";
@@ -355,8 +355,12 @@ window.pdfSencillo = (lineas, marca, op = {}) => {
       }
       if (r.dibujo) { // recuadro, la ruta en azul (cada trozo por separado: los huecos no se unen) y las marcas
         const x0 = 48, y0 = r.y + 3, w = ANCHO - 16, h = r.alto - 6, d = r.dibujo;
-        return `q 0.85 0.85 0.87 RG 0.6 w ${x0} ${y0.toFixed(1)} ${w} ${h} re S Q\n` + (d.trozos || []).filter(t => t.length > 1).map(t => `q 0.118 0.31 0.612 RG 1.8 w 1 J 1 j ` + t.map((p, i) => `${(x0 + p[0]).toFixed(2)} ${(y0 + p[1]).toFixed(2)} ${i ? "l" : "m"}`).join(" ") + " S Q").join("\n")
-          + (d.marcas || []).map(m => `\nq ${rgb(m.color)} rg ${(x0 + m.p[0] - 3.5).toFixed(2)} ${(y0 + m.p[1] - 3.5).toFixed(2)} 7 7 re f Q`).join("");
+        const P = (p) => `${(x0 + p[0]).toFixed(2)} ${(y0 + p[1]).toFixed(2)}`; // v270: huecos discontinuos, puntos sueltos y marcas de tamaño propio
+        return `q 0.85 0.85 0.87 RG 0.6 w ${x0} ${y0.toFixed(1)} ${w} ${h} re S Q\n`
+          + (d.huecos || []).map(g => `q 0.5 0.5 0.52 RG 1.2 w [3 3] 0 d ${P(g[0])} m ${P(g[1])} l S Q\n`).join("")
+          + (d.trozos || []).filter(t => t.length > 1).map(t => `q 0.118 0.31 0.612 RG 1.8 w 1 J 1 j ` + t.map((p, i) => `${P(p)} ${i ? "l" : "m"}`).join(" ") + " S Q").join("\n")
+          + (d.sueltos || []).map(p => `\nq 0.118 0.31 0.612 rg ${(x0 + p[0] - 1.8).toFixed(2)} ${(y0 + p[1] - 1.8).toFixed(2)} 3.6 3.6 re f Q`).join("")
+          + (d.marcas || []).map(m => { const t = m.tam || 7; return `\nq ${rgb(m.color)} rg ${(x0 + m.p[0] - t / 2).toFixed(2)} ${(y0 + m.p[1] - t / 2).toFixed(2)} ${t} ${t} re f Q`; }).join("");
       }
       if (r.banda) return `q ${rgb(r.color)} rg ${40 + r.x} ${(r.y - r.tam * 0.55).toFixed(1)} ${ANCHO - r.x} ${(r.tam * 2).toFixed(1)} re f Q BT /F2 ${r.tam} Tf 1 1 1 rg ${50 + r.x} ${(r.y + r.tam * 0.1).toFixed(1)} Td (${cp(r.banda)}) Tj ET`;
       const [t, tam, neg, x, color, yy] = r; return t ? `BT /${neg ? "F2" : "F1"} ${tam} Tf ${rgb(color)} rg ${40 + x} ${yy.toFixed(1)} Td (${cp(t)}) Tj ET` : "";

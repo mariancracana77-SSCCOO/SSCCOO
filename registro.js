@@ -598,12 +598,18 @@
     return { a, b: Math.min(b, now) };
   }
   // La ruta dibujada (sin mapa de fondo: no se manda nada fuera), dentro de un recuadro de ancho «w» y alto «h» puntos
-  function dibujoRuta(p, w, h) {
+  function dibujoRuta(p, w, h, descansos) {
     const r = trozosRuta(p), cos = Math.cos(p.reduce((s, q) => s + q.la, 0) / p.length * Math.PI / 180);
     const xs = p.map(q => q.lo * cos), ys = p.map(q => q.la), mn = v => v.reduce((m, z) => z < m ? z : m, Infinity), mx = v => v.reduce((m, z) => z > m ? z : m, -Infinity), x0 = mn(xs), x1 = mx(xs), y0 = mn(ys), y1 = mx(ys);
     const esc_ = Math.min((w - 20) / Math.max(1e-6, x1 - x0), (h - 20) / Math.max(1e-6, y1 - y0)), dx = (w - (x1 - x0) * esc_) / 2, dy = (h - (y1 - y0) * esc_) / 2;
     const xy = (q) => [dx + (q.lo * cos - x0) * esc_, dy + (q.la - y0) * esc_];
-    return { trozos: r.trozos.map(t => t.map(xy)), marcas: [{ p: xy(p[0]), color: VERDE }, { p: xy(p[p.length - 1]), color: ROJO }] };
+    // v270 (Lorena, 5/12/2026: «el mapa sale en blanco»): con el GPS a ratos (pantalla apagada) los trozos de un solo punto no se veían.
+    // Ahora: los puntos sueltos como puntos, los huecos sin datos con una línea discontinua gris y los descansos marcados (gris oscuro).
+    const cerca = (t) => p.reduce((m, q) => Math.abs(q.t - t) < Math.abs(m.t - t) ? q : m, p[0]);
+    const huecos = []; for (let i = 1; i < r.trozos.length; i++) { const a = r.trozos[i - 1], b = r.trozos[i]; huecos.push([xy(a[a.length - 1]), xy(b[0])]); }
+    const desc = (descansos || []).filter(x => x.s >= p[0].t - HUECO && x.s <= p[p.length - 1].t + HUECO).map(x => ({ p: xy(cerca(x.s)), color: ASFALTO, tam: 5 }));
+    return { trozos: r.trozos.filter(t => t.length > 1).map(t => t.map(xy)), sueltos: r.trozos.filter(t => t.length === 1).map(t => xy(t[0])), huecos,
+      marcas: desc.concat([{ p: xy(p[0]), color: VERDE }, { p: xy(p[p.length - 1]), color: ROJO }]) };
   }
   function hazPDF(now, a, b, puntos) {
     const L = [], X = LOGO ? 70 : 0, conAhora = b >= now - M;
@@ -672,7 +678,10 @@
         r.trozos.filter(t => t.puntos > 1 || t.mano).forEach(t => L.push([T("Tramo {a}–{b}: {km} km ({m}) · media {v} · máxima {x}", { a: hora(t.s), b: hora(t.e), km: fkm(t.km), m: marcaKm(t), v: fvel(t.media), x: fvel(t.vmax) }), 8, false, 16, t.mano ? NARANJA : GRIS]));
         if (r.descartados) L.push([T("{n} puntos imprecisos o con saltos no se han contado.", { n: r.descartados }), 8, false, 8, GRIS]);
         if (r.huecos.length) L.push([T("Huecos sin datos de ubicación (pantalla apagada, sin señal o la web cerrada): ") + r.huecos.map(g => hora(g.s) + "–" + hora(g.e)).join(", "), 8, false, 8, NARANJA]);
-        if (p.length > 1) L.push({ dibujo: dibujoRuta(p, 499, 150), alto: 156 });
+        if (p.length > 1) {
+          L.push({ dibujo: dibujoRuta(p, 499, 150, d.descansos), alto: 156 });
+          L.push([T("En el dibujo: verde, la salida; rojo, la llegada; gris oscuro, los descansos; línea discontinua, rato sin datos de ubicación."), 8, false, 8, GRIS]);
+        }
       }
       L.push(["", 8]);
     }

@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 270: la ruta del PDF ya no sale en blanco
+- En el PDF del Registro del conductor, el dibujo de la ruta enseña también los puntos sueltos (cuando el GPS apunta a ratos, con la pantalla apagada), los ratos sin datos con línea discontinua gris y los descansos en gris oscuro, además de la salida (verde) y la llegada (rojo). Debajo, una línea explica los colores. Sigue sin mapa de fondo: no se manda la ubicación a ningún servicio de fuera. Lo pidió Lorena (5/12/2026).
+
 ## Versión 269: Registro del conductor más sencillo y con avisos
 Petición n.º 80 del panel. «Modo sencillo» al abrir el Registro: la actividad, los botones, los avisos, las cuentas (conducción seguida, hoy, semana y cuándo empieza el descanso) y el mapa; «Ver todo» enseña lo demás (país, lo apuntado, día a día, PDF, copias, ajustes del mapa); no se quita nada (`ccoo-registro-modo`). Avisos de verdad: al acercarse o pasarse de un límite del Reglamento 561/2006, en el registro escrito o en el automático, el móvil vibra, pita y, con permiso, sale en la barra de avisos; una vez por aviso y jornada; se puede apagar el sonido o todo (`ccoo-registro-avisos`). Solo con la web abierta (con el mapa en marcha la pantalla no se apaga). Prueba: `pruebas/registro-avisos.cjs`.
 
