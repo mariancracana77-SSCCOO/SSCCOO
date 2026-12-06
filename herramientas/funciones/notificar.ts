@@ -102,7 +102,9 @@ Traducción fiel y breve. Mantén igual los nombres propios, siglas (CCOO), cifr
 
 async function enviarPush(cfg: Record<string, string>, m: { titulo: string; cuerpo: string; url: string }, etiqueta: string) {
   webpush.setVapidDetails(cfg.vapid_contacto, cfg.vapid_publica, cfg.vapid_privada);
-  const { data: subs } = await admin.from("push_subs").select("*");
+  // Tras la separación (propuesta 06/12/2026): solo los móviles que quieren avisos del sindicato; los de Derecho en Ruta
+  // (suscribir_push_descansos, sindicato = false) solo reciben los de Mis descansos, que manda «avisos-descanso».
+  const { data: subs } = await admin.from("push_subs").select("*").eq("sindicato", true);
   let ok = 0, fallos = 0;
   // Lo que se manda a cada idioma («» = español); cada idioma se traduce una sola vez por aviso
   const cargas = new Map<string, string>([["", JSON.stringify({ titulo: m.titulo, cuerpo: m.cuerpo, url: m.url, etiqueta })]]);
@@ -212,7 +214,7 @@ Deno.serve(async (req) => {
     return json(await avisarDe(body.tabla, body.id, cfg, body.cambio === true));
   }
   if (body.modo === "estado") {
-    const { count } = await admin.from("push_subs").select("*", { count: "exact", head: true });
+    const { count } = await admin.from("push_subs").select("*", { count: "exact", head: true }).eq("sindicato", true);
     return json({ suscritos: count ?? 0, telegram: !!(cfg.telegram_token && cfg.telegram_chat), telegram_canal: cfg.telegram_nombre || cfg.telegram_chat || "" });
   }
   if (body.modo === "telegram_config") {
