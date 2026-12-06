@@ -692,6 +692,7 @@ const condMudadaHTML = (enVentana) => `<div class="panel cond-mudada">
   <p>Mis descansos, Mis incentivos, el Registro del conductor, Mi carpeta de pruebas, Mis documentos, las calculadoras y las demás herramientas están ahora en <b>Derecho en Ruta</b>, la app de los conductores (derechoenruta.app).</p>
   <p><b>Lo que tenías apuntado sigue en este móvil: no se ha borrado nada.</b> Para verlo allí, pásalo una vez:</p>
   <ol class="cm-pasos"><li>Pulsa «Llevarme mis datos»: se guarda un archivo en tu móvil.</li><li>Abre Derecho en Ruta (derechoenruta.app) e instálala.</li><li>Allí, pulsa «Traer mis datos» y elige ese archivo.</li></ol>
+  <p class="cm-tuto"><button type="button" class="btn sec" data-tutorial>Ver cómo se hace, paso a paso (con dibujos y en tu idioma)</button></p>
   <div class="botones cm-botones"><button type="button" class="btn" data-mudanza>Llevarme mis datos</button>
   <a class="btn sec" href="${esc(urlSegura(WEB_COND))}" target="_blank" rel="noopener">Ir a Derecho en Ruta</a></div></div>`;
 const AVISO_COND = "ccoo-aviso-cond-visto";

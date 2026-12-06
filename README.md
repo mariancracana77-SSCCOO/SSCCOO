@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 277: tutorial visual para pasar los datos
+- En el aviso «Las herramientas de conductores están ahora en Derecho en Ruta» (y en Zona Conductores) sale «Ver cómo se hace, paso a paso»: 7 pasos con un dibujo de móvil, una acción por paso, en los 10 idiomas de la web (lo pidió Lorena). Solo enseña: no lee ni cambia datos del móvil (`tutorial.js`).
+
 ## Versión 276: web de la Sección Sindical aparte (lo de conductores, en Derecho en Ruta)
 - Esta web (github.io/SSCCOO) es ahora solo de la Sección Sindical: avisos, calendario, convenio y «Calcula», actas, documentos, dudas y «Nosotros». El panel del padre sigue aquí, con todo.
 - Lo que era Zona Conductores (Mis descansos, Mis incentivos, Registro del conductor, Mi carpeta de pruebas, Mis documentos y las demás herramientas) está en la app **Derecho en Ruta**, derechoenruta.app (repositorio `derechoenruta`).

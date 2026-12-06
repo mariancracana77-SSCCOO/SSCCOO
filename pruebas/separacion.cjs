@@ -1,4 +1,6 @@
 // Prueba de la separación (v276): la web de la Sección Sindical sustituye a la app vieja (sindicato + Zona Conductores)
+// La versión sale de config.js (antes estaba escrita a mano y fallaba al subir de versión).
+const VER = require("fs").readFileSync(require("path").join(__dirname, "..", "config.js"), "utf8").match(/VERSION_WEB = "(\d+)"/)[1];
 // sin borrar nada del móvil. Dos partes:
 //  A) Actualización de verdad con service worker: en http://localhost:<PUERTO>/SSCCOO/ se sirve primero la v275 (carpeta
 //     VIEJA_DIR, clon del repositorio derechoenruta) con datos de conductor en las 6 bases y en localStorage, y luego esta
@@ -82,7 +84,7 @@ async function parteA(b) {
   // Llega la versión nueva (lo que pasa al publicar): el service worker se actualiza al volver a abrir
   dirSind = RAIZ;
   await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r && r.update()));
-  await p.waitForFunction(() => caches.keys().then(k => k.includes("sind-v" + "276")), null, { timeout: 30000 }).catch(() => {});
+  await p.waitForFunction(() => caches.keys().then(k => k.includes("sind-v" + VER)), null, { timeout: 30000 }).catch(() => {});
   // Cada paso en una pestaña nueva: en Chromium sin pantalla, volver a cargar la misma pestaña justo después de que cambie
   // el service worker a veces se queda esperando (pasa igual actualizando la v275 a sí misma; no es de esta versión)
   await p.close();
@@ -96,7 +98,7 @@ async function parteA(b) {
   bien(await x.$(".cond-mudada-modal") !== null, "sale el aviso «Las herramientas de conductores están ahora en Derecho en Ruta» (hay datos de conductor)");
   await cap(x, "sep-1-aviso-movil", ".cond-mudada-modal");
   const ks = await x.evaluate(() => caches.keys());
-  bien(ks.includes("sind-v276") && ks.includes("ccoo-v275"), "cachés: la nueva es sind-v276 y la de la otra web (ccoo-v275) sigue: " + ks.join(", "));
+  bien(ks.includes("sind-v" + VER) && ks.includes("ccoo-v275"), "cachés: la nueva es sind-v" + VER + " y la de la otra web (ccoo-v275) sigue: " + ks.join(", "));
   mismo(antes, await x.evaluate(VUELCA), "tras actualizar, el almacenamiento del móvil");
   await x.click("[data-cm-cerrar]"); await x.waitForTimeout(300); await x.close();
   x = await pestana();

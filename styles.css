@@ -4176,3 +4176,56 @@ body.pr-visor-abierto { overflow: hidden; }
 @media (min-width: 700px) { .cond-mudada .cm-botones { flex-direction: row; flex-wrap: wrap; } .cond-mudada .cm-botones .btn { width: auto; } }
 .cond-mudada-modal { max-height: 92vh; overflow-y: auto; }
 .cond-mudada-modal .cond-mudada { border: 0; box-shadow: none; padding: 0; margin: 0 0 10px; background: none; }
+
+/* v277: tutorial visual «Cómo pasar tus datos» (tutorial.js). Lo pidió Lorena (06/12/2026). Móvil dibujado con la página:
+   rojo = esta web, azul = Derecho en Ruta, marco amarillo = lo que hay que pulsar. Claro y oscuro con los colores de siempre. */
+.tu-modal { max-height: 94vh; overflow-y: auto; max-width: 560px; --tu-az: #0e5fae; --tu-pant: #fff; --tu-pant2: #f1efe9; }
+.tu-modal h2 { font-size: 1.5rem; margin: 4px 0 12px; }
+body .tu-modal h2:focus, body .tu-modal h2:focus-visible { outline: none; box-shadow: none; }
+.tu-arriba { display: flex; justify-content: flex-end; margin: -6px 0 8px; }
+.tu-x { padding: 6px 14px; min-height: 0; font-size: .95rem; }
+.tu-idi { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.tu-idi .filtro[aria-pressed="true"] { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+.tu-pasos { list-style: none; padding: 0; margin: 0; display: grid; }
+.tu-modal .tu-pasos li { margin: 0; }
+.tu-paso { background: var(--fondo); border: 1px solid var(--linea); border-radius: 16px; padding: 14px; display: grid; gap: 12px; }
+.tu-cab { display: flex; align-items: center; gap: 12px; }
+.tu-cab p { margin: 0; font-size: 1.25rem; line-height: 1.3; font-weight: 700; }
+.tu-num { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; background: var(--rojo); color: #fff; font-size: 1.5rem; font-weight: 800; display: grid; place-items: center; }
+.tu-paso.az .tu-num { background: var(--tu-az); }
+.tu-sep { display: grid; place-items: center; height: 30px; color: var(--suave); }
+.tu-flecha svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.tu-movil { width: 220px; max-width: 100%; margin: 0 auto; border: 8px solid #2b2f35; border-radius: 28px; background: var(--tu-pant); color: #1d1f22; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.18); font-size: 13px; line-height: 1.35; }
+.tu-barra { height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 10px; color: #fff; font-weight: 800; }
+.tu-barra.r { background: var(--rojo); } .tu-barra.a { background: var(--tu-az); } .tu-barra.n { background: var(--tu-pant2); color: #1d1f22; font-weight: 600; }
+.tu-url { flex: 1; position: relative; background: var(--tu-pant); border-radius: 99px; padding: 3px 10px; font-size: 12px; }
+.tu-puntos { font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 8px; }
+.tu-cuerpo { padding: 12px; display: grid; gap: 8px; min-height: 180px; align-content: start; }
+.tu-ln { height: 8px; border-radius: 4px; background: var(--tu-pant2); } .tu-ln.c { width: 60%; }
+.tu-bt { position: relative; border-radius: 10px; padding: 10px; text-align: center; font-weight: 800; color: #fff; background: var(--rojo); }
+.tu-bt.a { background: var(--tu-az); }
+.tu-ojo { outline: 3px solid #ffc233; outline-offset: 3px; animation: tu-lat 1.6s infinite; }
+@keyframes tu-lat { 50% { outline-offset: 6px; } }
+@media (prefers-reduced-motion: reduce) { .tu-ojo { animation: none; } }
+.tu-dedo { position: absolute; right: -6px; bottom: -22px; width: 34px; height: 34px; }
+.tu-dedo svg { width: 34px; height: 34px; fill: #fff; stroke: #1d1f22; stroke-width: 1.3; stroke-linejoin: round; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+[dir="rtl"] .tu-dedo { right: auto; left: -6px; transform: scaleX(-1); }
+.tu-menu { border: 1px solid #e2ded6; border-radius: 10px; background: var(--tu-pant); padding: 4px; }
+.tu-menu div { padding: 6px 8px; border-radius: 6px; position: relative; } .tu-menu .tu-ojo { background: var(--tu-pant2); font-weight: 700; }
+.tu-noti { background: var(--tu-pant2); border-radius: 10px; padding: 8px; display: flex; gap: 8px; align-items: center; font-size: 12px; overflow-wrap: anywhere; }
+.tu-noti b { display: block; }
+.tu-noti .tu-circ { width: 30px; height: 30px; flex: 0 0 auto; }
+.tu-grande { display: grid; place-items: center; padding: 12px 0; }
+.tu-circ { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: var(--tu-az); }
+.tu-circ.g { background: #1e8a4c; }
+.tu-circ svg { width: 60%; height: 60%; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tu-fila { display: flex; gap: 8px; align-items: center; padding: 8px; border-radius: 8px; font-size: 12px; position: relative; overflow-wrap: anywhere; }
+.tu-ic { width: 22px; height: 26px; border-radius: 3px; background: var(--tu-az); flex: 0 0 auto; }
+.tu-fila.gris .tu-ic { background: #e2ded6; }
+.tu-logo { width: 64px; height: 64px; border-radius: 16px; background: var(--tu-az); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 22px; margin: 6px auto; }
+.tu-peq { font-size: .95rem; color: var(--suave); margin: 0; text-align: center; }
+.tu-fin { display: grid; gap: 10px; margin-top: 16px; }
+.tu-fin .btn { width: 100%; justify-content: center; text-align: center; }
+.cond-mudada .cm-tuto { margin: 0 0 12px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tu-modal { --tu-az: #3b82d6; --tu-pant: #14181d; --tu-pant2: #222830; } :root:not([data-theme="light"]) .tu-movil, :root:not([data-theme="light"]) .tu-barra.n { color: #eceae4; } }
+:root[data-theme="dark"] .tu-modal { --tu-az: #3b82d6; --tu-pant: #14181d; --tu-pant2: #222830; } :root[data-theme="dark"] .tu-movil, :root[data-theme="dark"] .tu-barra.n { color: #eceae4; }
