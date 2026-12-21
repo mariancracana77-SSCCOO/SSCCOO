@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 278: fuera la pestaña de conductores
+- La pestaña «Conductores: ahora en Derecho en Ruta» ya no sale en la web del sindicato (oculta en el panel, Apartados; no se borra nada). Sus 6 documentos (tacógrafos, conducción y descansos, carga y descarga, manual del conductor) pasan a «Documentos», en la categoría «Conductores». Los enlaces viejos a esa pestaña o a las herramientas llevan a Inicio y abren el aviso para llevarse los datos a Derecho en Ruta. El botón «Mis datos» y «Llevarme mis datos» siguen igual. Lo pidió el padre, con el sí de Lorena (21/12/2026).
+
 ## Versión 277: tutorial visual para pasar los datos
 - En el aviso «Las herramientas de conductores están ahora en Derecho en Ruta» (y en Zona Conductores) sale «Ver cómo se hace, paso a paso»: 7 pasos con un dibujo de móvil, una acción por paso, en los 10 idiomas de la web (lo pidió Lorena). Solo enseña: no lee ni cambia datos del móvil (`tutorial.js`).
 

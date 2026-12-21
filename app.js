@@ -38,6 +38,12 @@ function irA() {
   if (/^anuncio-\d+$/.test(h) || COND_VIEJAS.includes(h)) { history.replaceState(null, "", "#ap-" + APARTADO_CONDUCTORES); return irA(); } // v276
   const legal = h === "aviso-legal" || h === "privacidad" ? h : null, aDelegados = h === "delegados", aBuzon = h === "buzon", aEncuesta = /^encuesta-\d+$/.test(h) ? h : null;
   const ap = /^ap-[a-z0-9-]+$/.test(h) ? h.slice(3) : null;
+  // v278 (lo pidió el padre, con el sí de Lorena, 21/12/2026): el apartado de conductores ya no sale en la web (oculto en el panel).
+  // Sus enlaces viejos van a Inicio y abren el aviso para llevarse los datos a Derecho en Ruta. Si el padre lo vuelve a enseñar, se abre como antes.
+  if (ap === APARTADO_CONDUCTORES) {
+    if (!cargar.listo) { setTimeout(irA, 300); return; }
+    if (!D.apartados.some(x => x.slug === ap)) { history.replaceState(null, "", "#inicio"); setTimeout(abreAvisoCond, 0); return irA(); }
+  }
   if (ap && ap !== estado.ap) { estado.ap = ap; estado.fechas.ap = {}; if ($("buscar-ap")) $("buscar-ap").value = ""; }
   const v = avisoDirecto ? "avisos" : legal ? "legal" : aDelegados ? "info" : aBuzon ? "preguntas" : ap ? "apartado" : (VISTAS.includes(h) ? h : "inicio");
   if (ap) pintaApartado();
