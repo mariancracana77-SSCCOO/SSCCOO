@@ -388,7 +388,7 @@ async function pintaResumen() {
   const prox = (datos.calendario || []).filter(e => e.fecha >= hoy && e.fecha <= lim).sort((a, b) => a.fecha.localeCompare(b.fecha) || String(a.hora || "").localeCompare(String(b.hora || "")));
   const fila = (k, x, cartelHTML, t, sub) => `<button class="fila-prox" data-k="${k}" data-id="${x.id}">${cartelHTML}<span class="txt"><b>${esc(t)}</b><small>${esc(sub)}</small></span>${icono("der", "p")}</button>`;
   $("proximos").innerHTML = prox.length ? prox.map(e => fila("calendario", e, cartel(e.fecha, e.tipo, "evento"), e.titulo,
-      [mayus(fechaDia(e.fecha).toLocaleDateString("es-ES", { weekday: "long" })), e.hora, e.lugar].filter(Boolean).join(" · "))).join("")
+      [mayus(fechaDia(e.fecha).toLocaleDateString("es-ES", { weekday: "long" })), e.hora && String(e.hora).slice(0, 5), e.lugar].filter(Boolean).join(" · "))).join("")
     : `<p class="fecha-txt" style="margin:0">Nada en las próximas dos semanas. <a href="#" id="anadir-prox">Añadir una fecha</a></p>`;
   const prog = (datos.avisos || []).filter(a => a.publicar_en && new Date(a.publicar_en) > new Date()).sort((a, b) => new Date(a.publicar_en) - new Date(b.publicar_en));
   $("programados").innerHTML = prog.length ? prog.map(a => fila("avisos", a, cartel(partesFecha(a.publicar_en).iso, "", "aviso").replace('class="cartel c-gris"', 'class="cartel c-ambar"'), a.titulo,
