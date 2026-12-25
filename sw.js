@@ -1,6 +1,6 @@
 // Service worker: permite instalar la web como app, abrirla sin conexión
 // y recibir notificaciones aunque la app esté cerrada.
-const VERSION = "278"; // súbelo en cada actualización
+const VERSION = "279"; // súbelo en cada actualización
 // v276 (separación, lo pidió Lorena): esta es la web de la Sección Sindical. Zona Conductores se ha ido a derechoenruta.app.
 // Sus cachés se llaman «sind-v…» y «sind-lib-…»: la web vieja de conductores (github.io/derechoenruta/) y la del Comité están
 // en la misma dirección (mariancracana77-ssccoo.github.io) y sus cachés («ccoo-v…», «ccoo-lib-…», «comite-v…») son suyas.

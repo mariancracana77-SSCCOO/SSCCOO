@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 279: panel solo del sindicato
+En el Inicio del panel ya no sale el aviso de aparcamientos de los conductores (es de Derecho en Ruta). En «Próximos 14 días» la hora sale sin segundos (10:00).
+
 ## Versión 278: fuera la pestaña de conductores
 - La pestaña «Conductores: ahora en Derecho en Ruta» ya no sale en la web del sindicato (oculta en el panel, Apartados; no se borra nada). Sus 6 documentos (tacógrafos, conducción y descansos, carga y descarga, manual del conductor) pasan a «Documentos», en la categoría «Conductores». Los enlaces viejos a esa pestaña o a las herramientas llevan a Inicio y abren el aviso para llevarse los datos a Derecho en Ruta. El botón «Mis datos» y «Llevarme mis datos» siguen igual. Lo pidió el padre, con el sí de Lorena (21/12/2026).
 
