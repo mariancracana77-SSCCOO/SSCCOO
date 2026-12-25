@@ -307,7 +307,7 @@ async function pintaResumen() {
       <button class="panel rapido" data-n="calendario"><span class="ic">${icono("calendario")}</span><span><b>Añadir una fecha</b><small>Asamblea, reunión…</small></span></button>
       <button class="panel rapido" data-n="documentos"><span class="ic">${icono("subir")}</span><span><b>Subir un documento</b><small>PDF, Word, Excel, fotos</small></span></button>
       <button class="panel rapido" data-n="convenio"><span class="ic">${icono("convenio")}</span><span><b>Apartado del convenio</b><small>Explicar un derecho</small></span></button>
-      ${APARTADOS.length ? `<button class="panel rapido" data-en-apartado><span class="ic">${icono("carpeta")}</span><span><b>Publicar en un apartado</b><small>${esc(APARTADOS.slice(0, 2).map(a => a.titulo).join(", "))}…</small></span></button>` : ""}
+      ${APARTADOS.length ? `<button class="panel rapido" data-en-apartado><span class="ic">${icono("carpeta")}</span><span><b>Publicar en un apartado</b><small>${esc(APARTADOS.filter(a => a.visible !== false).slice(0, 2).map(a => a.titulo).join(", "))}…</small></span></button>` : ""}
       <button class="panel rapido" data-peticion><span class="ic">${icono("magia")}</span><span><b>Pedir un cambio a Claude</b><small>Escrito, con fotos o vídeos</small></span></button>
       <button class="panel rapido" data-orto><span class="ic">${icono("check")}</span><span><b>Revisar la ortografía</b><small>De todo lo publicado</small></span></button>
       <button class="panel rapido" data-ir="ajustes"><span class="ic">${icono("telegram")}</span><span><b>Telegram y avisos</b><small>Canales y cartel QR</small></span></button>

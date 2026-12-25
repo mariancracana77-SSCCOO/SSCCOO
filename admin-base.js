@@ -473,17 +473,21 @@ const DENTRO_PANEL = { actas: "comite", convenio: "convenio-y-leyes", calculador
 const PAG_FIJAS = { peticiones: { nombre: "Pedir un cambio a Claude", icono: "magia" }, calculadoras: { nombre: "Calculadoras", icono: "reloj" }, camiones: { nombre: "Restricciones camiones", icono: "lugar" }, ganancias: { nombre: "Importes conductores", icono: "euro" }, peajes: { nombre: "Peajes camión", icono: "euro" }, propuestas: { nombre: "Aparcamientos de los conductores", icono: "lugar" }, social: { nombre: "Compañeros y mercadillo", icono: "grupo" }, prohibiciones: { nombre: "Prohibiciones de circular", icono: "alerta" }, multas: { nombre: "Multas en Europa", icono: "alerta" },
   buzon: { nombre: "Buzón anónimo", icono: "correo" }, ortografia: { nombre: "Revisar ortografía", icono: "check" }, historial: { nombre: "Historial", icono: "reloj" }, textos: { nombre: "Textos", icono: "texto" }, ajustes: { nombre: "Ajustes", icono: "ajustes" } };
 const padreDe = (a) => a.padre_id ? APARTADOS.find(p => p.id === a.padre_id && !p.padre_id) : null;
+const APARTADO_COND_PANEL = "zona-conductores";
 function construirPaginas() {
   const P = { resumen: { nombre: "Inicio", icono: "resumen" }, peticiones: { ...PAG_FIJAS.peticiones } };
   const pon = (k, extra = {}) => { if (P[k] || (!SECCIONES[k] && !PAG_FIJAS[k])) return; P[k] = { nombre: SECCIONES[k]?.nombre, icono: SECCIONES[k]?.icono, ...PAG_FIJAS[k], ...extra }; };
   pon("avisos"); pon("calendario");
   const principales = APARTADOS.filter(a => !padreDe(a)), afiliate = principales.filter(a => a.slug === "afiliate");
-  principales.filter(a => a.slug !== "afiliate").forEach(a => {
+  // v280 (lo pidió Lorena, 25/12/2026): las herramientas de conductores son de Derecho en Ruta y ya no salen en el menú del sindicato.
+  // El apartado de conductores solo sale si el padre lo vuelve a enseñar en la web (y entonces sin esas herramientas).
+  const deConductores = k => DENTRO_PANEL[k] === APARTADO_COND_PANEL;
+  principales.filter(a => a.slug !== "afiliate" && !(a.slug === APARTADO_COND_PANEL && a.visible === false)).forEach(a => {
     pon("ap" + a.id, { grupo: true });
-    Object.keys(DENTRO_PANEL).filter(k => DENTRO_PANEL[k] === a.slug).forEach(k => pon(k, { sub: true }));
+    Object.keys(DENTRO_PANEL).filter(k => DENTRO_PANEL[k] === a.slug && !deConductores(k)).forEach(k => pon(k, { sub: true }));
     APARTADOS.filter(h => padreDe(h)?.id === a.id).forEach(h => pon("ap" + h.id, { sub: true }));
   });
-  Object.keys(DENTRO_PANEL).forEach(k => pon(k, { grupo: true }));
+  Object.keys(DENTRO_PANEL).filter(k => !deConductores(k)).forEach(k => pon(k, { grupo: true }));
   pon("documentos", { grupo: true });
   ["preguntas", "delegados", "enlaces", "buzon"].forEach((k, i) => pon(k, i ? {} : { cab: "Nosotros" }));
   afiliate.forEach(a => pon("ap" + a.id, { grupo: true }));

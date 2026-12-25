@@ -77,6 +77,9 @@ Si un móvil se queda con una versión vieja: Chrome → ⋮ → Configuración 
 - **Buscar en toda la web**: lupa arriba a la derecha.
 - **Delegados** y **Enlaces útiles**: salen en «Quiénes somos»; se editan en el panel. Publica teléfono o email solo si la persona está de acuerdo.
 
+## Versión 280: fuera las herramientas de conductores del menú del panel
+El menú del panel ya no enseña Restricciones camiones, Importes, Peajes, Aparcamientos, Prohibiciones, Multas ni Compañeros y mercadillo: son de Derecho en Ruta. El apartado de conductores (oculto en la web) tampoco sale en el menú ni en «Publicar en un apartado» del Inicio; si el padre lo vuelve a enseñar, sale sin esas herramientas. No se borra nada.
+
 ## Versión 279: panel solo del sindicato
 En el Inicio del panel ya no sale el aviso de aparcamientos de los conductores (es de Derecho en Ruta). En «Próximos 14 días» la hora sale sin segundos (10:00).
 
